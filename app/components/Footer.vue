@@ -1,86 +1,124 @@
 <script setup lang="ts">
-const { t, phoneNumber } = useLocale()
+const { t, phoneNumber, phoneHref } = useLocale()
+const route = useRoute()
+
+const contactEmail = 'sgrigorev353@gmail.com'
+
+const links = computed(() => [
+  { to: '/', label: t('nav.home') },
+  { to: '/projects', label: t('nav.projects') },
+  { to: '/studio', label: t('nav.studio') },
+  { to: '/contact', label: t('nav.contact') }
+])
+
+const showCta = computed(() => route.path !== '/contact' && !route.path.startsWith('/admin'))
+
+const toTop = () => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+}
 </script>
 
 <template>
-  <footer class="border-t border-[var(--border-color)] mt-40">
-    <div class="max-w-7xl mx-auto px-6 lg:px-10 py-20">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-16">
+  <footer class="relative border-t border-[var(--border-color)] bg-ink-900/60">
+    <div class="shell">
+      <!-- BIG CTA -->
+      <NuxtLink
+        v-if="showCta"
+        to="/contact"
+        class="group flex flex-col gap-6 border-b border-[var(--border-color)] py-section md:flex-row md:items-end md:justify-between"
+      >
+        <span class="heading-1 max-w-4xl text-ivory transition-colors duration-500 group-hover:text-brass-light">
+          {{ t('ui.footerCta') }}
+        </span>
+
+        <span class="inline-flex shrink-0 items-center gap-4 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
+          {{ t('ui.footerCtaLink') }}
+          <span
+            class="grid h-16 w-16 place-items-center rounded-full border border-brass text-lg text-brass transition-all duration-700 ease-out-expo group-hover:rotate-45 group-hover:bg-brass group-hover:text-ink"
+            aria-hidden="true"
+          >↗</span>
+        </span>
+      </NuxtLink>
+
+      <div class="grid grid-cols-1 gap-12 py-16 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div>
-          <p class="text-3xl font-black tracking-tight mb-6">
+          <p class="mb-5 flex items-baseline gap-2 font-display text-h3 font-medium tracking-[0.12em] text-ivory">
             INTERIOR
+            <span
+              class="h-1.5 w-1.5 rounded-full bg-brass"
+              aria-hidden="true"
+            />
           </p>
 
-          <p class="text-neutral-500 leading-relaxed max-w-sm">
+          <p class="max-w-sm text-body text-ivory-muted">
             {{ t('footer.brandText') }}
           </p>
         </div>
 
         <div>
-          <p class="uppercase tracking-[0.3em] text-sm text-neutral-500 mb-6">
+          <p class="eyebrow mb-6">
             {{ t('footer.contact') }}
           </p>
 
-          <div class="space-y-4">
-            <p class="text-lg">
-              sgrigorev353@gmail.com
-            </p>
-
-            <p class="text-lg">
-              {{ phoneNumber }}
-            </p>
-
-            <p class="text-lg text-neutral-400">
+          <ul class="space-y-3 text-body">
+            <li>
+              <a
+                :href="`mailto:${contactEmail}`"
+                class="link-underline text-ivory hover:text-brass-light"
+              >{{ contactEmail }}</a>
+            </li>
+            <li>
+              <a
+                :href="phoneHref"
+                class="link-underline text-ivory hover:text-brass-light"
+              >{{ phoneNumber }}</a>
+            </li>
+            <li class="text-ivory-muted">
               {{ t('contact.locationValue') }}
-            </p>
-          </div>
+            </li>
+          </ul>
         </div>
 
         <div>
-          <p class="uppercase tracking-[0.3em] text-sm text-neutral-500 mb-6">
+          <p class="eyebrow mb-6">
             {{ t('footer.navigation') }}
           </p>
 
-          <div class="flex flex-col gap-4">
-            <NuxtLink
-              to="/"
-              class="hover:text-neutral-400 transition"
+          <ul class="space-y-3 text-body">
+            <li
+              v-for="link in links"
+              :key="link.to"
             >
-              {{ t('nav.home') }}
-            </NuxtLink>
-
-            <NuxtLink
-              to="/projects"
-              class="hover:text-neutral-400 transition"
-            >
-              {{ t('nav.projects') }}
-            </NuxtLink>
-
-            <NuxtLink
-              to="/studio"
-              class="hover:text-neutral-400 transition"
-            >
-              {{ t('nav.studio') }}
-            </NuxtLink>
-
-            <NuxtLink
-              to="/contact"
-              class="hover:text-neutral-400 transition"
-            >
-              {{ t('nav.contact') }}
-            </NuxtLink>
-          </div>
+              <NuxtLink
+                :to="link.to"
+                class="link-underline text-ivory hover:text-brass-light"
+              >
+                {{ link.label }}
+              </NuxtLink>
+            </li>
+          </ul>
         </div>
       </div>
 
-      <div class="border-t border-[var(--border-color)] mt-20 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-neutral-500">
-        <p>
-          {{ t('footer.rights') }}
-        </p>
+      <div class="flex flex-col items-start justify-between gap-4 border-t border-[var(--border-color)] py-8 text-caption text-ivory-subtle md:flex-row md:items-center">
+        <p>{{ t('footer.rights') }}</p>
 
-        <p>
+        <p class="font-display text-[1rem] italic text-ivory-muted">
           {{ t('footer.precision') }}
         </p>
+
+        <button
+          type="button"
+          class="group inline-flex items-center gap-2 uppercase tracking-[0.18em] transition-colors hover:text-brass-light"
+          @click="toTop"
+        >
+          {{ t('ui.toTop') }}
+          <span
+            class="transition-transform duration-500 group-hover:-translate-y-1"
+            aria-hidden="true"
+          >↑</span>
+        </button>
       </div>
     </div>
   </footer>

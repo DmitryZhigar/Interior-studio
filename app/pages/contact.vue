@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t, phoneNumber } = useLocale()
+const { t, phoneNumber, phoneHref } = useLocale()
 import { getRequestErrorMessage } from '~/composables/useRequestErrorMessage'
 
 const contactEmail = 'sgrigorev353@gmail.com'
@@ -52,132 +52,193 @@ const sendRequest = async () => {
 </script>
 
 <template>
-
-  <div class="max-w-7xl mx-auto">
-
+  <div class="shell">
     <!-- HERO -->
-    <section class="mb-24">
+    <section class="mb-section">
+      <div v-reveal="{ stagger: true }">
+        <p
+          class="eyebrow eyebrow--line mb-6"
+          data-reveal
+        >
+          {{ t('contact.eyebrow') }}
+        </p>
 
-      <p class="uppercase tracking-[0.4em] text-neutral-500 mb-6">
-        {{ t('contact.eyebrow') }}
-      </p>
-
-      <h1 class="text-5xl md:text-7xl lg:text-[110px] font-black leading-[0.9] mb-10">
-        {{ t('contact.titleLine1') }}<br />
-        {{ t('contact.titleLine2') }}<br />
-        {{ t('contact.titleLine3') }}
-      </h1>
-
+        <h1
+          class="heading-display max-w-5xl text-ivory"
+          data-reveal
+        >
+          {{ t('contact.titleLine1') }}
+          {{ t('contact.titleLine2') }}
+          <span class="accent-italic">{{ t('contact.titleLine3') }}</span>
+        </h1>
+      </div>
     </section>
 
     <!-- CONTACT GRID -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-20">
-
-      <!-- LEFT -->
+    <section class="grid grid-cols-1 gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-24">
+      <!-- INFO -->
       <div>
-
-        <p class="uppercase tracking-[0.3em] text-neutral-500 mb-6">
-          {{ t('contact.information') }}
-        </p>
-
-        <div class="space-y-10">
-
-          <div>
-            <p class="text-neutral-500 mb-2">
-              {{ t('contact.email') }}
-            </p>
-
-            <p class="text-2xl font-semibold">
-              sgrigorev353@gmail.com
-            </p>
-          </div>
-
-          <div>
-            <p class="text-neutral-500 mb-2">
-              {{ t('contact.phone') }}
-            </p>
-
-            <p class="text-2xl font-semibold">
-              {{ phoneNumber }}
-            </p>
-          </div>
-
-          <div>
-            <p class="text-neutral-500 mb-2">
-              {{ t('contact.location') }}
-            </p>
-
-            <p class="text-2xl font-semibold">
-              {{ t('contact.locationValue') }}
-            </p>
-          </div>
-
+        <div
+          v-reveal
+          class="section-index mb-6"
+        >
+          <span class="section-index__num">01</span>
+          <span>{{ t('contact.information') }}</span>
+          <span class="section-index__rule" />
         </div>
 
-      </div>
-
-      <!-- RIGHT -->
-      <div
-        class="bg-white/5 border border-[var(--border-color)] rounded-[32px] p-8"
-      >
-
-        <form
-          @submit.prevent="sendRequest"
-          class="space-y-6"
+        <dl
+          v-reveal="{ stagger: true }"
+          class="divide-y divide-[var(--border-color)]"
         >
-
-          <input
-            v-model="form.name"
-            type="text"
-            required
-            :placeholder="t('contact.namePlaceholder')"
-            class="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl px-6 py-5 outline-none"
-          />
-
-          <input
-            v-model="form.email"
-            type="email"
-            required
-            :placeholder="t('contact.emailPlaceholder')"
-            class="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl px-6 py-5 outline-none"
-          />
-
-          <textarea
-            v-model="form.message"
-            rows="6"
-            required
-            :placeholder="t('contact.messagePlaceholder')"
-            class="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl px-6 py-5 outline-none"
-          />
-
-          <button
-            type="submit"
-            :disabled="loading"
-            class="w-full bg-white text-black py-5 rounded-2xl uppercase tracking-[0.3em] font-semibold hover:opacity-80 transition disabled:opacity-50"
+          <div
+            class="py-7"
+            data-reveal
           >
-            {{ loading ? t('contact.sending') : t('contact.submit') }}
-          </button>
+            <dt class="eyebrow mb-3">
+              {{ t('contact.email') }}
+            </dt>
+            <dd>
+              <a
+                :href="`mailto:${contactEmail}`"
+                class="group inline-flex items-center gap-3 font-display text-h3 text-ivory transition-colors hover:text-brass-light"
+              >
+                <span class="link-underline break-all">{{ contactEmail }}</span>
+                <span
+                  class="text-brass transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
+                  aria-hidden="true"
+                >↗</span>
+              </a>
+            </dd>
+          </div>
 
-          <p
-            v-if="success"
-            class="text-green-500 text-sm"
+          <div
+            class="py-7"
+            data-reveal
           >
-            {{ t('contact.success') }}
-          </p>
+            <dt class="eyebrow mb-3">
+              {{ t('contact.phone') }}
+            </dt>
+            <dd>
+              <a
+                :href="phoneHref"
+                class="group inline-flex items-center gap-3 font-display text-h3 text-ivory transition-colors hover:text-brass-light"
+              >
+                <span class="link-underline">{{ phoneNumber }}</span>
+                <span
+                  class="text-brass transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
+                  aria-hidden="true"
+                >↗</span>
+              </a>
+            </dd>
+          </div>
 
-          <p
-            v-if="errorMessage"
-            class="text-red-400 text-sm"
+          <div
+            class="py-7"
+            data-reveal
           >
-            {{ errorMessage }}
-          </p>
-
-        </form>
-
+            <dt class="eyebrow mb-3">
+              {{ t('contact.location') }}
+            </dt>
+            <dd class="font-display text-h3 text-ivory">
+              {{ t('contact.locationValue') }}
+            </dd>
+          </div>
+        </dl>
       </div>
 
+      <!-- FORM -->
+      <div
+        v-reveal="{ delay: 0.1 }"
+        class="relative overflow-hidden border border-[var(--border-color)] bg-ink-800 p-7 sm:p-12"
+      >
+        <div
+          class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brass/15 blur-[100px]"
+          aria-hidden="true"
+        />
+
+        <div class="relative">
+          <p class="eyebrow eyebrow--line mb-4">
+            {{ t('ui.formEyebrow') }}
+          </p>
+          <h2 class="heading-3 mb-10 text-ivory">
+            {{ t('ui.formTitle') }}
+          </h2>
+
+          <form
+            class="space-y-8"
+            @submit.prevent="sendRequest"
+          >
+            <label class="field">
+              <input
+                v-model="form.name"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder=" "
+                class="field__input"
+              >
+              <span class="field__label">{{ t('contact.namePlaceholder') }}</span>
+              <span class="field__bar" />
+            </label>
+
+            <label class="field">
+              <input
+                v-model="form.email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder=" "
+                class="field__input"
+              >
+              <span class="field__label">{{ t('contact.emailPlaceholder') }}</span>
+              <span class="field__bar" />
+            </label>
+
+            <label class="field">
+              <textarea
+                v-model="form.message"
+                rows="5"
+                required
+                placeholder=" "
+                class="field__input resize-none"
+              />
+              <span class="field__label">{{ t('contact.messagePlaceholder') }}</span>
+              <span class="field__bar" />
+            </label>
+
+            <div class="flex flex-col gap-5 pt-2 sm:flex-row sm:items-center sm:justify-between">
+              <button
+                type="submit"
+                :disabled="loading"
+                class="btn-primary w-full sm:w-auto"
+              >
+                {{ loading ? t('contact.sending') : t('contact.submit') }}
+                <span
+                  class="btn-arrow"
+                  aria-hidden="true"
+                >→</span>
+              </button>
+
+              <p
+                v-if="success"
+                class="text-caption text-brass-light"
+                role="status"
+              >
+                {{ t('contact.success') }}
+              </p>
+
+              <p
+                v-if="errorMessage"
+                class="text-caption text-red-400"
+                role="alert"
+              >
+                {{ errorMessage }}
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
     </section>
-
   </div>
-
 </template>

@@ -1,0 +1,508 @@
+<script setup lang="ts">
+import gsap from 'gsap'
+
+type ProjectLike = {
+  id?: number | string
+  slug?: string
+  title?: string
+  coverImage?: string | null
+  category?: { name?: string } | null
+}
+
+const props = withDefaults(defineProps<{
+  projects?: ProjectLike[] | null
+  interval?: number
+}>(), {
+  projects: () => [],
+  interval: 6500
+})
+
+const emit = defineEmits<{ estimate: [] }>()
+
+const { t } = useLocale()
+
+const FALLBACK_IMAGE = '/images/home-interior-hero.jpg'
+const MAX_SLIDES = 6
+
+type Slide = {
+  key: string
+  image: string
+  title: string
+  category: string
+  to: string
+  description: string
+}
+
+const slides = computed<Slide[]>(() => {
+  const studio: Slide = {
+    key: 'studio',
+    image: FALLBACK_IMAGE,
+    title: t('ui.slider.studioTitle'),
+    category: t('ui.slider.studioCategory'),
+    to: '/studio',
+    description: t('ui.slider.studioDescription')
+  }
+
+  const fromProjects = (props.projects || [])
+    .filter(project => project && project.coverImage && project.slug)
+    .slice(0, MAX_SLIDES - 1)
+    .map<Slide>(project => ({
+      key: `p-${project.id ?? project.slug}`,
+      image: project.coverImage as string,
+      title: project.title || '',
+      category: project.category?.name || t('projects.all'),
+      to: `/projects/${project.slug}`,
+      description: ''
+    }))
+
+  return [studio, ...fromProjects]
+})
+
+const current = ref(0)
+const progress = ref(0)
+const isHovered = ref(false)
+const hasFocus = ref(false)
+const userPaused = ref(false)
+const pageHidden = ref(false)
+const reducedMotion = ref(false)
+const failed = ref<Record<string, boolean>>({})
+
+const total = computed(() => slides.value.length)
+const active = computed(() => slides.value[current.value] ?? slides.value[0]!)
+const isPaused = computed(() =>
+  userPaused.value || isHovered.value || hasFocus.value || pageHidden.value || reducedMotion.value || total.value < 2
+)
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+const srcFor = (slide: Slide) => (failed.value[slide.key] ? FALLBACK_IMAGE : slide.image)
+
+const onImageError = (slide: Slide) => {
+  if (!failed.value[slide.key]) {
+    failed.value = { ...failed.value, [slide.key]: true }
+  }
+}
+
+const goTo = (index: number) => {
+  const n = total.value
+  if (!n) return
+  current.value = ((index % n) + n) % n
+  progress.value = 0
+}
+
+const next = () => goTo(current.value + 1)
+const prev = () => goTo(current.value - 1)
+
+watch(total, (n) => {
+  if (current.value >= n) goTo(0)
+})
+
+// ---- autoplay (rAF so pausing freezes the progress bar exactly) ----
+// The hero fills the viewport, so hover-pause is bound to the interactive
+// zones (caption card + controls bar) — otherwise a resting desktop cursor
+// would keep the slideshow frozen forever. Focus anywhere inside also pauses.
+let raf = 0
+let last = 0
+
+const tick = (now: number) => {
+  const dt = last ? now - last : 0
+  last = now
+
+  if (!isPaused.value) {
+    progress.value += dt / props.interval
+    if (progress.value >= 1) next()
+  }
+
+  raf = requestAnimationFrame(tick)
+}
+
+// ---- swipe ----
+let touchX = 0
+let touchY = 0
+
+const onTouchStart = (e: TouchEvent) => {
+  touchX = e.touches[0]?.clientX ?? 0
+  touchY = e.touches[0]?.clientY ?? 0
+}
+
+const onTouchEnd = (e: TouchEvent) => {
+  const dx = (e.changedTouches[0]?.clientX ?? 0) - touchX
+  const dy = (e.changedTouches[0]?.clientY ?? 0) - touchY
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+    dx < 0 ? next() : prev()
+  }
+}
+
+const onKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'ArrowRight') {
+    e.preventDefault()
+    next()
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault()
+    prev()
+  }
+}
+
+const onFocusOut = (e: FocusEvent) => {
+  const root = e.currentTarget as HTMLElement
+  if (!root.contains(e.relatedTarget as Node | null)) hasFocus.value = false
+}
+
+const onVisibility = () => {
+  pageHidden.value = document.hidden
+}
+
+// ---- entrance ----
+const rootRef = ref<HTMLElement | null>(null)
+let ctx: gsap.Context | undefined
+
+onMounted(() => {
+  const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+  reducedMotion.value = mq.matches
+
+  document.addEventListener('visibilitychange', onVisibility)
+  raf = requestAnimationFrame(tick)
+
+  if (!rootRef.value || reducedMotion.value) return
+
+  ctx = gsap.context(() => {
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+    tl.fromTo('[data-hero-bg]', { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'power2.out' }, 0)
+      .fromTo('[data-hero-line]', { yPercent: 110, y: 0 }, { yPercent: 0, y: 0, duration: 1.4, stagger: 0.12 }, 0.25)
+      .fromTo('[data-hero-in]', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, 0.6)
+  }, rootRef.value)
+})
+
+onBeforeUnmount(() => {
+  cancelAnimationFrame(raf)
+  document.removeEventListener('visibilitychange', onVisibility)
+  ctx?.revert()
+})
+</script>
+
+<template>
+  <section
+    ref="rootRef"
+    class="hero relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden"
+    aria-roledescription="carousel"
+    :aria-label="t('ui.slider.label')"
+    @focusin="hasFocus = true"
+    @focusout="onFocusOut"
+    @keydown="onKeydown"
+    @touchstart.passive="onTouchStart"
+    @touchend.passive="onTouchEnd"
+  >
+    <!-- SLIDES -->
+    <div
+      class="absolute inset-0 -z-10"
+      data-hero-bg
+      :aria-live="isPaused ? 'polite' : 'off'"
+    >
+      <div
+        v-for="(slide, index) in slides"
+        :key="slide.key"
+        role="group"
+        aria-roledescription="slide"
+        :aria-label="`${index + 1} ${t('ui.slider.of')} ${total}: ${slide.title}`"
+        :aria-hidden="index !== current"
+        :class="['hero-slide absolute inset-0', { 'is-active': index === current }]"
+      >
+        <img
+          :src="srcFor(slide)"
+          :alt="slide.title"
+          :loading="index === 0 ? 'eager' : 'lazy'"
+          :fetchpriority="index === 0 ? 'high' : 'auto'"
+          decoding="async"
+          class="hero-slide__img h-full w-full object-cover"
+          @error="onImageError(slide)"
+        >
+      </div>
+
+      <!-- scrims: legibility + warm grade (above the slides) -->
+      <div class="absolute inset-0 z-[2] bg-ink/5" />
+      <div class="absolute inset-0 z-[2] bg-gradient-to-t from-ink via-ink/25 to-transparent" />
+      <div class="absolute inset-0 z-[2] bg-gradient-to-r from-ink/75 via-ink/15 to-transparent" />
+      <div class="absolute inset-0 z-[2] bg-brass/[0.08] mix-blend-soft-light" />
+    </div>
+
+    <!-- CONTENT -->
+    <div class="shell relative flex flex-1 flex-col justify-center pb-10 pt-[calc(var(--header-h)+2rem)] sm:pb-14">
+      <div class="grid items-end gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
+        <div class="max-w-4xl">
+          <p
+            class="eyebrow eyebrow--line mb-8 text-ivory/80"
+            data-hero-in
+          >
+            {{ t('home.eyebrow') }}
+          </p>
+
+          <h1 class="heading-display text-ivory">
+            <span class="block overflow-hidden pb-[0.08em]"><span
+              class="block"
+              data-hero-line
+            >{{ t('home.titleLine1') }}</span></span>
+            <span class="block overflow-hidden pb-[0.08em]"><span
+              class="block"
+              data-hero-line
+            >{{ t('home.titleLine2') }}</span></span>
+            <span v-if="t('home.titleLine3')" class="block overflow-hidden pb-[0.08em]"><span
+              class="block"
+              data-hero-line
+            >{{ t('home.titleLine3') }}</span></span>
+          </h1>
+
+          <p
+            class="mt-8 max-w-xl text-lead text-ivory/80"
+            data-hero-in
+          >
+            {{ t('home.intro') }}
+          </p>
+
+          <div
+            class="mt-10 flex flex-wrap gap-3 sm:gap-4"
+            data-hero-in
+          >
+            <button
+              type="button"
+              class="btn-primary"
+              @click="emit('estimate')"
+            >
+              {{ t('home.estimateCta') }}
+              <span
+                class="btn-arrow"
+                aria-hidden="true"
+              >→</span>
+            </button>
+
+            <NuxtLink
+              to="/projects"
+              class="btn-ghost"
+            >
+              {{ t('home.cta') }}
+            </NuxtLink>
+          </div>
+        </div>
+
+        <!-- SLIDE CAPTION CARD -->
+        <div
+          class="hidden border-l border-[var(--border-strong)] pl-6 lg:block"
+          data-hero-in
+          @mouseenter="isHovered = true"
+          @mouseleave="isHovered = false"
+        >
+          <p class="font-display text-h4 italic text-brass">
+            {{ pad(current + 1) }}<span class="text-ivory-subtle"> / {{ pad(total) }}</span>
+          </p>
+
+          <Transition
+            name="caption"
+            mode="out-in"
+          >
+            <div :key="active.key">
+              <p class="eyebrow mt-4">
+                {{ active.category }}
+              </p>
+              <NuxtLink
+                :to="active.to"
+                class="group mt-2 block font-display text-h3 text-ivory"
+              >
+                <span class="link-underline">{{ active.title }}</span>
+                <span
+                  class="ml-2 inline-block text-brass transition-transform duration-500 group-hover:translate-x-1"
+                  aria-hidden="true"
+                >↗</span>
+              </NuxtLink>
+
+              <p
+                v-if="active.description"
+                class="mt-4 max-w-[17rem] text-caption leading-relaxed text-ivory-muted"
+              >
+                {{ active.description }}
+              </p>
+            </div>
+          </Transition>
+        </div>
+      </div>
+
+      <!-- CONTROLS -->
+      <div
+        class="mt-12 flex items-center gap-5 border-t border-[var(--border-color)] pt-6 sm:gap-8"
+        data-hero-in
+        @mouseenter="isHovered = true"
+        @mouseleave="isHovered = false"
+      >
+        <!-- dots / progress -->
+        <div
+          class="flex flex-1 items-center gap-3"
+          role="group"
+          :aria-label="t('ui.slider.label')"
+        >
+          <button
+            v-for="(slide, index) in slides"
+            :key="slide.key"
+            type="button"
+            class="group relative grid h-8 place-items-center"
+            :aria-label="`${t('ui.slider.goTo')} ${index + 1}: ${slide.title}`"
+            :aria-current="index === current ? 'true' : undefined"
+            @click="goTo(index)"
+          >
+            <span
+              :class="[
+                'block rounded-full transition-all duration-500 ease-out-expo',
+                index === current
+                  ? 'h-2.5 w-2.5 bg-brass'
+                  : 'h-2 w-2 bg-white/25 group-hover:bg-white/50'
+              ]"
+            />
+          </button>
+        </div>
+
+        <!-- mobile counter -->
+        <p class="font-display text-h4 italic text-brass lg:hidden">
+          {{ pad(current + 1) }}<span class="text-ivory-subtle">/{{ pad(total) }}</span>
+        </p>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="hero-ctrl"
+            :aria-label="userPaused ? t('ui.slider.play') : t('ui.slider.pause')"
+            :aria-pressed="userPaused"
+            @click="userPaused = !userPaused"
+          >
+            <svg
+              v-if="userPaused"
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              aria-hidden="true"
+            ><path
+              d="M2 1l9 5-9 5z"
+              fill="currentColor"
+            /></svg>
+            <svg
+              v-else
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              aria-hidden="true"
+            ><path
+              d="M2 1h3v10H2zM7 1h3v10H7z"
+              fill="currentColor"
+            /></svg>
+          </button>
+
+          <button
+            type="button"
+            class="hero-ctrl"
+            :aria-label="t('ui.slider.prev')"
+            @click="prev"
+          >
+            <span aria-hidden="true">←</span>
+          </button>
+
+          <button
+            type="button"
+            class="hero-ctrl"
+            :aria-label="t('ui.slider.next')"
+            @click="next"
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- scroll cue -->
+    <div
+      class="pointer-events-none absolute right-gutter top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 xl:flex"
+      aria-hidden="true"
+    >
+      <span class="text-eyebrow uppercase text-ivory-muted [writing-mode:vertical-rl]">{{ t('ui.scroll') }}</span>
+      <span class="scroll-cue relative block h-16 w-px overflow-hidden bg-white/15" />
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.hero-slide {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.4s var(--ease-out-expo), visibility 0s linear 1.4s;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.4s var(--ease-out-expo), visibility 0s;
+  z-index: 1;
+}
+
+.hero-slide__img {
+  transform: scale(1.08);
+  transition: transform 1.6s var(--ease-out-expo);
+}
+
+/* slow Ken Burns on the active slide */
+.hero-slide.is-active .hero-slide__img {
+  animation: kenburns 14s ease-out forwards;
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+
+.hero-ctrl {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  transition: border-color 0.3s, color 0.3s, background-color 0.3s;
+}
+
+.hero-ctrl:hover {
+  border-color: var(--accent);
+  color: var(--accent-light);
+  background: rgba(198, 164, 122, 0.08);
+}
+
+.caption-enter-active,
+.caption-leave-active {
+  transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
+}
+
+.caption-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.caption-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.scroll-cue::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: translateY(-100%);
+  animation: cue 2.4s var(--ease-out-expo) infinite;
+}
+
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide.is-active .hero-slide__img {
+    animation: none;
+    transform: none;
+  }
+}
+</style>

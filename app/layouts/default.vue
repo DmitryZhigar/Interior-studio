@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { currentLocale } = useLocale()
+const route = useRoute()
 
 useHead(() => ({
   htmlAttrs: {
@@ -7,39 +8,58 @@ useHead(() => ({
     dir: 'ltr'
   }
 }))
+
+// Admin pages keep their original padded shell; public pages manage their own
+// containers (the home page hero is full-bleed under the transparent navbar).
+const isAdmin = computed(() => route.path.startsWith('/admin'))
+const isHome = computed(() => route.path === '/')
+
+const mainClass = computed(() => {
+  if (isAdmin.value) return 'pt-32 px-4 lg:px-10 pb-20'
+  if (isHome.value) return 'pb-0'
+  return 'pt-[calc(var(--header-h)+clamp(3rem,6vw,6rem))] pb-section'
+})
 </script>
 
 <template>
-
-  <div class="bg-[var(--bg-main)] text-[var(--text-primary)] min-h-screen relative overflow-hidden">
+  <div class="relative min-h-screen overflow-x-clip bg-[var(--bg-main)] text-[var(--text-primary)]">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-brass focus:px-5 focus:py-3 focus:text-ink"
+    >
+      К содержимому
+    </a>
 
     <!-- NOISE TEXTURE -->
-   <div class="fixed inset-0 opacity-[0.015] pointer-events-none z-0">
+    <div
+      class="pointer-events-none fixed inset-0 z-0 opacity-[0.015]"
+      aria-hidden="true"
+    >
+      <div
+        class="h-full w-full bg-repeat"
+        style="background-image: url('/noise.png')"
+      />
+    </div>
 
-  <div
-    class="w-full h-full bg-repeat"
-    style="background-image: url('/noise.png')"
-  />
+    <!-- AMBIENT WARM GLOW -->
+    <div
+      v-if="!isAdmin"
+      class="pointer-events-none fixed inset-0 z-0"
+      style="background: radial-gradient(60vw 50vw at 100% 0%, rgba(198, 164, 122, 0.07), transparent 70%)"
+      aria-hidden="true"
+    />
 
-</div>
-
-    <!-- CONTENT -->
     <div class="relative z-10">
-
-      <!-- NAVBAR -->
       <Navbar />
 
-      <!-- PAGE -->
-      <main class="pt-32 px-4 lg:px-10 pb-20">
-
+      <main
+        id="main"
+        :class="mainClass"
+      >
         <slot />
-
       </main>
 
       <Footer />
-
     </div>
-
   </div>
-
 </template>

@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { useReveal } from '~/composables/useReveal'
-
 const { t } = useLocale()
 
-const heroRef = ref<HTMLElement | null>(null)
+const { data: projects } = await useFetch('/api/projects')
+
+const featured = computed(() => (projects.value || []).slice(0, 3))
+
+const steps = computed(() => [1, 2, 3, 4].map(n => ({
+  n: String(n).padStart(2, '0'),
+  title: t(`ui.step${n}Title`),
+  text: t(`ui.step${n}Text`)
+})))
+
 const isEstimateOpen = ref(false)
 const estimateLoading = ref(false)
 const estimateSuccess = ref(false)
@@ -62,9 +69,6 @@ const closeOnEscape = (event: KeyboardEvent) => {
 }
 
 onMounted(() => {
-  if (heroRef.value) {
-    useReveal(heroRef.value)
-  }
   document.addEventListener('keydown', closeOnEscape)
 })
 
@@ -75,49 +79,162 @@ onBeforeUnmount(() => {
 
 <template>
   <div>
+    <HeroSlider
+      :projects="projects"
+      @estimate="openEstimate"
+    />
+
+    <!-- 01 — SELECTED WORK -->
     <section
-      ref="heroRef"
-      class="relative -mx-4 -mt-32 min-h-screen overflow-hidden border-b border-[var(--border-color)] lg:-mx-10"
+      v-if="featured.length"
+      class="shell pt-section"
+      aria-labelledby="selected-title"
     >
-      <img
-        src="/images/home-interior-hero.jpg"
-        alt=""
-        class="absolute inset-0 h-full w-full object-cover brightness-110"
-      />
+      <div
+        v-reveal
+        class="section-index mb-10"
+      >
+        <span>{{ t('home.selected') }}</span>
+        <span class="section-index__rule" />
+      </div>
 
-      <div class="absolute inset-0 bg-black/30" />
-      <div class="absolute inset-0 bg-gradient-to-b from-black/35 via-black/10 to-[#0b0b0c]/90" />
+      <div
+        v-reveal="{ stagger: true }"
+        class="mb-14 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end"
+      >
+        <h2
+          id="selected-title"
+          class="heading-1 text-ivory"
+          data-reveal
+        >
+          {{ t('ui.selectedTitle') }}
+        </h2>
 
-      <div class="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col justify-end px-6 pb-20 pt-40 lg:px-10 lg:pb-28">
-        <p class="mb-8 uppercase tracking-[0.4em] text-neutral-300">
-          {{ t('home.eyebrow') }}
-        </p>
-
-        <h1 class="mb-10 text-6xl font-black leading-[0.9] text-white md:text-8xl lg:text-[140px]">
-          {{ t('home.titleLine1') }}<br />
-          {{ t('home.titleLine2') }}<br />
-          {{ t('home.titleLine3') }}
-        </h1>
-
-        <div class="max-w-2xl">
-          <p class="mb-10 text-xl leading-relaxed text-neutral-200 md:text-2xl">
-            {{ t('home.intro') }}
+        <div
+          class="flex flex-col items-start gap-6 lg:pb-3"
+          data-reveal
+        >
+          <p class="max-w-md text-lead text-ivory-muted">
+            {{ t('ui.selectedText') }}
           </p>
 
-          <div class="flex flex-wrap gap-3 sm:gap-4">
+          <NuxtLink
+            to="/projects"
+            class="group inline-flex items-center gap-3 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light"
+          >
+            <span class="link-underline">{{ t('home.viewAll').replace('->', '').trim() }}</span>
+            <span
+              class="transition-transform duration-500 group-hover:translate-x-1"
+              aria-hidden="true"
+            >→</span>
+          </NuxtLink>
+        </div>
+      </div>
+
+      <div
+        v-reveal="{ stagger: true, y: 70 }"
+        class="grid gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3"
+      >
+        <div
+          v-for="(project, index) in featured"
+          :key="project.id"
+          data-reveal
+          :class="index === 1 ? 'xl:mt-24' : ''"
+        >
+          <ProjectCard
+            :project="project"
+            :index="index"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 — APPROACH -->
+    <section
+      class="shell pt-section"
+      aria-labelledby="approach-title"
+    >
+      <div
+        v-reveal
+        class="section-index mb-10"
+      >
+        <span>{{ t('ui.approachEyebrow') }}</span>
+        <span class="section-index__rule" />
+      </div>
+
+      <h2
+        id="approach-title"
+        v-reveal
+        class="heading-1 mb-16 max-w-3xl text-ivory"
+      >
+        {{ t('ui.approachTitle') }}
+      </h2>
+
+      <ol
+        v-reveal="{ stagger: true }"
+        class="grid border-t border-[var(--border-color)] sm:grid-cols-2 xl:grid-cols-4"
+      >
+        <li
+          v-for="step in steps"
+          :key="step.n"
+          data-reveal
+          class="step group relative border-b border-[var(--border-color)] py-10 sm:pr-8 xl:border-b-0 xl:border-r xl:px-8 xl:first:pl-0 xl:last:border-r-0"
+        >
+          <h3 class="font-display text-h4 text-ivory">
+            {{ step.title }}
+          </h3>
+          <p class="mt-3 max-w-xs text-body text-ivory-muted">
+            {{ step.text }}
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- CTA BAND -->
+    <section class="shell py-section">
+      <div
+        v-reveal
+        class="cta-band relative overflow-hidden border border-[var(--border-color)] bg-ink-800 px-6 py-16 sm:px-12 lg:px-20 lg:py-24"
+      >
+        <div
+          class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brass/20 blur-[120px]"
+          aria-hidden="true"
+        />
+        <div
+          class="pointer-events-none absolute -bottom-40 left-1/3 h-80 w-80 rounded-full bg-clay/15 blur-[120px]"
+          aria-hidden="true"
+        />
+
+        <div class="relative grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_auto] lg:items-end">
+          <div>
+            <p class="eyebrow eyebrow--line mb-6">
+              {{ t('ui.ctaEyebrow') }}
+            </p>
+            <h2 class="heading-1 max-w-3xl text-ivory">
+              {{ t('ui.ctaTitle') }}
+            </h2>
+            <p class="mt-6 max-w-xl text-lead text-ivory-muted">
+              {{ t('ui.ctaText') }}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
             <button
               type="button"
-              class="inline-flex h-14 items-center justify-center rounded-md border border-white/20 bg-white/[0.08] px-8 text-sm font-bold uppercase tracking-[0.22em] text-white transition hover:border-white/30 hover:bg-white/[0.16]"
+              class="btn-primary"
               @click="openEstimate"
             >
               {{ t('home.estimateCta') }}
+              <span
+                class="btn-arrow"
+                aria-hidden="true"
+              >→</span>
             </button>
-            
             <NuxtLink
-              to="/projects"
-              class="inline-flex h-14 items-center justify-center rounded-md border border-white/20 bg-white/[0.08] px-8 text-sm font-bold uppercase tracking-[0.22em] text-white transition hover:border-white/30 hover:bg-white/[0.16]"
+              to="/contact"
+              class="btn-ghost"
             >
-              {{ t('home.cta') }}
+              {{ t('nav.contact') }}
             </NuxtLink>
           </div>
         </div>
@@ -131,25 +248,31 @@ onBeforeUnmount(() => {
           class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 px-4 py-8 backdrop-blur-md"
           @click.self="closeEstimate"
         >
-          <div class="w-full max-w-xl rounded-lg border border-[var(--border-color)] bg-[#11100e] p-6 shadow-2xl sm:p-10">
+          <div class="estimate-panel relative w-full max-w-xl overflow-hidden border border-[var(--border-color)] bg-ink-800 p-6 shadow-2xl sm:p-10"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="estimate-title">
             <div class="mb-8 flex items-start justify-between gap-6">
               <div>
-                <p class="mb-4 text-xs uppercase tracking-[0.35em] text-neutral-500">
+                <p class="eyebrow eyebrow--line mb-4">
                   {{ t('estimate.eyebrow') }}
                 </p>
 
-                <h2 class="text-3xl font-black text-white">
+                <h2
+                  id="estimate-title"
+                  class="heading-3 text-ivory"
+                >
                   {{ t('estimate.title') }}
                 </h2>
 
-                <p class="mt-4 max-w-md text-base leading-relaxed text-neutral-400">
+                <p class="mt-4 max-w-md text-body text-ivory-muted">
                   {{ t('estimate.subtitle') }}
                 </p>
               </div>
 
               <button
                 type="button"
-                class="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-[var(--border-color)] text-neutral-400 transition hover:border-white/20 hover:text-white"
+                class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--border-strong)] text-lg text-ivory-muted transition hover:rotate-90 hover:border-brass hover:text-brass-light"
                 :aria-label="t('estimate.close')"
                 @click="closeEstimate"
               >
@@ -158,44 +281,41 @@ onBeforeUnmount(() => {
             </div>
 
             <form
-              class="space-y-5"
+              class="space-y-6"
               @submit.prevent="submitEstimateRequest"
             >
-              <label class="block">
-                <span class="mb-2 block text-sm text-neutral-300">
-                  {{ t('estimate.nameLabel') }}
-                </span>
-
+              <label class="field">
                 <input
                   v-model="estimateForm.name"
                   type="text"
                   required
-                  :placeholder="t('estimate.namePlaceholder')"
-                  class="h-14 w-full rounded-md border border-[var(--border-color)] bg-white/[0.04] px-5 text-white outline-none transition placeholder:text-neutral-600 focus:border-white/30"
-                />
+                  placeholder=" "
+                  class="field__input"
+                >
+                <span class="field__label">{{ t('estimate.nameLabel') }}</span>
+                <span class="field__bar" />
               </label>
 
-              <label class="block">
-                <span class="mb-2 block text-sm text-neutral-300">
-                  {{ t('estimate.phoneLabel') }}
-                </span>
-
+              <label class="field">
                 <input
                   v-model="estimateForm.phone"
                   type="tel"
                   required
                   inputmode="tel"
-                  :placeholder="t('estimate.phonePlaceholder')"
-                  class="h-14 w-full rounded-md border border-[var(--border-color)] bg-white/[0.04] px-5 text-white outline-none transition placeholder:text-neutral-600 focus:border-white/30"
-                />
+                  autocomplete="tel"
+                  placeholder=" "
+                  class="field__input"
+                >
+                <span class="field__label">{{ t('estimate.phoneLabel') }}</span>
+                <span class="field__bar" />
               </label>
 
-              <label class="flex items-start gap-3 text-sm leading-relaxed text-neutral-400">
+              <label class="flex items-start gap-3 text-caption text-ivory-muted">
                 <input
                   v-model="estimateForm.consent"
                   type="checkbox"
                   required
-                  class="mt-1 h-4 w-4 rounded border-[var(--border-color)] accent-white"
+                  class="mt-0.5 h-4 w-4 shrink-0 accent-[#C6A47A]"
                 />
                 <span>{{ t('estimate.consent') }}</span>
               </label>
@@ -203,14 +323,15 @@ onBeforeUnmount(() => {
               <button
                 type="submit"
                 :disabled="estimateLoading || !estimateForm.consent"
-                class="h-14 w-full rounded-md bg-white text-sm font-black uppercase tracking-[0.22em] text-black transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
+                class="btn-primary w-full"
               >
                 {{ estimateLoading ? t('estimate.sending') : t('estimate.submit') }}
               </button>
 
               <p
                 v-if="estimateSuccess"
-                class="text-sm text-green-400"
+                class="text-caption text-brass-light"
+                role="status"
               >
                 {{ t('estimate.success') }}
               </p>
@@ -225,11 +346,22 @@ onBeforeUnmount(() => {
 <style scoped>
 .estimate-modal-enter-active,
 .estimate-modal-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s var(--ease-out-expo);
+}
+
+.estimate-modal-enter-active .estimate-panel,
+.estimate-modal-leave-active .estimate-panel {
+  transition: transform 0.5s var(--ease-out-expo), opacity 0.35s ease;
 }
 
 .estimate-modal-enter-from,
 .estimate-modal-leave-to {
+  opacity: 0;
+}
+
+.estimate-modal-enter-from .estimate-panel,
+.estimate-modal-leave-to .estimate-panel {
+  transform: translateY(24px) scale(0.98);
   opacity: 0;
 }
 </style>

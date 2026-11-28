@@ -1,51 +1,94 @@
 <script setup lang="ts">
 const { t } = useLocale()
 
-defineProps({
+const props = withDefaults(defineProps<{
   project: {
-    type: Object,
-    required: true
+    slug: string
+    title: string
+    coverImage?: string | null
+    category?: { name?: string } | null
+    [key: string]: any
   }
+  index?: number
+  aspect?: 'portrait' | 'landscape' | 'square'
+}>(), {
+  index: 0,
+  aspect: 'portrait'
 })
 
-const randomHeight = () => {
-  const heights = [
-    'h-[420px]',
-    'h-[520px]',
-    'h-[620px]'
-  ]
+const FALLBACK_IMAGE = '/images/home-interior-hero.jpg'
+const imageFailed = ref(false)
 
-  return heights[Math.floor(Math.random() * heights.length)]
-}
+const src = computed(() =>
+  imageFailed.value || !props.project.coverImage ? FALLBACK_IMAGE : props.project.coverImage
+)
+
+const aspectClass = computed(() => ({
+  portrait: 'aspect-[4/5]',
+  landscape: 'aspect-[4/3]',
+  square: 'aspect-square'
+}[props.aspect]))
+
+const number = computed(() => String(props.index + 1).padStart(2, '0'))
 </script>
 
 <template>
-
   <NuxtLink
     :to="`/projects/${project.slug}`"
-    class="group block mb-10 break-inside-avoid"
+    class="project-card group block focus-visible:outline-none"
   >
-
-    <div class="overflow-hidden rounded-[28px] mb-6">
-
+    <div
+      :class="[
+        'relative overflow-hidden rounded-[2px] bg-ink-800 ring-1 ring-[var(--border-color)] transition-shadow duration-700 group-hover:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] group-focus-visible:ring-brass',
+        aspectClass
+      ]"
+    >
       <img
-        :src="project.coverImage"
-        :class="[
-          randomHeight(),
-          'w-full object-cover transition duration-700 group-hover:scale-[1.03]'
-        ]"
-      />
+        :src="src"
+        :alt="project.title"
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.07] motion-reduce:group-hover:scale-100"
+        @error="imageFailed = true"
+      >
 
+      <!-- hover veil -->
+      <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent opacity-60 transition-opacity duration-700 group-hover:opacity-90" />
+
+      <!-- category tag -->
+      <span
+        v-if="project.category?.name"
+        class="absolute left-4 top-4 rounded-full border border-white/20 bg-ink/50 px-3 py-1.5 text-[0.6875rem] font-medium uppercase tracking-[0.2em] text-ivory backdrop-blur-md"
+      >
+        {{ project.category.name }}
+      </span>
+
+      <!-- index -->
+      <span class="absolute right-4 top-3 font-display text-h4 italic text-ivory/70">
+        {{ number }}
+      </span>
+
+      <!-- reveal CTA -->
+      <span class="absolute bottom-5 left-5 right-5 flex items-center justify-between text-caption font-medium uppercase tracking-[0.18em] text-ivory">
+        <span class="translate-y-3 opacity-0 transition-all duration-700 ease-out-expo group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+          {{ t('ui.viewProject') }}
+        </span>
+        <span
+          class="grid h-11 w-11 scale-75 place-items-center rounded-full bg-brass text-ink opacity-0 transition-all duration-700 ease-out-expo group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+          aria-hidden="true"
+        >↗</span>
+      </span>
     </div>
 
-    <p class="text-sm uppercase tracking-[0.3em] text-neutral-500 mb-3">
-      {{ project.category?.name || t('projects.all') }}
-    </p>
+    <div class="mt-5 flex items-baseline justify-between gap-4">
+      <h3 class="font-display text-h3 text-ivory transition-colors duration-500 group-hover:text-brass-light">
+        {{ project.title }}
+      </h3>
+    </div>
 
-    <h2 class="text-3xl font-bold mb-4 leading-tight">
-      {{ project.title }}
-    </h2>
-
+    <span
+      class="mt-4 block h-px w-full origin-left scale-x-[0.15] bg-brass transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
+      aria-hidden="true"
+    />
   </NuxtLink>
-
 </template>

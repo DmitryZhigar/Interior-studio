@@ -34,40 +34,37 @@ onBeforeUnmount(() => {
   >
     <button
       type="button"
-      class="inline-flex h-11 w-[78px] items-center justify-center gap-2 rounded-md border border-[var(--border-color)] bg-white/[0.04] px-3 text-sm font-bold text-white shadow-sm transition hover:border-white/20 hover:bg-white/10 sm:h-12"
+      class="inline-flex h-11 min-w-[48px] items-center justify-center rounded-full border border-[var(--border-strong)] bg-transparent px-4 text-caption font-semibold tracking-[0.18em] text-ivory transition hover:border-brass hover:text-brass-light"
       :aria-label="t('nav.language')"
       :aria-expanded="isOpen"
       @click.stop="isOpen = !isOpen"
     >
-      <span
-        class="flag"
-        :class="currentLocale.flagClass"
-        aria-hidden="true"
-      />
       <span>{{ currentLocale.label }}</span>
     </button>
 
+    <Transition
+      enter-active-class="transition duration-300 ease-out-expo"
+      enter-from-class="opacity-0 -translate-y-2"
+      leave-active-class="transition duration-200"
+      leave-to-class="opacity-0 -translate-y-1"
+    >
     <div
       v-if="isOpen"
-      class="absolute right-0 mt-3 w-44 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[#111113]/95 py-2 shadow-2xl backdrop-blur-xl"
+      class="absolute right-0 mt-3 w-40 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-ink-800/95 py-2 shadow-2xl backdrop-blur-xl"
     >
       <button
         v-for="item in locales"
         :key="item.code"
         type="button"
-        class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-white transition hover:bg-white/10"
-        :class="item.code === currentLocale.code ? 'bg-white/10' : ''"
+        class="flex w-full items-center justify-between px-4 py-3 text-left text-caption text-ivory transition hover:bg-white/[0.06]"
+        :class="item.code === currentLocale.code ? 'text-brass-light' : ''"
         @click="chooseLocale(item.code)"
       >
-        <span
-          class="flag"
-          :class="item.flagClass"
-          aria-hidden="true"
-        />
-        <span class="flex-1">{{ item.name }}</span>
-        <span class="text-xs font-bold text-neutral-500">{{ item.label }}</span>
+        <span>{{ item.name }}</span>
+        <span class="text-xs font-semibold tracking-[0.14em] text-ivory-subtle">{{ item.label }}</span>
       </button>
     </div>
+    </Transition>
   </div>
 </template>
 
