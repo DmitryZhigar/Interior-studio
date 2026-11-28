@@ -226,6 +226,16 @@ html.snap-home {
   scroll-behavior: smooth;
   /* small / short screens: gentle snapping only, nothing is ever clipped */
   scroll-snap-type: y proximity;
+  /* hide the visible scrollbar, scrolling itself still works */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.snap-home::-webkit-scrollbar,
+html.snap-home body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 @media (min-width: 1024px) and (min-height: 640px) {
