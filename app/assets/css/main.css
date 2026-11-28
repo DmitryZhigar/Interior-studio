@@ -220,7 +220,9 @@
 /* ============================================================
    Full-page scroll snapping
    Home (`snap-home`): hero · projects · approach+CTA · footer
-   Projects index (`snap-portfolio`): lead screen · collapsed rest
+   Projects index (`snap-portfolio`): lead screen · rest and/or footer
+   One gesture moves a whole screen. The footer is always a snap target,
+   so the page still advances when there is no collapsed "rest" block.
    ============================================================ */
 html.snap-home,
 html.snap-portfolio {
@@ -245,6 +247,24 @@ html.snap-portfolio body::-webkit-scrollbar {
   html.snap-home,
   html.snap-portfolio {
     scroll-snap-type: y mandatory;
+  }
+
+  /* Smooth scrolling fights a short wheel tick and snaps back to the start. */
+  html.snap-portfolio {
+    scroll-behavior: auto;
+  }
+
+  html.snap-portfolio .snap-block {
+    scroll-snap-stop: always;
+  }
+
+  /* Exactly one viewport, so the next snap point is one screen away. */
+  .snap-block--portfolio,
+  html.snap-portfolio:not(.snap-portfolio-open) #more-projects:not(.is-open) {
+    height: 100svh;
+    max-height: 100svh;
+    overflow: hidden;
+    box-sizing: border-box;
   }
 }
 
@@ -369,9 +389,41 @@ button.snap-footer-cta {
     line-height: 0.92;
   }
 
+  .snap-portfolio-lead > .shell {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .snap-portfolio-lead header,
+  .snap-portfolio-lead .portfolio-filters {
+    margin-bottom: 1rem;
+  }
+
+  .snap-portfolio-lead .portfolio-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .snap-portfolio-lead .portfolio-grid > div,
+  .snap-portfolio-lead .project-card {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .snap-portfolio-lead .project-card {
+    display: flex;
+    flex-direction: column;
+  }
+
   .snap-portfolio-lead .project-card [class*='aspect-'] {
     aspect-ratio: auto;
-    height: clamp(10rem, 28svh, 20rem);
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
   }
 }
 

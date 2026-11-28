@@ -12,6 +12,9 @@ const links = computed(() => [
 ])
 
 const isHome = computed(() => route.path === '/')
+const isProjectsIndex = computed(() => route.path === '/projects')
+// Projects index uses the same full-screen footer as the last home snap.
+const isSnap = computed(() => isHome.value || isProjectsIndex.value)
 const showCta = computed(() => route.path !== '/contact' && !route.path.startsWith('/admin'))
 
 const toTop = () => {
@@ -21,13 +24,13 @@ const toTop = () => {
 </script>
 
 <template>
-  <footer :class="['relative border-t border-[var(--border-color)]', isHome ? 'snap-block snap-block--footer' : 'bg-ink-900/60']">
-    <div :class="['shell', isHome ? 'snap-footer-inner' : '']">
+  <footer :class="['relative border-t border-[var(--border-color)]', isSnap ? 'snap-block snap-block--footer' : 'bg-ink-900/60']">
+    <div :class="['shell', isSnap ? 'snap-footer-inner' : '']">
       <!-- BIG CTA -->
       <NuxtLink
         v-if="showCta"
         to="/contact"
-        :class="['group flex flex-col gap-6 border-b border-[var(--border-color)] md:flex-row md:items-end md:justify-between', isHome ? 'snap-footer-cta' : 'py-section']"
+        :class="['group flex flex-col gap-6 border-b border-[var(--border-color)] md:flex-row md:items-end md:justify-between', isSnap ? 'snap-footer-cta' : 'py-section']"
       >
         <span class="heading-1 max-w-4xl text-ivory transition-colors duration-500 group-hover:text-brass-light">
           {{ t('ui.footerCta') }}
@@ -36,7 +39,7 @@ const toTop = () => {
         <span class="inline-flex shrink-0 items-center gap-4 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
           {{ t('ui.footerCtaLink') }}
           <span
-            :class="['grid place-items-center rounded-full border border-brass text-brass transition-all duration-700 ease-out-expo group-hover:rotate-45 group-hover:bg-brass group-hover:text-ink', isHome ? 'h-20 w-20 text-xl' : 'h-16 w-16 text-lg']"
+            :class="['grid place-items-center rounded-full border border-brass text-brass transition-all duration-700 ease-out-expo group-hover:rotate-45 group-hover:bg-brass group-hover:text-ink', isSnap ? 'h-20 w-20 text-xl' : 'h-16 w-16 text-lg']"
             aria-hidden="true"
           >↗</span>
         </span>

@@ -66,6 +66,50 @@ const selectCategory = (id: string) => {
   }
 }
 
+const snapBlocks = () => Array.from(document.querySelectorAll<HTMLElement>('.snap-block'))
+
+const scrollToSnap = (index: number) => {
+  const blocks = snapBlocks()
+  const next = blocks[Math.min(blocks.length - 1, Math.max(0, index))]
+  next?.scrollIntoView({ behavior: 'auto', block: 'start' })
+}
+
+let snapLock = false
+
+const onWheel = (event: WheelEvent) => {
+  if (expanded.value) return
+  if (event.ctrlKey || event.deltaY === 0) return
+  if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+  if (window.matchMedia('(max-width: 1023px), (max-height: 639px), (prefers-reduced-motion: reduce)').matches) return
+
+  event.preventDefault()
+  if (snapLock) return
+
+  const blocks = snapBlocks()
+  if (blocks.length < 2) return
+
+  const y = window.scrollY
+  let index = 0
+  blocks.forEach((block, i) => {
+    const top = block.getBoundingClientRect().top + window.scrollY
+    if (top <= y + 32) index = i
+  })
+
+  snapLock = true
+  scrollToSnap(index + (event.deltaY > 0 ? 1 : -1))
+  window.setTimeout(() => {
+    snapLock = false
+  }, 500)
+}
+
+onMounted(() => {
+  window.addEventListener('wheel', onWheel, { passive: false })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('wheel', onWheel)
+})
+
 const toggleExpanded = async () => {
   const opening = !expanded.value
   expanded.value = opening
@@ -113,7 +157,7 @@ const toggleExpanded = async () => {
 
         <div
           v-reveal
-          class="mb-8 border-y border-[var(--border-color)] py-3"
+          class="portfolio-filters mb-8 border-y border-[var(--border-color)] py-3"
         >
           <div
             class="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]"
@@ -141,7 +185,7 @@ const toggleExpanded = async () => {
         <div
           v-if="previewProjects.length"
           v-reveal="{ stagger: true, y: 40 }"
-          class="grid gap-x-8 gap-y-8 md:grid-cols-2 xl:grid-cols-3"
+          class="portfolio-grid grid min-h-0 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3"
         >
           <div
             v-for="(project, index) in previewProjects"
