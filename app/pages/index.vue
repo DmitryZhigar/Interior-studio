@@ -11,6 +11,9 @@ const steps = computed(() => [1, 2, 3, 4].map(n => ({
   text: t(`ui.step${n}Text`)
 })))
 
+// full-page scroll snapping is scoped to the home page (class is removed on leave)
+useHead({ htmlAttrs: { class: 'snap-home' } })
+
 const isEstimateOpen = ref(false)
 const estimateLoading = ref(false)
 const estimateSuccess = ref(false)
@@ -79,20 +82,28 @@ onBeforeUnmount(() => {
 
 <template>
   <div>
-    <HeroSlider
-      :projects="projects"
-      @estimate="openEstimate"
-    />
+    <!-- BLOCK 1 — HERO -->
+    <div
+      id="hero"
+      class="snap-block snap-block--hero"
+    >
+      <HeroSlider
+        :projects="projects"
+        @estimate="openEstimate"
+      />
+    </div>
 
     <!-- 01 — SELECTED WORK -->
     <section
       v-if="featured.length"
-      class="shell pt-section"
+      id="projects"
+      class="snap-block snap-block--center snap-projects"
       aria-labelledby="selected-title"
     >
+     <div class="shell snap-inner">
       <div
         v-reveal
-        class="section-index mb-10"
+        class="section-index mb-6 xl:mb-5"
       >
         <span>{{ t('home.selected') }}</span>
         <span class="section-index__rule" />
@@ -100,11 +111,11 @@ onBeforeUnmount(() => {
 
       <div
         v-reveal="{ stagger: true }"
-        class="mb-14 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end"
+        class="mb-10 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end xl:mb-7"
       >
         <h2
           id="selected-title"
-          class="heading-1 text-ivory"
+          class="heading-1 snap-title text-ivory"
           data-reveal
         >
           {{ t('ui.selectedTitle') }}
@@ -133,13 +144,12 @@ onBeforeUnmount(() => {
 
       <div
         v-reveal="{ stagger: true, y: 70 }"
-        class="grid gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3"
+        class="grid gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-3 xl:gap-y-0"
       >
         <div
           v-for="(project, index) in featured"
           :key="project.id"
           data-reveal
-          :class="index === 1 ? 'xl:mt-24' : ''"
         >
           <ProjectCard
             :project="project"
@@ -147,95 +157,97 @@ onBeforeUnmount(() => {
           />
         </div>
       </div>
+     </div>
     </section>
 
-    <!-- 02 — APPROACH -->
+    <!-- BLOCK 3 — APPROACH (steps) + «Обсудим» CTA, one screen -->
     <section
-      class="shell pt-section"
+      id="approach"
+      class="snap-block snap-block--center"
       aria-labelledby="approach-title"
     >
-      <div
-        v-reveal
-        class="section-index mb-10"
-      >
-        <span>{{ t('ui.approachEyebrow') }}</span>
-        <span class="section-index__rule" />
-      </div>
-
-      <h2
-        id="approach-title"
-        v-reveal
-        class="heading-1 mb-16 max-w-3xl text-ivory"
-      >
-        {{ t('ui.approachTitle') }}
-      </h2>
-
-      <ol
-        v-reveal="{ stagger: true }"
-        class="grid border-t border-[var(--border-color)] sm:grid-cols-2 xl:grid-cols-4"
-      >
-        <li
-          v-for="step in steps"
-          :key="step.n"
-          data-reveal
-          class="step group relative border-b border-[var(--border-color)] py-10 sm:pr-8 xl:border-b-0 xl:border-r xl:px-8 xl:first:pl-0 xl:last:border-r-0"
+      <div class="shell snap-inner">
+        <div
+          v-reveal
+          class="section-index mb-6 xl:mb-4"
         >
-          <h3 class="font-display text-h4 text-ivory">
-            {{ step.title }}
-          </h3>
-          <p class="mt-3 max-w-xs text-body text-ivory-muted">
-            {{ step.text }}
-          </p>
-        </li>
-      </ol>
-    </section>
+          <span>{{ t('ui.approachEyebrow') }}</span>
+          <span class="section-index__rule" />
+        </div>
 
-    <!-- CTA BAND -->
-    <section class="shell py-section">
-      <div
-        v-reveal
-        class="cta-band relative overflow-hidden border border-[var(--border-color)] bg-ink-800 px-6 py-16 sm:px-12 lg:px-20 lg:py-24"
-      >
-        <div
-          class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brass/20 blur-[120px]"
-          aria-hidden="true"
-        />
-        <div
-          class="pointer-events-none absolute -bottom-40 left-1/3 h-80 w-80 rounded-full bg-clay/15 blur-[120px]"
-          aria-hidden="true"
-        />
+        <h2
+          id="approach-title"
+          v-reveal
+          class="heading-1 snap-title mb-8 max-w-3xl text-ivory xl:mb-6"
+        >
+          {{ t('ui.approachTitle') }}
+        </h2>
 
-        <div class="relative grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_auto] lg:items-end">
-          <div>
-            <p class="eyebrow eyebrow--line mb-6">
-              {{ t('ui.ctaEyebrow') }}
+        <ol
+          v-reveal="{ stagger: true }"
+          class="grid border-t border-[var(--border-color)] sm:grid-cols-2 xl:grid-cols-4"
+        >
+          <li
+            v-for="step in steps"
+            :key="step.n"
+            data-reveal
+            class="step group relative border-b border-[var(--border-color)] py-6 sm:pr-8 xl:border-b-0 xl:border-r xl:px-8 xl:py-5 xl:first:pl-0 xl:last:border-r-0"
+          >
+            <h3 class="font-display text-h4 text-ivory">
+              {{ step.title }}
+            </h3>
+            <p class="mt-3 max-w-xs text-body text-ivory-muted xl:mt-2">
+              {{ step.text }}
             </p>
-            <h2 class="heading-1 max-w-3xl text-ivory">
-              {{ t('ui.ctaTitle') }}
-            </h2>
-            <p class="mt-6 max-w-xl text-lead text-ivory-muted">
-              {{ t('ui.ctaText') }}
-            </p>
-          </div>
+          </li>
+        </ol>
 
-          <div class="flex flex-wrap gap-3">
-            <button
-              type="button"
-              class="btn-primary"
-              @click="openEstimate"
-            >
-              {{ t('home.estimateCta') }}
-              <span
-                class="btn-arrow"
-                aria-hidden="true"
-              >→</span>
-            </button>
-            <NuxtLink
-              to="/contact"
-              class="btn-ghost"
-            >
-              {{ t('nav.contact') }}
-            </NuxtLink>
+        <!-- «Обсудим» CTA -->
+        <div
+          v-reveal
+          class="cta-band relative mt-8 overflow-hidden border border-[var(--border-color)] bg-ink-800 px-6 py-10 sm:px-12 lg:px-16 xl:mt-6 xl:py-8"
+        >
+          <div
+            class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brass/20 blur-[120px]"
+            aria-hidden="true"
+          />
+          <div
+            class="pointer-events-none absolute -bottom-40 left-1/3 h-80 w-80 rounded-full bg-clay/15 blur-[120px]"
+            aria-hidden="true"
+          />
+
+          <div class="relative grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_auto] lg:items-center">
+            <div>
+              <p class="eyebrow eyebrow--line mb-4">
+                {{ t('ui.ctaEyebrow') }}
+              </p>
+              <h2 class="heading-2 max-w-3xl text-ivory">
+                {{ t('ui.ctaTitle') }}
+              </h2>
+              <p class="mt-4 max-w-xl text-body text-ivory-muted">
+                {{ t('ui.ctaText') }}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button
+                type="button"
+                class="btn-primary"
+                @click="openEstimate"
+              >
+                {{ t('home.estimateCta') }}
+                <span
+                  class="btn-arrow"
+                  aria-hidden="true"
+                >→</span>
+              </button>
+              <NuxtLink
+                to="/contact"
+                class="btn-ghost"
+              >
+                {{ t('nav.contact') }}
+              </NuxtLink>
+            </div>
           </div>
         </div>
       </div>

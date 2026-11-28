@@ -326,7 +326,7 @@ onBeforeUnmount(() => {
 
       <!-- CONTROLS -->
       <div
-        class="mt-12 flex items-center gap-5 border-t border-[var(--border-color)] pt-6 sm:gap-8"
+        class="mt-10 flex items-center gap-5 sm:gap-8"
         data-hero-in
         @mouseenter="isHovered = true"
         @mouseleave="isHovered = false"

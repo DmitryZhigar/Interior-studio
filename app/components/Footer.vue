@@ -11,6 +11,7 @@ const links = computed(() => [
   { to: '/contact', label: t('nav.contact') }
 ])
 
+const isHome = computed(() => route.path === '/')
 const showCta = computed(() => route.path !== '/contact' && !route.path.startsWith('/admin'))
 
 const toTop = () => {
@@ -20,13 +21,13 @@ const toTop = () => {
 </script>
 
 <template>
-  <footer class="relative border-t border-[var(--border-color)] bg-ink-900/60">
-    <div class="shell">
+  <footer :class="['relative border-t border-[var(--border-color)] bg-ink-900/60', isHome ? 'snap-block snap-block--footer' : '']">
+    <div :class="['shell', isHome ? 'snap-footer-inner' : '']">
       <!-- BIG CTA -->
       <NuxtLink
         v-if="showCta"
         to="/contact"
-        class="group flex flex-col gap-6 border-b border-[var(--border-color)] py-section md:flex-row md:items-end md:justify-between"
+        :class="['group flex flex-col gap-6 border-b border-[var(--border-color)] md:flex-row md:items-end md:justify-between', isHome ? 'py-10 xl:py-12' : 'py-section']"
       >
         <span class="heading-1 max-w-4xl text-ivory transition-colors duration-500 group-hover:text-brass-light">
           {{ t('ui.footerCta') }}

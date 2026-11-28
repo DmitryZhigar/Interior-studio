@@ -216,3 +216,89 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================
+   Home page — full-page scroll snapping
+   Blocks: hero · projects · approach+CTA · footer («Создадим»)
+   Class `snap-home` is put on <html> by pages/index.vue only.
+   ============================================================ */
+html.snap-home {
+  scroll-behavior: smooth;
+  /* small / short screens: gentle snapping only, nothing is ever clipped */
+  scroll-snap-type: y proximity;
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  html.snap-home {
+    scroll-snap-type: y mandatory;
+  }
+}
+
+.snap-block {
+  scroll-snap-align: start;
+  /* a block taller than the screen can still be scrolled through */
+  scroll-snap-stop: normal;
+}
+
+.snap-block--hero {
+  min-height: 100svh;
+}
+
+.snap-block--center {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: calc(var(--header-h) + 1.5rem);
+  padding-bottom: 2rem;
+}
+
+.snap-block--center > .snap-inner {
+  width: 100%;
+}
+
+/* footer = last block */
+.snap-block--footer {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.snap-block--footer > .snap-footer-inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* desktop: compact type + cards so each block fits one screen */
+@media (min-width: 1024px) {
+  .snap-title {
+    font-size: clamp(2.25rem, 1.2rem + 2.6vw, 3.75rem);
+  }
+
+  .snap-block--footer .snap-footer-inner > a .heading-1 {
+    font-size: clamp(2.25rem, 1.2rem + 2.6vw, 3.75rem);
+  }
+
+  .snap-block--footer .snap-footer-inner > div:nth-of-type(1) {
+    padding-block: 2.5rem;
+  }
+
+  .snap-block--footer .snap-footer-inner > div:nth-of-type(2) {
+    padding-block: 1.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .snap-projects .project-card [class*='aspect-'] {
+    aspect-ratio: auto;
+    height: clamp(14rem, 40svh, 28rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.snap-home {
+    scroll-behavior: auto;
+  }
+}
