@@ -4,6 +4,13 @@ const { data: projects } = await useFetch('/api/projects')
 
 const allCategory = '__all'
 const activeCategory = ref(allCategory)
+const expanded = ref(false)
+
+useHead(() => ({
+  htmlAttrs: {
+    class: expanded.value ? 'snap-portfolio snap-portfolio-open' : 'snap-portfolio'
+  }
+}))
 
 const categories = computed(() => {
   if (!projects.value) {
@@ -47,121 +54,164 @@ const filteredProjects = computed(() => {
   )
 })
 
-const countFor = (id: string) => {
-  if (!projects.value) return 0
-  if (id === allCategory) return projects.value.length
-  return projects.value.filter(project => project.category?.name === id).length
+const previewProjects = computed(() => filteredProjects.value.slice(0, 3))
+const restProjects = computed(() => filteredProjects.value.slice(3))
+
+const selectCategory = (id: string) => {
+  activeCategory.value = id
+  expanded.value = false
+
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
+const toggleExpanded = async () => {
+  const opening = !expanded.value
+  expanded.value = opening
+
+  if (!opening) {
+    await nextTick()
+    document.getElementById('more-projects')?.scrollIntoView()
+  }
+}
 </script>
 
 <template>
-  <div class="shell">
-    <!-- HEADER -->
-    <header class="mb-16 grid gap-10 lg:mb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end">
-      <div v-reveal="{ stagger: true }">
+  <div>
+    <!-- BLOCK 1 — title, filters, three projects -->
+    <section
+      class="snap-block snap-block--portfolio snap-portfolio-lead"
+      aria-labelledby="projects-title"
+    >
+      <div class="shell">
+        <header class="mb-8 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end">
+          <div v-reveal="{ stagger: true }">
+            <p
+              class="eyebrow eyebrow--line mb-4"
+              data-reveal
+            >
+              {{ t('projects.eyebrow') }}
+            </p>
+
+            <h1
+              id="projects-title"
+              class="heading-display text-ivory"
+              data-reveal
+            >
+              {{ t('projects.title') }}
+            </h1>
+          </div>
+
+          <p
+            v-reveal="{ delay: 0.15 }"
+            class="max-w-md text-lead text-ivory-muted lg:pb-2"
+          >
+            {{ t('ui.projectsLead') }}
+          </p>
+        </header>
+
+        <div
+          v-reveal
+          class="mb-8 border-y border-[var(--border-color)] py-3"
+        >
+          <div
+            class="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]"
+            role="toolbar"
+            :aria-label="t('projects.eyebrow')"
+          >
+            <button
+              v-for="category in categories"
+              :key="category.id"
+              type="button"
+              :aria-pressed="activeCategory === category.id"
+              :class="[
+                'inline-flex shrink-0 items-center rounded-full px-5 py-2.5 text-caption font-medium uppercase tracking-[0.16em] transition-colors duration-500',
+                activeCategory === category.id
+                  ? 'bg-ivory text-ink'
+                  : 'text-ivory-muted hover:bg-white/[0.06] hover:text-ivory'
+              ]"
+              @click="selectCategory(category.id)"
+            >
+              {{ category.label }}
+            </button>
+          </div>
+        </div>
+
+        <div
+          v-if="previewProjects.length"
+          v-reveal="{ stagger: true, y: 40 }"
+          class="grid gap-x-8 gap-y-8 md:grid-cols-2 xl:grid-cols-3"
+        >
+          <div
+            v-for="(project, index) in previewProjects"
+            :key="project.id"
+            data-reveal
+          >
+            <ProjectCard
+              :project="project"
+              :index="index"
+            />
+          </div>
+        </div>
+
         <p
-          class="eyebrow eyebrow--line mb-6"
-          data-reveal
+          v-else
+          class="py-16 text-center font-display text-h3 italic text-ivory-muted"
         >
-          {{ t('projects.eyebrow') }}
+          {{ t('ui.empty') }}
         </p>
-
-        <h1
-          class="heading-display text-ivory"
-          data-reveal
-        >
-          {{ t('projects.title') }}<sup class="ml-3 align-super font-display text-h3 italic text-brass">{{ pad(projects?.length || 0) }}</sup>
-        </h1>
       </div>
+    </section>
 
-      <p
-        v-reveal="{ delay: 0.15 }"
-        class="max-w-md text-lead text-ivory-muted"
-      >
-        {{ t('ui.projectsLead') }}
-      </p>
-    </header>
-
-    <!-- FILTER -->
-    <div
-      v-reveal
-      class="mb-14 border-y border-[var(--border-color)] py-4"
+    <!-- BLOCK 2 — remaining projects, collapsed. Same full-screen snap as the home footer. -->
+    <section
+      v-if="restProjects.length"
+      id="more-projects"
+      class="snap-block snap-block--footer"
+      :class="{ 'is-open': expanded }"
+      aria-labelledby="more-projects-title"
     >
-      <div
-        class="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]"
-        role="toolbar"
-        :aria-label="t('projects.eyebrow')"
-      >
+      <div class="shell snap-footer-inner">
         <button
-          v-for="category in categories"
-          :key="category.id"
           type="button"
-          :aria-pressed="activeCategory === category.id"
-          :class="[
-            'group relative inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-caption font-medium uppercase tracking-[0.16em] transition-colors duration-500',
-            activeCategory === category.id
-              ? 'bg-ivory text-ink'
-              : 'text-ivory-muted hover:bg-white/[0.06] hover:text-ivory'
-          ]"
-          @click="activeCategory = category.id"
+          class="snap-footer-cta group text-left"
+          :aria-expanded="expanded"
+          aria-controls="more-projects-grid"
+          @click="toggleExpanded"
         >
-          {{ category.label }}
           <span
-            :class="[
-              'font-display text-[1.1rem] leading-none normal-case italic tracking-normal',
-              activeCategory === category.id ? 'text-brass-deep' : 'text-brass/70'
-            ]"
-          >{{ pad(countFor(category.id)) }}</span>
+            id="more-projects-title"
+            class="heading-1 max-w-4xl text-ivory transition-colors duration-500 group-hover:text-brass-light"
+          >
+            {{ t('ui.projectsMoreTitle') }}
+          </span>
+
+          <span class="inline-flex shrink-0 items-center gap-4 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
+            {{ expanded ? t('ui.projectsLessAction') : t('ui.projectsMoreAction') }}
+            <span
+              :class="[
+                'grid h-20 w-20 place-items-center rounded-full border border-brass text-xl text-brass transition-all duration-700 ease-out-expo group-hover:bg-brass group-hover:text-ink',
+                expanded ? 'rotate-180' : 'group-hover:translate-y-1'
+              ]"
+              aria-hidden="true"
+            >↓</span>
+          </span>
         </button>
-      </div>
-    </div>
 
-    <!-- GRID -->
-    <TransitionGroup
-      v-if="filteredProjects.length"
-      tag="div"
-      name="grid"
-      class="relative grid gap-x-8 gap-y-16 md:grid-cols-2 xl:grid-cols-3"
-    >
-      <div
-        v-for="(project, index) in filteredProjects"
-        :key="project.id"
-        :class="index % 3 === 1 ? 'xl:mt-16' : ''"
-      >
-        <ProjectCard
-          :project="project"
-          :index="index"
-        />
+        <div
+          v-if="expanded"
+          id="more-projects-grid"
+          class="grid gap-x-8 gap-y-16 pb-16 pt-10 md:grid-cols-2 xl:grid-cols-3"
+        >
+          <ProjectCard
+            v-for="(project, index) in restProjects"
+            :key="project.id"
+            :project="project"
+            :index="index + previewProjects.length"
+          />
+        </div>
       </div>
-    </TransitionGroup>
-
-    <p
-      v-else
-      class="py-24 text-center font-display text-h3 italic text-ivory-muted"
-    >
-      {{ t('ui.empty') }}
-    </p>
+    </section>
   </div>
 </template>
-
-<style scoped>
-.grid-move,
-.grid-enter-active,
-.grid-leave-active {
-  transition: opacity 0.6s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
-}
-
-.grid-enter-from,
-.grid-leave-to {
-  opacity: 0;
-  transform: translateY(30px) scale(0.98);
-}
-
-.grid-leave-active {
-  transition: none;
-  position: absolute;
-  opacity: 0;
-}
-</style>

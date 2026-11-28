@@ -13,10 +13,12 @@ useHead(() => ({
 // containers (the home page hero is full-bleed under the transparent navbar).
 const isAdmin = computed(() => route.path.startsWith('/admin'))
 const isHome = computed(() => route.path === '/')
+const isProjectsIndex = computed(() => route.path === '/projects')
 
 const mainClass = computed(() => {
   if (isAdmin.value) return 'pt-32 px-4 lg:px-10 pb-20'
-  if (isHome.value) return 'pb-0'
+  // Home and the projects index own their top inset inside snap blocks.
+  if (isHome.value || isProjectsIndex.value) return 'pb-0'
   return 'pt-[calc(var(--header-h)+clamp(3rem,6vw,6rem))] pb-section'
 })
 </script>

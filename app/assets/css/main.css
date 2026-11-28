@@ -218,11 +218,12 @@
 }
 
 /* ============================================================
-   Home page — full-page scroll snapping
-   Blocks: hero · projects · approach+CTA · footer («Создадим»)
-   Class `snap-home` is put on <html> by pages/index.vue only.
+   Full-page scroll snapping
+   Home (`snap-home`): hero · projects · approach+CTA · footer
+   Projects index (`snap-portfolio`): lead screen · collapsed rest
    ============================================================ */
-html.snap-home {
+html.snap-home,
+html.snap-portfolio {
   scroll-behavior: smooth;
   /* small / short screens: gentle snapping only, nothing is ever clipped */
   scroll-snap-type: y proximity;
@@ -232,14 +233,17 @@ html.snap-home {
 }
 
 html.snap-home::-webkit-scrollbar,
-html.snap-home body::-webkit-scrollbar {
+html.snap-home body::-webkit-scrollbar,
+html.snap-portfolio::-webkit-scrollbar,
+html.snap-portfolio body::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
 }
 
 @media (min-width: 1024px) and (min-height: 640px) {
-  html.snap-home {
+  html.snap-home,
+  html.snap-portfolio {
     scroll-snap-type: y mandatory;
   }
 }
@@ -277,6 +281,36 @@ html.snap-home body::-webkit-scrollbar {
 
 .snap-block--center > .snap-inner {
   width: 100%;
+}
+
+/* Projects index, first screen: sit just under the header, don't float in the leftover space */
+.snap-block--portfolio {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: calc(var(--header-h) + 1.5rem);
+  padding-bottom: 1.5rem;
+  z-index: 1;
+}
+
+.snap-block--footer.is-open .snap-footer-cta {
+  flex: 0 0 auto;
+}
+
+.snap-block--footer.is-open .snap-footer-inner > div {
+  padding-block: 0;
+}
+
+button.snap-footer-cta {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 /* footer = last block — CTA grows to fill leftover height, bar sits at the bottom */
@@ -329,6 +363,18 @@ html.snap-home body::-webkit-scrollbar {
   }
 }
 
+@media (min-width: 1024px) {
+  .snap-portfolio-lead .heading-display {
+    font-size: clamp(3.25rem, 1.5rem + 3.5vw, 5.75rem);
+    line-height: 0.92;
+  }
+
+  .snap-portfolio-lead .project-card [class*='aspect-'] {
+    aspect-ratio: auto;
+    height: clamp(10rem, 28svh, 20rem);
+  }
+}
+
 @media (min-width: 1280px) {
   .snap-projects .project-card [class*='aspect-'] {
     aspect-ratio: auto;
@@ -336,8 +382,15 @@ html.snap-home body::-webkit-scrollbar {
   }
 }
 
+/* An open "rest of the projects" block is taller than the screen.
+   Mandatory snap would pin its top and hide the cards below. */
+html.snap-portfolio.snap-portfolio-open {
+  scroll-snap-type: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html.snap-home {
+  html.snap-home,
+  html.snap-portfolio {
     scroll-behavior: auto;
   }
 }
