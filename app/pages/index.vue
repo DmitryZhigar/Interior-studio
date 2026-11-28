@@ -111,7 +111,7 @@ onBeforeUnmount(() => {
 
       <div
         v-reveal="{ stagger: true }"
-        class="mb-10 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end xl:mb-7"
+        class="mb-10 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start xl:mb-7"
       >
         <h2
           id="selected-title"
@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
         </h2>
 
         <div
-          class="flex flex-col items-start gap-6 lg:pb-3"
+          class="flex flex-col items-start gap-4 pt-1 lg:pt-2"
           data-reveal
         >
           <p class="max-w-md text-lead text-ivory-muted">

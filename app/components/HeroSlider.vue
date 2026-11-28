@@ -73,7 +73,6 @@ const isPaused = computed(() =>
   userPaused.value || isHovered.value || hasFocus.value || pageHidden.value || reducedMotion.value || total.value < 2
 )
 
-const pad = (n: number) => String(n).padStart(2, '0')
 
 const srcFor = (slide: Slide) => (failed.value[slide.key] ? FALLBACK_IMAGE : slide.image)
 
@@ -290,16 +289,12 @@ onBeforeUnmount(() => {
           @mouseenter="isHovered = true"
           @mouseleave="isHovered = false"
         >
-          <p class="font-display text-h4 italic text-brass">
-            {{ pad(current + 1) }}<span class="text-ivory-subtle"> / {{ pad(total) }}</span>
-          </p>
-
           <Transition
             name="caption"
             mode="out-in"
           >
             <div :key="active.key">
-              <p class="eyebrow mt-4">
+              <p class="eyebrow">
                 {{ active.category }}
               </p>
               <NuxtLink
@@ -356,11 +351,6 @@ onBeforeUnmount(() => {
             />
           </button>
         </div>
-
-        <!-- mobile counter -->
-        <p class="font-display text-h4 italic text-brass lg:hidden">
-          {{ pad(current + 1) }}<span class="text-ivory-subtle">/{{ pad(total) }}</span>
-        </p>
 
         <div class="flex items-center gap-2">
           <button

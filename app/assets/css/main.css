@@ -257,18 +257,32 @@ html.snap-home {
   width: 100%;
 }
 
-/* footer = last block */
+/* footer = last block — CTA grows to fill leftover height, bar sits at the bottom */
 .snap-block--footer {
   display: flex;
   min-height: 100svh;
   flex-direction: column;
+  padding-top: var(--header-h);
+  box-sizing: border-box;
 }
 
 .snap-block--footer > .snap-footer-inner {
   display: flex;
   flex: 1;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
+  min-height: 0;
+}
+
+.snap-block--footer .snap-footer-cta {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  padding-block: clamp(2rem, 5.5vh, 4.5rem);
 }
 
 /* desktop: compact type + cards so each block fits one screen */
@@ -277,16 +291,18 @@ html.snap-home {
     font-size: clamp(2.25rem, 1.2rem + 2.6vw, 3.75rem);
   }
 
-  .snap-block--footer .snap-footer-inner > a .heading-1 {
-    font-size: clamp(2.25rem, 1.2rem + 2.6vw, 3.75rem);
+  .snap-block--footer .snap-footer-cta .heading-1 {
+    font-size: clamp(2.85rem, 1.5rem + 3.6vw, 5rem);
+    line-height: 1.04;
+    max-width: 11.5em;
   }
 
   .snap-block--footer .snap-footer-inner > div:nth-of-type(1) {
-    padding-block: 2.5rem;
+    padding-block: 2.25rem;
   }
 
   .snap-block--footer .snap-footer-inner > div:nth-of-type(2) {
-    padding-block: 1.5rem;
+    padding-block: 1.25rem;
   }
 }
 
