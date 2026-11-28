@@ -221,8 +221,8 @@
    Full-page scroll snapping
    Home (`snap-home`): hero · projects · approach+CTA · footer
    Projects index (`snap-portfolio`): lead screen · rest and/or footer
-   One gesture moves a whole screen. The footer is always a snap target,
-   so the page still advances when there is no collapsed "rest" block.
+   Same smooth mandatory snap as the homepage. The footer is always a
+   snap target, so the page still advances when there is no collapsed block.
    ============================================================ */
 html.snap-home,
 html.snap-portfolio {
@@ -247,15 +247,6 @@ html.snap-portfolio body::-webkit-scrollbar {
   html.snap-home,
   html.snap-portfolio {
     scroll-snap-type: y mandatory;
-  }
-
-  /* Smooth scrolling fights a short wheel tick and snaps back to the start. */
-  html.snap-portfolio {
-    scroll-behavior: auto;
-  }
-
-  html.snap-portfolio .snap-block {
-    scroll-snap-stop: always;
   }
 
   /* Exactly one viewport, so the next snap point is one screen away. */
