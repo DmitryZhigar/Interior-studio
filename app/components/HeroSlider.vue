@@ -62,7 +62,6 @@ const current = ref(0)
 const progress = ref(0)
 const isHovered = ref(false)
 const hasFocus = ref(false)
-const userPaused = ref(false)
 const pageHidden = ref(false)
 const reducedMotion = ref(false)
 const failed = ref<Record<string, boolean>>({})
@@ -70,7 +69,7 @@ const failed = ref<Record<string, boolean>>({})
 const total = computed(() => slides.value.length)
 const active = computed(() => slides.value[current.value] ?? slides.value[0]!)
 const isPaused = computed(() =>
-  userPaused.value || isHovered.value || hasFocus.value || pageHidden.value || reducedMotion.value || total.value < 2
+  isHovered.value || hasFocus.value || pageHidden.value || reducedMotion.value || total.value < 2
 )
 
 
@@ -182,7 +181,7 @@ onBeforeUnmount(() => {
 <template>
   <section
     ref="rootRef"
-    class="hero relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden"
+    class="hero relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden bg-[var(--bg-main)]"
     aria-roledescription="carousel"
     :aria-label="t('ui.slider.label')"
     @focusin="hasFocus = true"
@@ -352,54 +351,6 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            class="hero-ctrl"
-            :aria-label="userPaused ? t('ui.slider.play') : t('ui.slider.pause')"
-            :aria-pressed="userPaused"
-            @click="userPaused = !userPaused"
-          >
-            <svg
-              v-if="userPaused"
-              width="12"
-              height="12"
-              viewBox="0 0 12 12"
-              aria-hidden="true"
-            ><path
-              d="M2 1l9 5-9 5z"
-              fill="currentColor"
-            /></svg>
-            <svg
-              v-else
-              width="12"
-              height="12"
-              viewBox="0 0 12 12"
-              aria-hidden="true"
-            ><path
-              d="M2 1h3v10H2zM7 1h3v10H7z"
-              fill="currentColor"
-            /></svg>
-          </button>
-
-          <button
-            type="button"
-            class="hero-ctrl"
-            :aria-label="t('ui.slider.prev')"
-            @click="prev"
-          >
-            <span aria-hidden="true">←</span>
-          </button>
-
-          <button
-            type="button"
-            class="hero-ctrl"
-            :aria-label="t('ui.slider.next')"
-            @click="next"
-          >
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
       </div>
     </div>
 
@@ -441,23 +392,6 @@ onBeforeUnmount(() => {
 @keyframes kenburns {
   from { transform: scale(1.08); }
   to { transform: scale(1); }
-}
-
-.hero-ctrl {
-  display: inline-grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 9999px;
-  border: 1px solid var(--border-strong);
-  color: var(--text-primary);
-  transition: border-color 0.3s, color 0.3s, background-color 0.3s;
-}
-
-.hero-ctrl:hover {
-  border-color: var(--accent);
-  color: var(--accent-light);
-  background: rgba(198, 164, 122, 0.08);
 }
 
 .caption-enter-active,

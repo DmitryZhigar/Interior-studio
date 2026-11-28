@@ -22,7 +22,7 @@ const mainClass = computed(() => {
 </script>
 
 <template>
-  <div class="relative min-h-screen overflow-x-clip bg-[var(--bg-main)] text-[var(--text-primary)]">
+  <div class="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)]">
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-brass focus:px-5 focus:py-3 focus:text-ink"
@@ -30,7 +30,7 @@ const mainClass = computed(() => {
       К содержимому
     </a>
 
-    <!-- NOISE TEXTURE -->
+    <!-- NOISE TEXTURE (fixed, behind content) -->
     <div
       class="pointer-events-none fixed inset-0 z-0 opacity-[0.015]"
       aria-hidden="true"
@@ -49,9 +49,11 @@ const mainClass = computed(() => {
       aria-hidden="true"
     />
 
-    <div class="relative z-10">
-      <Navbar />
+    <!-- Single persistent header: fixed to the viewport, not inside a
+         snap or overflow container that could make it scroll away. -->
+    <Navbar />
 
+    <div class="relative z-10 overflow-x-clip">
       <main
         id="main"
         :class="mainClass"

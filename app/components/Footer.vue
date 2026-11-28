@@ -21,7 +21,7 @@ const toTop = () => {
 </script>
 
 <template>
-  <footer :class="['relative border-t border-[var(--border-color)] bg-ink-900/60', isHome ? 'snap-block snap-block--footer' : '']">
+  <footer :class="['relative border-t border-[var(--border-color)]', isHome ? 'snap-block snap-block--footer' : 'bg-ink-900/60']">
     <div :class="['shell', isHome ? 'snap-footer-inner' : '']">
       <!-- BIG CTA -->
       <NuxtLink
