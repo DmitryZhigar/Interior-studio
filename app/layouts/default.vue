@@ -5,7 +5,7 @@ const route = useRoute()
 useHead(() => ({
   htmlAttrs: {
     lang: currentLocale.value.htmlLang,
-    dir: 'ltr'
+    dir: currentLocale.value.dir
   }
 }))
 
@@ -34,7 +34,7 @@ const mainClass = computed(() => {
   <div class="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)]">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-brass focus:px-5 focus:py-3 focus:text-ink"
+      class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-brass focus:px-5 focus:py-3 focus:text-ink"
     >
       {{ t('nav.skipToContent') }}
     </a>

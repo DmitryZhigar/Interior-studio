@@ -50,13 +50,13 @@ onBeforeUnmount(() => {
     >
     <div
       v-if="isOpen"
-      class="absolute right-0 mt-3 w-40 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-ink-800/95 py-2 shadow-2xl backdrop-blur-xl"
+      class="absolute end-0 mt-3 w-40 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-ink-800/95 py-2 shadow-2xl backdrop-blur-xl"
     >
       <button
         v-for="item in locales"
         :key="item.code"
         type="button"
-        class="flex w-full items-center justify-between px-4 py-3 text-left text-caption text-ivory transition hover:bg-white/[0.06]"
+        class="flex w-full items-center justify-between px-4 py-3 text-start text-caption text-ivory transition hover:bg-white/[0.06]"
         :class="item.code === currentLocale.code ? 'text-brass-light' : ''"
         @click="chooseLocale(item.code)"
       >

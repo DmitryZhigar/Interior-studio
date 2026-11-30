@@ -11,7 +11,7 @@ const text = computed(() => (isNotFound.value ? t('error.notFoundText') : t('err
 useHead(() => ({
   title: title.value,
   titleTemplate: (value?: string) => (value ? `${value} — ${t('meta.siteName')}` : t('meta.siteName')),
-  htmlAttrs: { lang: currentLocale.value.htmlLang }
+  htmlAttrs: { lang: currentLocale.value.htmlLang, dir: currentLocale.value.dir }
 }))
 
 const goHome = () => clearError({ redirect: '/' })
@@ -26,7 +26,7 @@ const goHome = () => clearError({ redirect: '/' })
       <p class="mt-8 max-w-xl text-lead text-ivory/80">{{ text }}</p>
       <button type="button" class="btn-primary mt-12" @click="goHome">
         {{ t('error.back') }}
-        <span class="btn-arrow" aria-hidden="true">→</span>
+        <span class="btn-arrow rtl-mirror" aria-hidden="true">→</span>
       </button>
     </section>
   </NuxtLayout>

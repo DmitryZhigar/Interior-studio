@@ -44,7 +44,7 @@ const signIn = async () => {
       />
 
       <div class="relative">
-        <p class="mb-10 flex items-baseline gap-2 font-display text-h4 font-medium tracking-[0.12em] text-ivory">
+        <p dir="ltr" class="mb-10 flex items-baseline gap-2 rtl:justify-end font-display text-h4 font-medium tracking-[0.12em] text-ivory">
           INTERIOR
           <span
             class="h-1.5 w-1.5 rounded-full bg-brass"

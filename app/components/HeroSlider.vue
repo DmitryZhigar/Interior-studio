@@ -123,8 +123,11 @@ const onTouchStart = (e: TouchEvent) => {
   touchY = e.touches[0]?.clientY ?? 0
 }
 
+// in RTL (Hebrew) the slides read right-to-left, so swipe/arrow keys are mirrored
+const isRtl = () => import.meta.client && document.documentElement.dir === 'rtl'
+
 const onTouchEnd = (e: TouchEvent) => {
-  const dx = (e.changedTouches[0]?.clientX ?? 0) - touchX
+  const dx = ((e.changedTouches[0]?.clientX ?? 0) - touchX) * (isRtl() ? -1 : 1)
   const dy = (e.changedTouches[0]?.clientY ?? 0) - touchY
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
     dx < 0 ? next() : prev()
@@ -132,10 +135,12 @@ const onTouchEnd = (e: TouchEvent) => {
 }
 
 const onKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'ArrowRight') {
+  const forward = isRtl() ? 'ArrowLeft' : 'ArrowRight'
+  const back = isRtl() ? 'ArrowRight' : 'ArrowLeft'
+  if (e.key === forward) {
     e.preventDefault()
     next()
-  } else if (e.key === 'ArrowLeft') {
+  } else if (e.key === back) {
     e.preventDefault()
     prev()
   }
@@ -219,7 +224,7 @@ onBeforeUnmount(() => {
       <!-- scrims: legibility + warm grade (above the slides) -->
       <div class="absolute inset-0 z-[2] bg-ink/5" />
       <div class="absolute inset-0 z-[2] bg-gradient-to-t from-ink via-ink/25 to-transparent" />
-      <div class="absolute inset-0 z-[2] bg-gradient-to-r from-ink/75 via-ink/15 to-transparent" />
+      <div class="absolute inset-0 z-[2] bg-gradient-to-r rtl:bg-gradient-to-l from-ink/75 via-ink/15 to-transparent" />
       <div class="absolute inset-0 z-[2] bg-brass/[0.08] mix-blend-soft-light" />
     </div>
 
@@ -283,7 +288,7 @@ onBeforeUnmount(() => {
 
         <!-- SLIDE CAPTION CARD -->
         <div
-          class="hidden border-l border-[var(--border-strong)] pl-6 lg:block"
+          class="hidden border-s border-[var(--border-strong)] ps-6 lg:block"
           data-hero-in
           @mouseenter="isHovered = true"
           @mouseleave="isHovered = false"
@@ -302,7 +307,7 @@ onBeforeUnmount(() => {
               >
                 <span class="link-underline">{{ active.title }}</span>
                 <span
-                  class="ml-2 inline-block text-brass transition-transform duration-500 group-hover:translate-x-1"
+                  class="ms-2 inline-block rtl-mirror text-brass transition-transform duration-500 group-hover:translate-x-1"
                   aria-hidden="true"
                 >↗</span>
               </NuxtLink>
@@ -356,7 +361,7 @@ onBeforeUnmount(() => {
 
     <!-- scroll cue -->
     <div
-      class="pointer-events-none absolute right-gutter top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 xl:flex"
+      class="pointer-events-none absolute end-gutter top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 xl:flex"
       aria-hidden="true"
     >
       <span class="text-eyebrow uppercase text-ivory-muted [writing-mode:vertical-rl]">{{ t('ui.scroll') }}</span>

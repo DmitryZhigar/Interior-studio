@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
           >
             <span class="link-underline">{{ t('home.viewAll').replace('->', '').trim() }}</span>
             <span
-              class="transition-transform duration-500 group-hover:translate-x-1"
+              class="rtl-mirror inline-block transition-transform duration-500 group-hover:translate-x-1"
               aria-hidden="true"
             >→</span>
           </NuxtLink>
@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
             v-for="step in steps"
             :key="step.n"
             data-reveal
-            class="step group relative border-b border-[var(--border-color)] py-6 sm:pr-8 xl:border-b-0 xl:border-r xl:px-8 xl:py-5 xl:first:pl-0 xl:last:border-r-0"
+            class="step group relative border-b border-[var(--border-color)] py-6 sm:pe-8 xl:border-b-0 xl:border-e xl:px-8 xl:py-5 xl:first:ps-0 xl:last:border-e-0"
           >
             <h3 class="font-display text-h4 text-ivory">
               {{ step.title }}
@@ -213,11 +213,11 @@ onBeforeUnmount(() => {
           class="cta-band relative mt-8 overflow-hidden border border-[var(--border-color)] bg-ink-800 px-6 py-10 sm:px-12 lg:px-16 xl:mt-6 xl:py-8"
         >
           <div
-            class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brass/20 blur-[120px]"
+            class="pointer-events-none absolute -end-32 -top-32 h-96 w-96 rounded-full bg-brass/20 blur-[120px]"
             aria-hidden="true"
           />
           <div
-            class="pointer-events-none absolute -bottom-40 left-1/3 h-80 w-80 rounded-full bg-clay/15 blur-[120px]"
+            class="pointer-events-none absolute -bottom-40 start-1/3 h-80 w-80 rounded-full bg-clay/15 blur-[120px]"
             aria-hidden="true"
           />
 

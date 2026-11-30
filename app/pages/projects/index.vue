@@ -180,7 +180,7 @@ const toggleExpanded = async () => {
       <div class="shell snap-footer-inner">
         <button
           type="button"
-          class="snap-footer-cta group text-left"
+          class="snap-footer-cta group text-start"
           :aria-expanded="expanded"
           aria-controls="more-projects-grid"
           @click="toggleExpanded"

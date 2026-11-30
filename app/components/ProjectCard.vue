@@ -58,13 +58,13 @@ const number = computed(() => String(props.index + 1).padStart(2, '0'))
       <!-- category tag -->
       <span
         v-if="project.category?.name"
-        class="absolute left-4 top-4 rounded-full border border-white/20 bg-ink/50 px-3 py-1.5 text-[0.6875rem] font-medium uppercase tracking-[0.2em] text-ivory backdrop-blur-md"
+        class="absolute start-4 top-4 rounded-full border border-white/20 bg-ink/50 px-3 py-1.5 text-[0.6875rem] font-medium uppercase tracking-[0.2em] text-ivory backdrop-blur-md"
       >
         {{ categoryName(project.category) }}
       </span>
 
       <!-- index -->
-      <span class="absolute right-4 top-3 font-display text-h4 italic text-ivory/70">
+      <span class="absolute end-4 top-3 font-display text-h4 italic text-ivory/70">
         {{ number }}
       </span>
 
@@ -74,7 +74,7 @@ const number = computed(() => String(props.index + 1).padStart(2, '0'))
           {{ t('ui.viewProject') }}
         </span>
         <span
-          class="grid h-11 w-11 scale-75 place-items-center rounded-full bg-brass text-ink opacity-0 transition-all duration-700 ease-out-expo group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+          class="rtl-mirror grid h-11 w-11 scale-75 place-items-center rounded-full bg-brass text-ink opacity-0 transition-all duration-700 ease-out-expo group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
           aria-hidden="true"
         >↗</span>
       </span>
@@ -87,7 +87,7 @@ const number = computed(() => String(props.index + 1).padStart(2, '0'))
     </div>
 
     <span
-      class="mt-4 block h-px w-full origin-left scale-x-[0.15] bg-brass transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
+      class="mt-4 block h-px w-full origin-left rtl:origin-right scale-x-[0.15] bg-brass transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
       aria-hidden="true"
     />
   </NuxtLink>

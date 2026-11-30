@@ -36,7 +36,7 @@ const galleryImages = computed(() => {
         class="group mb-10 inline-flex items-center gap-3 text-caption font-medium uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light"
       >
         <span
-          class="transition-transform duration-500 group-hover:-translate-x-1"
+          class="rtl-mirror inline-block transition-transform duration-500 group-hover:-translate-x-1"
           aria-hidden="true"
         >←</span>
         {{ t('ui.back') }}
@@ -120,7 +120,7 @@ const galleryImages = computed(() => {
             loading="lazy"
             class="h-full w-full object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           >
-          <figcaption class="absolute bottom-4 left-4 font-display text-h4 italic text-ivory/80">
+          <figcaption class="absolute bottom-4 start-4 font-display text-h4 italic text-ivory/80">
             {{ String(index + 1).padStart(2, '0') }}
           </figcaption>
         </figure>

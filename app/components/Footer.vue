@@ -43,7 +43,7 @@ const toTop = () => {
         <span class="inline-flex shrink-0 items-center gap-4 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
           {{ t('ui.footerCtaLink') }}
           <span
-            :class="['grid place-items-center rounded-full border border-brass text-brass transition-all duration-700 ease-out-expo group-hover:rotate-45 group-hover:bg-brass group-hover:text-ink', isSnap ? 'h-20 w-20 text-xl' : 'h-16 w-16 text-lg']"
+            :class="['rtl-mirror grid place-items-center rounded-full border border-brass text-brass transition-all duration-700 ease-out-expo group-hover:rotate-45 group-hover:bg-brass group-hover:text-ink', isSnap ? 'h-20 w-20 text-xl' : 'h-16 w-16 text-lg']"
             aria-hidden="true"
           >↗</span>
         </span>
@@ -51,7 +51,7 @@ const toTop = () => {
 
       <div class="grid grid-cols-1 gap-12 py-16 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div>
-          <p class="mb-5 flex items-baseline gap-2 font-display text-h3 font-medium tracking-[0.12em] text-ivory">
+          <p dir="ltr" class="mb-5 flex items-baseline gap-2 rtl:justify-end font-display text-h3 font-medium tracking-[0.12em] text-ivory">
             INTERIOR
             <span
               class="h-1.5 w-1.5 rounded-full bg-brass"

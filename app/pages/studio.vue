@@ -25,10 +25,10 @@ const heroImage = img('photo-1511818966892-d7d671e672a2')
         <!-- same scrims as the home hero -->
         <div class="absolute inset-0 bg-ink/5" />
         <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/25 to-transparent" />
-        <div class="absolute inset-0 bg-gradient-to-r from-ink/75 via-ink/15 to-transparent" />
+        <div class="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-ink/75 via-ink/15 to-transparent" />
         <div class="absolute inset-0 bg-brass/[0.08] mix-blend-soft-light" />
         <!-- extra scrim on the right so the principles stay legible -->
-        <div class="absolute inset-0 hidden bg-gradient-to-l from-ink/80 via-ink/20 to-transparent lg:block" />
+        <div class="absolute inset-0 hidden bg-gradient-to-l rtl:bg-gradient-to-r from-ink/80 via-ink/20 to-transparent lg:block" />
       </div>
 
       <!-- same top offset as the projects page first screen (header + 1.5rem) -->
@@ -44,7 +44,7 @@ const heroImage = img('photo-1511818966892-d7d671e672a2')
           </div>
 
           <!-- three principles, styled like the home hero caption card -->
-          <ul v-reveal="{ stagger: true, delay: 0.2 }" class="space-y-6 border-l border-brass/50 pl-6">
+          <ul v-reveal="{ stagger: true, delay: 0.2 }" class="space-y-6 border-s border-brass/50 ps-6">
             <li v-for="item in principles" :key="item.title" data-reveal>
               <h2 class="font-display text-h4 text-ivory">{{ item.title }}</h2>
               <p class="mt-1 text-body text-ivory/80">{{ item.text }}</p>

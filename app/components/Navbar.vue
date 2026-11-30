@@ -71,6 +71,7 @@ onBeforeUnmount(() => {
           <NuxtLink
             to="/"
             class="group flex shrink-0 items-baseline gap-1"
+            dir="ltr"
             :aria-label="t('nav.homeAria')"
           >
             <span class="font-display text-[1.75rem] font-medium leading-none tracking-[0.12em] text-ivory">
@@ -202,7 +203,7 @@ onBeforeUnmount(() => {
             <button
               v-if="isAuthenticated"
               type="button"
-              class="text-left"
+              class="text-start"
               @click="logout"
             >
               {{ t('nav.logout') }}

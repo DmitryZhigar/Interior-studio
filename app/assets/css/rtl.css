@@ -1,0 +1,62 @@
+/*
+ * Right-to-left (Hebrew) adjustments.
+ * <html dir> follows the locale (app/layouts/default.vue). Template layout uses logical
+ * utilities (ps-/pe-/start-/end-/border-s/text-start) and `rtl:` variants; this file covers
+ * the shared component classes from main.css and things that are not plain utilities.
+ */
+
+/* directional glyphs (→ ↗ ←) are drawn mirrored; `scale` composes with hover transforms,
+   so the existing translate-x hover nudges also move in the reading direction */
+[dir='rtl'] .rtl-mirror,
+[dir='rtl'] .btn-arrow,
+[dir='rtl'] a[href^='tel:'] > span[aria-hidden='true'],
+[dir='rtl'] a[href^='mailto:'] > span[aria-hidden='true'] {
+  scale: -1 1;
+}
+
+/* transforms need a non-inline box (.rtl-mirror elements set their own display) */
+[dir='rtl'] .btn-arrow,
+[dir='rtl'] a[href^='tel:'] > span[aria-hidden='true'],
+[dir='rtl'] a[href^='mailto:'] > span[aria-hidden='true'] {
+  display: inline-block;
+}
+
+/* phone numbers, e-mails and form values typed in Latin stay left-to-right */
+[dir='rtl'] a[href^='tel:']:not(.inline-flex),
+[dir='rtl'] a[href^='mailto:']:not(.inline-flex),
+[dir='rtl'] a[href^='tel:'] .link-underline,
+[dir='rtl'] a[href^='mailto:'] .link-underline {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir='rtl'] input[type='tel'],
+[dir='rtl'] input[type='email'] {
+  direction: ltr;
+  text-align: right;
+}
+
+/* underline links grow from the start edge */
+[dir='rtl'] .link-underline {
+  background-position: 100% 100%;
+}
+
+/* floating-label form fields */
+[dir='rtl'] .field__label {
+  left: auto;
+  right: 0;
+  transform-origin: right;
+}
+
+[dir='rtl'] .field__bar {
+  left: auto;
+  right: 0;
+  transform-origin: right;
+}
+
+/* decorative brass glow in the top corner of cards (contacts form, studio philosophy, admin login) */
+[dir='rtl'] .-right-24,
+[dir='rtl'] .card-glow {
+  right: auto;
+  left: -6rem;
+}
