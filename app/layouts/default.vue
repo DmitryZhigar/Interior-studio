@@ -12,12 +12,15 @@ useHead(() => ({
 // Admin pages keep their original padded shell; public pages manage their own
 // containers (the home page hero is full-bleed under the transparent navbar).
 const isAdmin = computed(() => route.path.startsWith('/admin'))
+const isAdminLogin = computed(() => route.path.replace(/\/$/, '') === '/admin/login')
 const isHome = computed(() => route.path === '/')
 const isProjectsIndex = computed(() => route.path === '/projects')
 const isStudio = computed(() => route.path === '/studio')
 const isContact = computed(() => route.path === '/contact')
 
 const mainClass = computed(() => {
+  // Admin sign-in owns its own centred, full-screen layout.
+  if (isAdminLogin.value) return 'pb-0'
   if (isAdmin.value) return 'pt-32 px-4 lg:px-10 pb-20'
   // Home, the projects index and the studio page own their top inset inside snap blocks.
   if (isHome.value || isProjectsIndex.value || isStudio.value) return 'pb-0'
@@ -49,7 +52,7 @@ const mainClass = computed(() => {
 
     <!-- AMBIENT WARM GLOW -->
     <div
-      v-if="!isAdmin"
+      v-if="!isAdmin || isAdminLogin"
       class="pointer-events-none fixed inset-0 z-0"
       style="background: radial-gradient(60vw 50vw at 100% 0%, rgba(198, 164, 122, 0.07), transparent 70%)"
       aria-hidden="true"

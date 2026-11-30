@@ -21,48 +21,89 @@ const signIn = async () => {
 
   } catch {
 
-    error.value = 'Invalid credentials'
+    error.value = 'Неверный логин или пароль'
 
   }
 
 }
 </script>
 
+<!-- Admin sign-in, styled like the site (same card as the contacts «Заявка» form).
+     Keep a single root node: Nuxt page transitions need it. -->
 <template>
+  <section class="flex min-h-[100svh] items-center justify-center px-gutter pb-10 pt-[calc(var(--header-h)+1.5rem)]">
+    <div class="relative w-full max-w-md overflow-hidden border border-[var(--border-color)] bg-ink-800 p-8 sm:p-12">
+      <div
+        class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brass/15 blur-[100px]"
+        aria-hidden="true"
+      />
 
-  <div class="min-h-screen bg-[var(--bg-main)] text-white flex items-center justify-center">
-   <div class="w-full max-w-md">
+      <div class="relative">
+        <p class="mb-10 flex items-baseline gap-2 font-display text-h4 font-medium tracking-[0.12em] text-ivory">
+          INTERIOR
+          <span
+            class="h-1.5 w-1.5 rounded-full bg-brass"
+            aria-hidden="true"
+          />
+        </p>
 
-      <h1 class="text-5xl font-black mb-10">
-        Admin Login
-      </h1>
-        <div class="space-y-6">
-          <input
-            v-model="form.login"
-            type="text"
-            placeholder="Login"
-            class="w-full bg-transparent border border-[var(--border-color)] rounded-2xl px-6 py-4 outline-none"
-          />
-          <input
-            v-model="form.password"
-            type="password"
-            placeholder="Password"
-            class="w-full bg-transparent border border-[var(--border-color)] rounded-2xl px-6 py-4 outline-none"
-          />
+        <p class="eyebrow eyebrow--line mb-4">
+          Администрирование
+        </p>
+        <h1 class="heading-3 mb-8 text-ivory">
+          Вход
+        </h1>
+
+        <form
+          class="space-y-6"
+          @submit.prevent="signIn"
+        >
+          <label class="field">
+            <input
+              v-model="form.login"
+              type="text"
+              autocomplete="username"
+              placeholder=" "
+              class="field__input"
+            >
+            <span class="field__label">Логин</span>
+            <span class="field__bar" />
+          </label>
+
+          <label class="field">
+            <input
+              v-model="form.password"
+              type="password"
+              autocomplete="current-password"
+              placeholder=" "
+              class="field__input"
+            >
+            <span class="field__label">Пароль</span>
+            <span class="field__bar" />
+          </label>
+
           <p
             v-if="error"
-            class="text-red-500"
+            class="text-caption text-red-400"
+            role="alert"
           >
             {{ error }}
           </p>
-          <button
-            @click="signIn"
-            class="w-full px-8 py-4 bg-white text-black rounded-full font-semibold"
-          >
-            Sign In
-          </button>
-        </div>
-    </div>
-  </div>
 
+          <div class="pt-4">
+            <button
+              type="submit"
+              class="btn-primary w-full justify-center"
+            >
+              Войти
+              <span
+                class="btn-arrow"
+                aria-hidden="true"
+              >→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
 </template>

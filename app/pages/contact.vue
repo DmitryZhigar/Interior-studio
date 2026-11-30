@@ -51,8 +51,9 @@ const sendRequest = async () => {
 
 </script>
 
+<!-- One screen: title + contact info on the left, request form card on the right.
+     Keep a single root node: Nuxt page transitions need it. -->
 <template>
-  <!-- One screen: title + contact info on the left, request form card on the right -->
   <section class="contact-screen shell flex flex-col justify-center pb-8 pt-[calc(var(--header-h)+1.5rem)]">
     <div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-20">
       <!-- TITLE + INFO -->
