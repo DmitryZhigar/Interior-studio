@@ -25,8 +25,11 @@ const toTop = () => {
 </script>
 
 <template>
-  <footer :class="['relative border-t border-[var(--border-color)]', isSnap ? 'snap-block snap-block--footer' : 'bg-ink-900/60']">
+  <footer :class="['relative border-t border-[var(--border-color)]', isSnap ? 'snap-block snap-block--footer' : 'bg-ink-900/60', { 'snap-footer--compact': isStudio }]">
     <div :class="['shell', isSnap ? 'snap-footer-inner' : '']">
+      <!-- Studio: philosophy band shares the final screen with the CTA -->
+      <StudioPhilosophy v-if="isStudio" />
+
       <!-- BIG CTA -->
       <NuxtLink
         v-if="showCta"
