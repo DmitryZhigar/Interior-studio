@@ -13,8 +13,9 @@ const links = computed(() => [
 
 const isHome = computed(() => route.path === '/')
 const isProjectsIndex = computed(() => route.path === '/projects')
-// Projects index uses the same full-screen footer as the last home snap.
-const isSnap = computed(() => isHome.value || isProjectsIndex.value)
+const isStudio = computed(() => route.path === '/studio')
+// Projects index and studio use the same full-screen footer as the last home snap.
+const isSnap = computed(() => isHome.value || isProjectsIndex.value || isStudio.value)
 const showCta = computed(() => route.path !== '/contact' && !route.path.startsWith('/admin'))
 
 const toTop = () => {
