@@ -73,7 +73,8 @@ const mainClass = computed(() => {
         <slot />
       </main>
 
-      <Footer />
+      <!-- the admin sign-in is a single focused screen: no site footer -->
+      <Footer v-if="!isAdminLogin" />
     </div>
   </div>
 </template>

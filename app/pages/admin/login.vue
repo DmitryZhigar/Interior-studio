@@ -36,7 +36,7 @@ const signIn = async () => {
 <!-- Admin sign-in, styled like the site (same card as the contacts «Заявка» form).
      Keep a single root node: Nuxt page transitions need it. -->
 <template>
-  <section class="flex min-h-[100svh] items-center justify-center px-gutter pb-10 pt-[calc(var(--header-h)+1.5rem)]">
+  <section class="flex min-h-[100svh] items-center justify-center px-gutter pb-8 pt-[calc(var(--header-h)+2rem)]">
     <div class="relative w-full max-w-md overflow-hidden border border-[var(--border-color)] bg-ink-800 p-8 sm:p-12">
       <div
         class="card-glow"
