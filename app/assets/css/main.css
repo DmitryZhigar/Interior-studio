@@ -475,3 +475,179 @@ html.snap-portfolio.snap-portfolio-open {
     scroll-behavior: auto;
   }
 }
+
+/* Shared soft brass glow for dark cards (contacts form, studio philosophy,
+   admin). A wide, low-opacity radial falloff from the top-right corner —
+   no blurred blob, so there is no visible hotspot. */
+:root {
+  --card-glow:
+    radial-gradient(120% 90% at 100% 0%, rgba(198, 164, 122, 0.085) 0%, rgba(198, 164, 122, 0.045) 30%, rgba(198, 164, 122, 0.015) 58%, transparent 80%);
+}
+
+.card-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--card-glow);
+}
+
+/* ============================================================
+   Admin panel — same language as the site (contacts «Заявка» card),
+   soft hover/focus transitions and a gentle staggered entrance.
+   ============================================================ */
+.admin-shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 64rem;
+}
+
+.admin-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background-color: #1A1714;
+  transition: border-color 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-card::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--card-glow);
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+  opacity: 0.85;
+}
+
+.admin-card--link:hover {
+  border-color: rgba(198, 164, 122, 0.45);
+  transform: translateY(-3px);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.7);
+}
+
+.admin-card--link:hover::before { opacity: 1; }
+
+.admin-input {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.6rem 0 0.75rem;
+  font-family: Manrope, system-ui, sans-serif;
+  font-size: 1rem;
+  color: #EDE6DB;
+  outline: none;
+  transition: border-color 0.4s ease, color 0.4s ease;
+}
+
+.admin-input::placeholder { color: #6F675D; }
+.admin-input:hover { border-color: rgba(198, 164, 122, 0.4); }
+.admin-input:focus { border-color: #C6A47A; box-shadow: none; }
+
+select.admin-input {
+  appearance: none;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #C6A47A 50%), linear-gradient(135deg, #C6A47A 50%, transparent 50%);
+  background-position: calc(100% - 10px) 55%, calc(100% - 5px) 55%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+select.admin-input option { background: #1A1714; color: #EDE6DB; }
+
+.admin-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: #A39A8E;
+  transition: color 0.4s ease;
+}
+
+.admin-field:focus-within .admin-label { color: #C6A47A; }
+
+.admin-file {
+  font-size: 0.8125rem;
+  color: #A39A8E;
+}
+
+.admin-file::file-selector-button {
+  margin-right: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #EDE6DB;
+  cursor: pointer;
+  transition: border-color 0.4s ease, color 0.4s ease;
+}
+
+.admin-file:hover::file-selector-button { border-color: #C6A47A; color: #DCC3A1; }
+
+.admin-link-danger {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #C98A74;
+  transition: color 0.4s ease;
+}
+
+.admin-link-danger:hover { color: #E7A790; }
+
+.admin-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid rgba(180, 101, 74, 0.5);
+  border-radius: 9999px;
+  background: rgba(180, 101, 74, 0.08);
+  padding: 0.7rem 1.4rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #D9A08B;
+  transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease;
+}
+
+.admin-btn-danger:hover { border-color: #B4654A; background: rgba(180, 101, 74, 0.22); color: #F0C2B1; }
+.admin-btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* staggered entrance: set style="--i: n" on children of .admin-stagger */
+@media (prefers-reduced-motion: no-preference) {
+  .admin-stagger > * {
+    animation: admin-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .admin-list-enter-active,
+  .admin-list-leave-active {
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .admin-list-enter-from,
+  .admin-list-leave-to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes admin-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}

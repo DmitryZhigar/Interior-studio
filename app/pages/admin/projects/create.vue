@@ -40,7 +40,7 @@ const createProject = async () => {
 
     router.push('/admin/projects')
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, 'Failed to create project')
+    error.value = getRequestErrorMessage(requestError, 'Не удалось создать проект')
   } finally {
     isSaving.value = false
   }
@@ -72,7 +72,7 @@ const uploadImage = async (event: Event) => {
 
     form.value.coverImage = response.url
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, 'Failed to upload cover image')
+    error.value = getRequestErrorMessage(requestError, 'Не удалось загрузить обложку')
   } finally {
     isUploading.value = false
   }
@@ -104,7 +104,7 @@ const uploadGalleryImage = async (event: Event) => {
 
     galleryImages.value.push(response.url)
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, 'Failed to upload gallery image')
+    error.value = getRequestErrorMessage(requestError, 'Не удалось загрузить фото')
   } finally {
     isUploading.value = false
   }
@@ -113,93 +113,70 @@ const uploadGalleryImage = async (event: Event) => {
 </script>
 
 <template>
+  <section class="admin-shell">
+    <div class="admin-stagger">
+      <NuxtLink to="/admin/projects" class="group mb-8 flex w-fit items-center gap-2 text-caption uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light" style="--i: 0">
+        <span class="transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true">←</span>
+        Все проекты
+      </NuxtLink>
+      <p class="eyebrow eyebrow--line mb-5" style="--i: 0">
+        Администрирование
+      </p>
+      <h1 class="heading-2 mb-12 text-ivory" style="--i: 1">
+        Новый проект
+      </h1>
 
-  <div class="min-h-screen bg-[var(--bg-main)] text-white p-10">
+      <form class="admin-card space-y-8 p-8 sm:p-12" style="--i: 2" @submit.prevent="createProject">
+        <label class="admin-field block">
+          <span class="admin-label">Название</span>
+          <input v-model="form.title" type="text" placeholder="Название проекта" class="admin-input">
+        </label>
 
-    <div class="max-w-3xl mx-auto">
+        <div class="grid gap-8 md:grid-cols-2">
+          <label class="admin-field block">
+            <span class="admin-label">Адрес (slug)</span>
+            <input v-model="form.slug" type="text" placeholder="naprimer-villa" class="admin-input">
+          </label>
+          <label class="admin-field block">
+            <span class="admin-label">Категория</span>
+            <select v-model="form.categoryId" class="admin-input">
+              <option value="">Без категории</option>
+              <option v-for="category in categories" :key="category.id" :value="category.id">
+                {{ category.name }}
+              </option>
+            </select>
+          </label>
+        </div>
 
-      <div class="mb-16">
+        <label class="admin-field block">
+          <span class="admin-label">Описание</span>
+          <textarea v-model="form.description" placeholder="Коротко о проекте" rows="4" class="admin-input resize-none" />
+        </label>
+        <div class="grid gap-8 md:grid-cols-2">
+          <label class="admin-field block">
+            <span class="admin-label">Обложка</span>
+            <input type="file" accept="image/*" class="admin-file mt-2 block w-full" @change="uploadImage">
+          </label>
+          <label class="admin-field block">
+            <span class="admin-label">Галерея</span>
+            <input type="file" accept="image/*" multiple class="admin-file mt-2 block w-full" @change="uploadGalleryImage">
+          </label>
+        </div>
 
-        <p class="uppercase tracking-[0.4em] text-neutral-500 mb-4">
-          Admin
-        </p>
+        <div v-if="form.coverImage || galleryImages.length" class="flex flex-wrap gap-3">
+          <img v-if="form.coverImage" :src="form.coverImage" alt="" class="h-24 w-36 border border-brass/50 object-cover">
+          <img v-for="(image, index) in galleryImages" :key="index" :src="image" alt="" class="h-24 w-24 border border-[var(--border-color)] object-cover">
+        </div>
 
-        <h1 class="text-5xl font-black">
-          Create Project
-        </h1>
-
-      </div>
-
-      <div class="space-y-6">
-
-        <input
-          v-model="form.title"
-          type="text"
-          placeholder="Project title"
-          class="w-full bg-transparent border border-[var(--border-color)] rounded-2xl px-6 py-4 outline-none"
-        />
-
-        <input
-          v-model="form.slug"
-          type="text"
-          placeholder="Slug"
-          class="w-full bg-transparent border border-[var(--border-color)] rounded-2xl px-6 py-4 outline-none"
-        />
-
-        <textarea
-          v-model="form.description"
-          placeholder="Description"
-          rows="6"
-          class="w-full bg-transparent border border-[var(--border-color)] rounded-2xl px-6 py-4 outline-none"
-        />
-
-        <input
-            type="file"
-            @change="uploadImage"
-            />
-        <input
-          type="file"
-          multiple
-          @change="uploadGalleryImage"
-        />
-        <select
-          v-model="form.categoryId"
-          class="w-full bg-[var(--bg-main)] border border-[var(--border-color)] rounded-2xl px-6 py-4 outline-none"
-        >
-
-          <option value="">
-            No category
-          </option>
-
-          <option
-            v-for="category in categories"
-            :key="category.id"
-            :value="category.id"
-          >
-            {{ category.name }}
-          </option>
-
-        </select>
-
-        <button
-          @click="createProject"
-          :disabled="isSaving || isUploading"
-          class="px-8 py-4 bg-white text-black rounded-full font-semibold hover:opacity-80 transition"
-        >
-          {{ isSaving ? 'Creating' : 'Create Project' }}
-        </button>
-
-        <p
-          v-if="error"
-          class="text-sm text-red-400"
-        >
-          {{ error }}
-        </p>
-
-      </div>
-
+        <div class="flex flex-wrap items-center gap-5 pt-2">
+          <button type="submit" :disabled="isSaving || isUploading" class="btn-primary">
+            {{ isSaving ? 'Создаём…' : isUploading ? 'Загружаем…' : 'Создать проект' }}
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <NuxtLink to="/admin/projects" class="btn-ghost">Отмена</NuxtLink>
+          <p v-if="error" class="text-caption text-red-400" role="alert">{{ error }}</p>
+        </div>
+      </form>
     </div>
-
-  </div>
-
+  </section>
 </template>

@@ -105,9 +105,11 @@ onBeforeUnmount(() => {
 
         <!-- RIGHT -->
         <div class="flex min-w-0 items-center justify-end gap-3 justify-self-end sm:gap-5">
+          <!-- when signed in the extra «Управление» link needs the room: show the phone from 2xl up -->
           <a
             :href="phoneHref"
-            class="hidden text-eyebrow font-medium uppercase tracking-[0.12em] text-ivory-muted transition hover:text-brass-light xl:inline-flex"
+            class="hidden whitespace-nowrap text-eyebrow font-medium uppercase tracking-[0.12em] text-ivory-muted transition hover:text-brass-light"
+            :class="isAuthenticated ? '2xl:inline-flex' : 'xl:inline-flex'"
           >
             {{ phoneNumber }}
           </a>

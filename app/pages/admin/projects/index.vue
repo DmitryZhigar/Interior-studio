@@ -34,7 +34,7 @@ const deleteProject = async () => {
     await refresh()
     projectToDelete.value = null
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, 'Failed to delete project')
+    error.value = getRequestErrorMessage(requestError, 'Не удалось удалить проект')
   } finally {
     isDeleting.value = false
   }
@@ -42,101 +42,93 @@ const deleteProject = async () => {
 </script>
 
 <template>
-
-  <div class="min-h-screen bg-[var(--bg-main)] text-white p-10">
-
-    <div class="max-w-5xl mx-auto">
-
-      <div class="flex items-center justify-between mb-16">
-
+  <section class="admin-shell">
+    <div class="admin-stagger">
+      <NuxtLink to="/admin/" class="group mb-8 flex w-fit items-center gap-2 text-caption uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light" style="--i: 0">
+        <span class="transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true">←</span>
+        Панель управления
+      </NuxtLink>
+      <div class="mb-12 flex flex-wrap items-end justify-between gap-6" style="--i: 1">
         <div>
-          <p class="uppercase tracking-[0.4em] text-neutral-500 mb-4">
-            Admin
+          <p class="eyebrow eyebrow--line mb-5">
+            Администрирование
           </p>
-
-          <h1 class="text-5xl font-black">
-            Projects
+          <h1 class="heading-2 text-ivory">
+            Проекты
           </h1>
         </div>
-
         <NuxtLink
           to="/admin/projects/create"
-          class="px-8 py-4 bg-white text-black rounded-full font-semibold"
+          class="btn-primary"
         >
-          Create Project
+          Новый проект
+          <span class="btn-arrow" aria-hidden="true">→</span>
         </NuxtLink>
-
       </div>
 
       <p
         v-if="error"
-        class="mb-8 text-sm text-red-400"
+        class="mb-8 text-caption text-red-400"
+        role="alert"
       >
         {{ error }}
       </p>
 
-<div class="space-y-6">
-
-  <div
-    v-for="project in projects"
-    :key="project.id"
-    class="border border-[var(--border-color)] rounded-3xl p-6 flex items-center justify-between"
-  >
-
-    <div class="flex items-center gap-6">
-
-      <img
-        :src="project.coverImage"
-        class="w-24 h-24 object-cover rounded-2xl"
-      >
-
-      <div>
-
-        <p class="uppercase tracking-[0.3em] text-xs text-neutral-500 mb-2">
-          {{ project.category?.name }}
-        </p>
-
-        <h2 class="text-3xl font-bold">
-          {{ project.title }}
-        </h2>
-
+      <div style="--i: 2">
+        <TransitionGroup
+          name="admin-list"
+          tag="ul"
+          class="space-y-4"
+        >
+          <li
+            v-for="project in projects"
+            :key="project.id"
+            class="admin-card admin-card--link group flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6"
+          >
+            <div class="h-24 w-full shrink-0 overflow-hidden sm:w-36">
+              <img
+                :src="project.coverImage"
+                alt=""
+                class="h-full w-full object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-105"
+              >
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="eyebrow mb-2">
+                {{ project.category?.name || 'Без категории' }}
+              </p>
+              <h2 class="truncate font-display text-h3 text-ivory">
+                {{ project.title }}
+              </h2>
+            </div>
+            <div class="flex shrink-0 items-center gap-3">
+              <NuxtLink
+                :to="`/admin/projects/${project.id}`"
+                class="btn-ghost"
+              >
+                Изменить
+              </NuxtLink>
+              <button
+                type="button"
+                class="admin-btn-danger"
+                @click="askDeleteProject(project)"
+              >
+                Удалить
+              </button>
+            </div>
+          </li>
+        </TransitionGroup>
       </div>
-
-    </div>
-    <div class="ml-auto flex items-center gap-4">
-
-      <NuxtLink
-        :to="`/admin/projects/${project.id}`"
-        class="px-6 py-3 border border-white/20 rounded-full hover:border-white transition"
-      >
-        Edit
-      </NuxtLink>
-
-      <button
-        @click="askDeleteProject(project)"
-        class="px-6 py-3 border border-red-500 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition"
-      >
-        Delete
-      </button>
-
     </div>
 
-  </div>
-
-</div>
-    </div>
-
-  </div>
-
-  <ConfirmDialog
-    :open="Boolean(projectToDelete)"
-    title="Delete project?"
-    :message="`Project '${projectToDelete?.title || ''}' will be deleted completely.`"
-    confirm-label="Да"
-    cancel-label="Нет"
-    :pending="isDeleting"
-    @confirm="deleteProject"
-    @cancel="cancelDeleteProject"
-  />
-
+    <ConfirmDialog
+      :open="Boolean(projectToDelete)"
+      title="Удалить проект?"
+      :message="`Проект «${projectToDelete?.title || ''}» будет удалён полностью.`"
+      confirm-label="Да"
+      cancel-label="Нет"
+      :pending="isDeleting"
+      @confirm="deleteProject"
+      @cancel="cancelDeleteProject"
+    />
+  </section>
 </template>

@@ -4,55 +4,54 @@ definePageMeta({
 })
 </script>
 <template>
-
-  <div class="min-h-screen bg-[var(--bg-main)] text-white p-10">
-
-    <div class="mb-16">
-
-      <p class="uppercase tracking-[0.4em] text-neutral-500 mb-4">
-        CMS
+  <section class="admin-shell">
+    <div class="admin-stagger">
+      <p class="eyebrow eyebrow--line mb-5" style="--i: 0">
+        Администрирование
       </p>
-
-      <h1 class="text-6xl font-black">
-        Dashboard
+      <h1 class="heading-2 mb-12 text-ivory" style="--i: 1">
+        Панель управления
       </h1>
 
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2" style="--i: 2">
+        <NuxtLink
+          to="/admin/projects"
+          class="admin-card admin-card--link group block p-8 sm:p-10"
+        >
+          <p class="eyebrow mb-6">
+            Портфолио
+          </p>
+          <h2 class="heading-3 text-ivory transition-colors duration-500 group-hover:text-brass-light">
+            Проекты
+          </h2>
+          <p class="mt-3 text-body text-ivory-muted">
+            Добавление, редактирование и удаление проектов
+          </p>
+          <span class="mt-8 inline-flex items-center gap-3 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
+            Открыть
+            <span class="transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
+          </span>
+        </NuxtLink>
+
+        <NuxtLink
+          to="/admin/categories"
+          class="admin-card admin-card--link group block p-8 sm:p-10"
+        >
+          <p class="eyebrow mb-6">
+            Структура
+          </p>
+          <h2 class="heading-3 text-ivory transition-colors duration-500 group-hover:text-brass-light">
+            Категории
+          </h2>
+          <p class="mt-3 text-body text-ivory-muted">
+            Категории для фильтра на странице проектов
+          </p>
+          <span class="mt-8 inline-flex items-center gap-3 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
+            Открыть
+            <span class="transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
+          </span>
+        </NuxtLink>
+      </div>
     </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
-
-      <NuxtLink
-        to="/admin/projects"
-        class="bg-white/5 border border-[var(--border-color)] rounded-[32px] p-10 hover:bg-white hover:text-black transition"
-      >
-
-        <h2 class="text-3xl font-bold mb-4">
-          Projects
-        </h2>
-
-        <p class="text-neutral-400">
-          Manage portfolio projects
-        </p>
-
-      </NuxtLink>
-
-      <NuxtLink
-        to="/admin/categories"
-        class="bg-white/5 border border-[var(--border-color)] rounded-[32px] p-10 hover:bg-white hover:text-black transition"
-      >
-
-        <h2 class="text-3xl font-bold mb-4">
-          Categories
-        </h2>
-
-        <p class="text-neutral-400">
-          Manage project categories
-        </p>
-
-      </NuxtLink>
-
-    </div>
-
-  </div>
-
+  </section>
 </template>

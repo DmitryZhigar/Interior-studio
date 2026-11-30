@@ -39,7 +39,7 @@ const signIn = async () => {
   <section class="flex min-h-[100svh] items-center justify-center px-gutter pb-10 pt-[calc(var(--header-h)+1.5rem)]">
     <div class="relative w-full max-w-md overflow-hidden border border-[var(--border-color)] bg-ink-800 p-8 sm:p-12">
       <div
-        class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brass/15 blur-[100px]"
+        class="card-glow"
         aria-hidden="true"
       />
 

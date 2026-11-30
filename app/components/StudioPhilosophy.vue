@@ -8,7 +8,7 @@ const { t } = useLocale()
 <template>
   <section class="relative mt-4 overflow-hidden border border-[var(--border-color)] bg-ink-800">
     <div
-      class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brass/15 blur-[100px]"
+      class="card-glow"
       aria-hidden="true"
     />
 

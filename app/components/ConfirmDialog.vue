@@ -7,8 +7,8 @@ const props = withDefaults(defineProps<{
   cancelLabel?: string
   pending?: boolean
 }>(), {
-  confirmLabel: 'Yes',
-  cancelLabel: 'No',
+  confirmLabel: 'Да',
+  cancelLabel: 'Нет',
   pending: false
 })
 
@@ -46,19 +46,19 @@ onBeforeUnmount(() => {
         class="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 px-4 py-8 backdrop-blur-md"
         @click.self="cancel"
       >
-        <div class="w-full max-w-md rounded-lg border border-[var(--border-color)] bg-[#11100e] p-6 shadow-2xl sm:p-8">
-          <h2 class="text-2xl font-black text-white">
+        <div class="admin-card w-full max-w-md p-8 shadow-2xl sm:p-10">
+          <h2 class="heading-3 text-ivory">
             {{ title }}
           </h2>
 
-          <p class="mt-4 text-sm leading-relaxed text-neutral-400">
+          <p class="mt-4 text-body text-ivory-muted">
             {{ message }}
           </p>
 
           <div class="mt-8 grid grid-cols-2 gap-3">
             <button
               type="button"
-              class="h-12 rounded-md border border-[var(--border-color)] text-sm font-semibold text-white transition hover:border-white/25 hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-50"
+              class="btn-ghost justify-center"
               :disabled="pending"
               @click="cancel"
             >
@@ -67,11 +67,11 @@ onBeforeUnmount(() => {
 
             <button
               type="button"
-              class="h-12 rounded-md bg-red-500 text-sm font-black text-white transition hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+              class="admin-btn-danger"
               :disabled="pending"
               @click="emit('confirm')"
             >
-              {{ pending ? 'Deleting' : confirmLabel }}
+              {{ pending ? 'Удаляем…' : confirmLabel }}
             </button>
           </div>
         </div>

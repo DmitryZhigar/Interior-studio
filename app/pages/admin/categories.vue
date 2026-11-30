@@ -20,7 +20,7 @@ const createCategory = async () => {
   error.value = ''
 
   if (!form.value.name) {
-    error.value = 'Category name is required'
+    error.value = 'Введите название категории'
     return
   }
 
@@ -37,7 +37,7 @@ const createCategory = async () => {
 
     refresh()
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, 'Failed to create category')
+    error.value = getRequestErrorMessage(requestError, 'Не удалось создать категорию')
   } finally {
     isCreating.value = false
   }
@@ -69,7 +69,7 @@ const deleteCategory = async () => {
     await refresh()
     categoryToDelete.value = null
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, 'Failed to delete category')
+    error.value = getRequestErrorMessage(requestError, 'Не удалось удалить категорию')
   } finally {
     isDeleting.value = false
   }
@@ -79,100 +79,111 @@ const deleteCategory = async () => {
 </script>
 
 <template>
-
-  <div class="min-h-screen bg-[var(--bg-main)] text-white p-10">
-
-    <div class="max-w-3xl mx-auto">
-
-      <div class="mb-16">
-
-        <p class="uppercase tracking-[0.4em] text-neutral-500 mb-4">
-          Admin
-        </p>
-
-        <h1 class="text-5xl font-black">
-          Categories
-        </h1>
-
-      </div>
-
-      <div class="flex gap-4 mb-10">
-
-        <input
-          v-model="form.name"
-          type="text"
-          placeholder="Category name"
-          class="flex-1 bg-transparent border border-[var(--border-color)] rounded-2xl px-6 py-4 outline-none"
-        />
-        <textarea
-          v-model="form.description"
-          placeholder="Category description"
-          rows="4"
-          class="w-full bg-transparent border border-[var(--border-color)] rounded-2xl px-6 py-4 outline-none"
-        />
-        <button
-          @click="createCategory"
-          :disabled="isCreating"
-          class="px-8 bg-white text-black rounded-2xl font-semibold"
-        >
-          {{ isCreating ? 'Adding' : 'Add' }}
-        </button>
-
-      </div>
-
-      <p
-        v-if="error"
-        class="mb-8 text-sm text-red-400"
-      >
-        {{ error }}
+  <section class="admin-shell">
+    <div class="admin-stagger">
+      <NuxtLink to="/admin/" class="group mb-8 flex w-fit items-center gap-2 text-caption uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light" style="--i: 0">
+        <span class="transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true">←</span>
+        Панель управления
+      </NuxtLink>
+      <p class="eyebrow eyebrow--line mb-5" style="--i: 0">
+        Администрирование
       </p>
+      <h1 class="heading-2 mb-12 text-ivory" style="--i: 1">
+        Категории
+      </h1>
 
-      <div class="space-y-4">
+      <!-- NEW CATEGORY -->
+      <form
+        class="admin-card mb-10 p-8 sm:p-10"
+        style="--i: 2"
+        @submit.prevent="createCategory"
+      >
+        <p class="eyebrow eyebrow--line mb-6">
+          Новая категория
+        </p>
+        <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <label class="admin-field">
+            <span class="admin-label">Название</span>
+            <input
+              v-model="form.name"
+              type="text"
+              placeholder="Например, Офис"
+              class="admin-input"
+            >
+          </label>
+          <label class="admin-field">
+            <span class="admin-label">Описание</span>
+            <textarea
+              v-model="form.description"
+              placeholder="Коротко о категории"
+              rows="1"
+              class="admin-input resize-none"
+            />
+          </label>
+        </div>
+        <div class="mt-8 flex flex-wrap items-center gap-5">
+          <button
+            type="submit"
+            :disabled="isCreating"
+            class="btn-primary"
+          >
+            {{ isCreating ? 'Добавляем…' : 'Добавить' }}
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <p
+            v-if="error"
+            class="text-caption text-red-400"
+            role="alert"
+          >
+            {{ error }}
+          </p>
+        </div>
+      </form>
 
-        <div
-  v-for="category in categories"
-  :key="category.id"
-  class="border border-[var(--border-color)] rounded-2xl p-6 flex items-start justify-between"
->
-
-  <div>
-
-    <h3 class="text-xl font-semibold mb-2">
-      {{ category.name }}
-    </h3>
-
-    <p
-      v-if="category.description"
-      class="text-neutral-500 text-sm max-w-xl"
-    >
-      {{ category.description }}
-    </p>
-
-  </div>
-
-  <button
-    @click="askDeleteCategory(category)"
-    class="text-red-500 hover:text-red-400"
-  >
-    Delete
-  </button>
-
-</div>
+      <!-- LIST -->
+      <div style="--i: 3">
+        <TransitionGroup
+          name="admin-list"
+          tag="ul"
+          class="divide-y divide-[var(--border-color)] border-y border-[var(--border-color)]"
+        >
+          <li
+            v-for="category in categories"
+            :key="category.id"
+            class="group flex items-start justify-between gap-6 py-6 transition-colors duration-500 hover:bg-white/[0.02]"
+          >
+            <div>
+              <h3 class="font-display text-h4 text-ivory transition-colors duration-500 group-hover:text-brass-light">
+                {{ category.name }}
+              </h3>
+              <p
+                v-if="category.description"
+                class="mt-1 max-w-xl text-body text-ivory-muted"
+              >
+                {{ category.description }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="admin-link-danger shrink-0 pt-2"
+              @click="askDeleteCategory(category)"
+            >
+              Удалить
+            </button>
+          </li>
+        </TransitionGroup>
       </div>
-
     </div>
 
-  </div>
-
-  <ConfirmDialog
-    :open="Boolean(categoryToDelete)"
-    title="Delete category?"
-    :message="`Projects in '${categoryToDelete?.name || ''}' will stay available in All.`"
-    confirm-label="Да"
-    cancel-label="Нет"
-    :pending="isDeleting"
-    @confirm="deleteCategory"
-    @cancel="cancelDeleteCategory"
-  />
-
+    <ConfirmDialog
+      :open="Boolean(categoryToDelete)"
+      title="Удалить категорию?"
+      :message="`Проекты из «${categoryToDelete?.name || ''}» останутся доступны во «Всех».`"
+      confirm-label="Да"
+      cancel-label="Нет"
+      :pending="isDeleting"
+      @confirm="deleteCategory"
+      @cancel="cancelDeleteCategory"
+    />
+  </section>
 </template>
