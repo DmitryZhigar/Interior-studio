@@ -9,11 +9,21 @@ type ProjectLike = {
   category?: { name?: string, slug?: string } | null
 }
 
+type ConfiguredSlide = {
+  id: number
+  projectId: number | null
+  imageUrl: string
+  project?: (ProjectLike & { translations?: any }) | null
+}
+
 const props = withDefaults(defineProps<{
   projects?: ProjectLike[] | null
+  /** slides configured in /admin/slider, in order; empty = default behaviour */
+  slides?: ConfiguredSlide[] | null
   interval?: number
 }>(), {
   projects: () => [],
+  slides: () => [],
   interval: 6500
 })
 
@@ -22,7 +32,10 @@ const emit = defineEmits<{ estimate: [] }>()
 const { t, categoryName, localized } = useLocale()
 
 const FALLBACK_IMAGE = '/images/home-interior-hero.jpg'
+// default slider (nothing configured): studio + up to 5 projects, as before
 const MAX_SLIDES = 6
+// configured in /admin/slider (same limit as the server)
+const MAX_CONFIGURED = 8
 
 type Slide = {
   key: string
@@ -41,6 +54,23 @@ const slides = computed<Slide[]>(() => {
     category: t('ui.slider.studioCategory'),
     to: '/studio',
     description: t('ui.slider.studioDescription')
+  }
+
+  // configured in the admin: exactly these slides, in this order
+  const configured = (props.slides || []).filter(slide => slide && slide.imageUrl)
+  if (configured.length) {
+    return configured.slice(0, MAX_CONFIGURED).map<Slide>(slide =>
+      slide.projectId === null || !slide.project
+        ? { ...studio, key: `s-${slide.id}`, image: slide.imageUrl || FALLBACK_IMAGE }
+        : {
+            key: `c-${slide.id}`,
+            image: slide.imageUrl,
+            title: localized(slide.project, 'title'),
+            category: categoryName(slide.project.category) || t('projects.all'),
+            to: `/projects/${slide.project.slug}`,
+            description: ''
+          }
+    )
   }
 
   const fromProjects = (props.projects || [])

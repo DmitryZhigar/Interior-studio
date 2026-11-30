@@ -2,6 +2,8 @@
 const { t } = useLocale()
 
 const { data: projects } = await useFetch('/api/projects')
+// slides chosen in /admin/slider (empty = default: studio slide + first projects)
+const { data: heroSlides } = await useFetch('/api/hero-slides', { default: () => [] })
 
 const PAGE = 3
 const featured = computed(() => (projects.value || []).slice(0, PAGE))
@@ -119,6 +121,7 @@ onBeforeUnmount(() => {
     >
       <HeroSlider
         :projects="projects"
+        :slides="heroSlides"
         @estimate="openEstimate"
       />
     </div>

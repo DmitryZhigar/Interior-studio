@@ -48,6 +48,8 @@ model Project {
 
   images ProjectImage[]
 
+  heroSlides HeroSlide[]
+
   createdAt DateTime @default(now())
 }
 
@@ -73,4 +75,24 @@ model Upload {
   data Bytes
 
   createdAt DateTime @default(now())
+}
+
+// Home hero slider, configured in /admin/slider. Empty table = default behaviour
+// (studio slide + first projects). projectId null = the «Студия» slide.
+model HeroSlide {
+  id Int @id @default(autoincrement())
+
+  projectId Int?
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  imageUrl String
+
+  position Int @default(0)
+
+  active Boolean @default(true)
+
+  createdAt DateTime @default(now())
+
+  @@index([position])
 }

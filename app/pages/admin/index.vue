@@ -14,7 +14,7 @@ definePageMeta({
         {{ t('admin.dashboard') }}
       </h1>
 
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2" style="--i: 2">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3" style="--i: 2">
         <NuxtLink
           to="/admin/projects"
           class="admin-card admin-card--link group block p-8 sm:p-10"
@@ -46,6 +46,24 @@ definePageMeta({
           </h2>
           <p class="mt-3 text-body text-ivory-muted">
             {{ t('admin.categoriesText') }}
+          </p>
+          <span class="mt-8 inline-flex items-center gap-3 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
+            {{ t('admin.open') }}
+            <span class="rtl-mirror inline-block transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
+          </span>
+        </NuxtLink>
+        <NuxtLink
+          to="/admin/slider"
+          class="admin-card admin-card--link group block p-8 sm:p-10"
+        >
+          <p class="eyebrow mb-6">
+            {{ t('admin.slider.nav') }}
+          </p>
+          <h2 class="heading-3 text-ivory transition-colors duration-500 group-hover:text-brass-light">
+            {{ t('admin.slider.title') }}
+          </h2>
+          <p class="mt-3 text-body text-ivory-muted">
+            {{ t('admin.slider.text') }}
           </p>
           <span class="mt-8 inline-flex items-center gap-3 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
             {{ t('admin.open') }}
