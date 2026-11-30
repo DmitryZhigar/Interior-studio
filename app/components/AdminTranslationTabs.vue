@@ -6,6 +6,9 @@ type Field = {
   label: string
   placeholder?: string
   rows?: number
+  /** max characters (same limit for every language) */
+  max?: number
+  hint?: string
 }
 
 type TranslationMap = Record<string, Record<string, string>>
@@ -41,6 +44,8 @@ const isFilled = (code: TabCode) => {
 }
 
 // for EN/HE/KA the Russian text is shown as a hint of what to translate
+const lengthOf = (field: Field) => String(targetFor(active.value)[field.key] ?? '').length
+
 const placeholderFor = (field: Field) =>
   active.value === 'ru' ? field.placeholder : String(props.base[field.key] ?? '') || field.placeholder
 </script>
@@ -83,20 +88,33 @@ const placeholderFor = (field: Field) =>
           :key="field.key"
           class="admin-field block"
         >
-          <span class="admin-label">{{ field.label }} · {{ active.toUpperCase() }}</span>
+          <span class="flex items-baseline justify-between gap-4">
+            <span class="admin-label">{{ field.label }} · {{ active.toUpperCase() }}</span>
+            <span
+              v-if="field.max"
+              :class="['text-caption tabular-nums', lengthOf(field) >= field.max ? 'text-brass-light' : 'text-ivory-subtle']"
+              dir="ltr"
+            >{{ lengthOf(field) }} / {{ field.max }}</span>
+          </span>
           <textarea
             v-if="field.rows"
             v-model="targetFor(active)[field.key]"
             :rows="field.rows"
+            :maxlength="field.max"
             :placeholder="placeholderFor(field)"
             :dir="active === 'he' ? 'rtl' : 'ltr'"
             :lang="active"
-            class="admin-input resize-none"
+            class="admin-input resize-y"
           />
+          <span
+            v-if="field.hint"
+            class="mt-2 block text-caption text-ivory-subtle"
+          >{{ field.hint }}</span>
           <input
             v-else
             v-model="targetFor(active)[field.key]"
             type="text"
+            :maxlength="field.max"
             :placeholder="placeholderFor(field)"
             :dir="active === 'he' ? 'rtl' : 'ltr'"
             :lang="active"

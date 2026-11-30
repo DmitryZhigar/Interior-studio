@@ -19,8 +19,8 @@ const galleryImages = ref<string[]>([])
 // title/description per language: RU in the base fields, EN/HE/KA in translations
 const translations = ref<Record<string, Record<string, string>>>({})
 const projectFields = computed(() => [
-  { key: 'title', label: t('admin.name'), placeholder: t('admin.projectTitle') },
-  { key: 'description', label: t('admin.description'), placeholder: t('admin.projectDescriptionPlaceholder'), rows: 4 }
+  { key: 'title', label: t('admin.name'), placeholder: t('admin.projectTitle'), max: 100 },
+  { key: 'description', label: t('admin.description'), placeholder: t('admin.projectDescriptionPlaceholder'), rows: 6, max: 4000, hint: t('admin.paragraphHint') }
 ])
 const error = ref('')
 const isSaving = ref(false)

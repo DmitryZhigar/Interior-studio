@@ -50,6 +50,8 @@ export default {
     viewProject: 'לצפייה בפרויקט',
     back: 'כל הפרויקטים',
     gallery: 'גלריה',
+    aboutProject: 'על הפרויקט',
+    openImage: 'פתיחת תמונה',
     principles: 'עקרונות',
     principle1: 'איפוק בצורה וכנות בחומרים.',
     principle2: 'פתרונות שלא מתיישנים אחרי עונה.',
@@ -78,6 +80,7 @@ export default {
     mobileNav: 'ניווט נייד'
   },
   home: {
+    showMore: 'הצג עוד',
     eyebrow: 'סטודיו לעיצוב פנים',
     titleLine1: 'עיצוב פנים',
     titleLine2: 'עם אופי',
@@ -173,6 +176,7 @@ export default {
     back: 'לדף הבית'
   },
   admin: {
+    paragraphHint: 'השאירו שורה ריקה בין פסקאות. הפסקה הראשונה מוצגת במסך הראשון.',
     eyebrow: 'ניהול',
     cms: 'ניהול האתר',
     dashboard: 'לוח בקרה',

@@ -303,7 +303,8 @@ onBeforeUnmount(() => {
               </p>
               <NuxtLink
                 :to="active.to"
-                class="group mt-2 block font-display text-h3 text-ivory"
+                :class="['group mt-2 line-clamp-4 max-w-[20rem] font-display text-ivory', (active.title || '').length > 48 ? 'text-h4' : 'text-h3']"
+                :title="active.title"
               >
                 <span class="link-underline">{{ active.title }}</span>
                 <span

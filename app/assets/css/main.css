@@ -469,6 +469,11 @@ html.snap-portfolio.snap-portfolio-open {
   scroll-snap-type: none;
 }
 
+/* Home: after «Показать больше» the projects block outgrows the screen — same relief. */
+html.snap-home.snap-home-open {
+  scroll-snap-type: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.snap-home,
   html.snap-portfolio {

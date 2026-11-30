@@ -50,6 +50,8 @@ export default {
     viewProject: 'View project',
     back: 'All projects',
     gallery: 'Gallery',
+    aboutProject: 'About the project',
+    openImage: 'Open photo',
     principles: 'Principles',
     principle1: 'Restraint of form and honesty of materials.',
     principle2: 'Decisions that do not date after a season.',
@@ -78,6 +80,7 @@ export default {
     mobileNav: 'Mobile navigation'
   },
   home: {
+    showMore: 'Show more',
     eyebrow: 'Interior studio',
     titleLine1: 'Interiors',
     titleLine2: 'with character',
@@ -173,6 +176,7 @@ export default {
     back: 'Back to home'
   },
   admin: {
+    paragraphHint: 'Leave a blank line between paragraphs. The first paragraph appears on the first screen.',
     eyebrow: 'Admin',
     cms: 'CMS',
     dashboard: 'Dashboard',

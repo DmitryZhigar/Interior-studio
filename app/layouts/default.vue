@@ -17,6 +17,7 @@ const isHome = computed(() => route.path === '/')
 const isProjectsIndex = computed(() => route.path === '/projects')
 const isStudio = computed(() => route.path === '/studio')
 const isContact = computed(() => route.path === '/contact')
+const isProjectDetail = computed(() => /^\/projects\/[^/]+\/?$/.test(route.path))
 
 const mainClass = computed(() => {
   // Admin sign-in owns its own centred, full-screen layout.
@@ -26,6 +27,8 @@ const mainClass = computed(() => {
   if (isHome.value || isProjectsIndex.value || isStudio.value) return 'pb-0'
   // Contact page is a single screen that owns its own top inset.
   if (isContact.value) return 'pb-0'
+  // Project page: same top gap as the projects/contacts first screens.
+  if (isProjectDetail.value) return 'pt-[calc(var(--header-h)+1.5rem)] pb-section'
   return 'pt-[calc(var(--header-h)+clamp(3rem,6vw,6rem))] pb-section'
 })
 </script>

@@ -3,7 +3,31 @@ const { t } = useLocale()
 
 const { data: projects } = await useFetch('/api/projects')
 
-const featured = computed(() => (projects.value || []).slice(0, 3))
+const PAGE = 3
+const featured = computed(() => (projects.value || []).slice(0, PAGE))
+
+// «Показать больше»: each click reveals the next three projects below the first row
+const shownCount = ref(PAGE)
+const moreProjects = computed(() => (projects.value || []).slice(PAGE, shownCount.value))
+const hasMore = computed(() => (projects.value || []).length > shownCount.value)
+const moreGrid = ref<any>(null)
+const showMore = async () => {
+  // relax the mandatory snap first, then keep the page in place while the cards are
+  // inserted (scroll anchoring would otherwise jump), and glide to the new row
+  document.documentElement.classList.add('snap-home-open')
+  const top = window.scrollY
+  const firstNew = shownCount.value - PAGE
+  shownCount.value += PAGE
+  await nextTick()
+  window.scrollTo({ top, behavior: 'instant' as ScrollBehavior })
+  const gridEl: HTMLElement | undefined = moreGrid.value?.$el ?? moreGrid.value
+  const card = gridEl?.children[firstNew] as HTMLElement | undefined
+  if (card) {
+    const header = parseFloat(getComputedStyle(document.documentElement).fontSize) * 5.5
+    const target = card.getBoundingClientRect().top + window.scrollY - header - 24
+    if (target > top) window.scrollTo({ top: target, behavior: 'smooth' })
+  }
+}
 
 const steps = computed(() => [1, 2, 3, 4].map(n => ({
   n: String(n).padStart(2, '0'),
@@ -12,7 +36,8 @@ const steps = computed(() => [1, 2, 3, 4].map(n => ({
 })))
 
 // full-page scroll snapping is scoped to the home page (class is removed on leave)
-useHead(() => ({ title: t('meta.home'), htmlAttrs: { class: 'snap-home' } }))
+// once more cards are shown the section is taller than the screen: relax the mandatory snap
+useHead(() => ({ title: t('meta.home'), htmlAttrs: { class: shownCount.value > PAGE ? 'snap-home snap-home-open' : 'snap-home' } }))
 
 const isEstimateOpen = ref(false)
 const estimateLoading = ref(false)
@@ -161,6 +186,42 @@ onBeforeUnmount(() => {
             :index="index"
           />
         </div>
+      </div>
+
+      <TransitionGroup
+        v-if="moreProjects.length"
+        tag="div"
+        ref="moreGrid"
+        name="cards-rise"
+        class="mt-10 grid gap-x-8 gap-y-10 md:grid-cols-2 xl:mt-12 xl:grid-cols-3 xl:gap-y-12"
+      >
+        <div
+          v-for="(project, index) in moreProjects"
+          :key="project.id"
+          :style="{ '--d': `${(index % PAGE) * 110}ms` }"
+        >
+          <ProjectCard
+            :project="project"
+            :index="index + PAGE"
+          />
+        </div>
+      </TransitionGroup>
+
+      <div
+        v-if="hasMore"
+        class="mt-10 flex justify-center xl:mt-8"
+      >
+        <button
+          type="button"
+          class="btn-ghost group"
+          @click="showMore"
+        >
+          {{ t('home.showMore') }}
+          <span
+            class="inline-block transition-transform duration-500 group-hover:translate-y-0.5"
+            aria-hidden="true"
+          >↓</span>
+        </button>
       </div>
      </div>
     </section>
@@ -369,6 +430,17 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.cards-rise-enter-active {
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--d, 0ms);
+}
+.cards-rise-enter-from {
+  opacity: 0;
+  transform: translateY(48px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cards-rise-enter-active { transition: none; }
+}
 .estimate-modal-enter-active,
 .estimate-modal-leave-active {
   transition: opacity 0.35s var(--ease-out-expo);

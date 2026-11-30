@@ -83,7 +83,10 @@ const number = computed(() => String(props.index + 1).padStart(2, '0'))
     </div>
 
     <div class="mt-5 flex items-baseline justify-between gap-4">
-      <h3 class="font-display text-h3 text-ivory transition-colors duration-500 group-hover:text-brass-light">
+      <h3
+        class="line-clamp-3 font-display text-h3 text-ivory transition-colors duration-500 group-hover:text-brass-light"
+        :title="title"
+      >
         {{ title }}
       </h3>
     </div>

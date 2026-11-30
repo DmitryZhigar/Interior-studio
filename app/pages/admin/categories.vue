@@ -15,8 +15,8 @@ const form = ref({
 // name/description per language: RU in the base fields, EN/HE/KA in translations
 const translations = ref<Record<string, Record<string, string>>>({})
 const categoryFields = computed(() => [
-  { key: 'name', label: t('admin.categoryName'), placeholder: t('admin.categoryNamePlaceholder') },
-  { key: 'description', label: t('admin.categoryDescription'), placeholder: t('admin.categoryDescriptionPlaceholder'), rows: 2 }
+  { key: 'name', label: t('admin.categoryName'), placeholder: t('admin.categoryNamePlaceholder'), max: 40 },
+  { key: 'description', label: t('admin.categoryDescription'), placeholder: t('admin.categoryDescriptionPlaceholder'), rows: 2, max: 300 }
 ])
 
 // null = creating a new category, otherwise the category being edited
