@@ -19,6 +19,9 @@ type TranslationTree = Record<string, string | TranslationTree>
 
 const fallbackLocale: LocaleCode = 'ru'
 
+// Studio phone (set on main in 48e6823). The tel: link is derived from it so the two never drift apart.
+const studioPhone = '+995 599 00 44 76'
+
 const locales: LocaleMeta[] = [
   {
     code: 'he',
@@ -137,7 +140,7 @@ export const useLocale = () => {
     setLocale,
     t,
     categoryName,
-    phoneNumber: '+995 599 00 44 76',
-    phoneHref: 'tel:+995500508282'
+    phoneNumber: studioPhone,
+    phoneHref: `tel:${studioPhone.replace(/\s+/g, '')}`
   }
 }
