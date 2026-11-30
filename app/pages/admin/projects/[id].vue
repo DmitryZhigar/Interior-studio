@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale()
 
 definePageMeta({
   middleware: 'admin'
@@ -107,30 +108,30 @@ const uploadCoverImage = async (event: Event) => {
     <div class="admin-stagger">
       <NuxtLink to="/admin/projects" class="group mb-8 flex w-fit items-center gap-2 text-caption uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light" style="--i: 0">
         <span class="transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true">←</span>
-        Все проекты
+        {{ t('admin.allProjects') }}
       </NuxtLink>
       <p class="eyebrow eyebrow--line mb-5" style="--i: 0">
-        Администрирование
+        {{ t('admin.eyebrow') }}
       </p>
       <h1 class="heading-2 mb-12 text-ivory" style="--i: 1">
-        Редактирование проекта
+        {{ t('admin.editProject') }}
       </h1>
 
       <form class="admin-card space-y-8 p-8 sm:p-12" style="--i: 2" @submit.prevent="updateProject">
         <label class="admin-field block">
-          <span class="admin-label">Название</span>
-          <input v-model="form.title" type="text" placeholder="Название проекта" class="admin-input">
+          <span class="admin-label">{{ t('admin.name') }}</span>
+          <input v-model="form.title" type="text" :placeholder="t('admin.projectTitle')" class="admin-input">
         </label>
 
         <div class="grid gap-8 md:grid-cols-2">
           <label class="admin-field block">
-            <span class="admin-label">Адрес (slug)</span>
+            <span class="admin-label">{{ t('admin.slug') }}</span>
             <input v-model="form.slug" type="text" placeholder="naprimer-villa" class="admin-input">
           </label>
           <label class="admin-field block">
-            <span class="admin-label">Категория</span>
+            <span class="admin-label">{{ t('admin.category') }}</span>
             <select v-model="form.categoryId" class="admin-input">
-              <option value="">Без категории</option>
+              <option value="">{{ t('admin.noCategory') }}</option>
               <option v-for="category in categories" :key="category.id" :value="category.id">
                 {{ category.name }}
               </option>
@@ -139,13 +140,13 @@ const uploadCoverImage = async (event: Event) => {
         </div>
 
         <label class="admin-field block">
-          <span class="admin-label">Описание</span>
-          <textarea v-model="form.description" placeholder="Коротко о проекте" rows="4" class="admin-input resize-none" />
+          <span class="admin-label">{{ t('admin.description') }}</span>
+          <textarea v-model="form.description" :placeholder="t('admin.projectDescriptionPlaceholder')" rows="4" class="admin-input resize-none" />
         </label>
         <!-- COVER -->
         <div class="admin-field space-y-4">
-          <span class="admin-label">Обложка</span>
-          <input v-model="form.coverImage" type="text" placeholder="Ссылка на изображение" class="admin-input">
+          <span class="admin-label">{{ t('admin.cover') }}</span>
+          <input v-model="form.coverImage" type="text" :placeholder="t('admin.imageUrl')" class="admin-input">
           <input type="file" accept="image/*" class="admin-file block w-full" @change="uploadCoverImage">
           <div v-if="form.coverImage" class="overflow-hidden border border-[var(--border-color)]">
             <img :src="form.coverImage" alt="" class="h-72 w-full object-cover">
@@ -154,7 +155,7 @@ const uploadCoverImage = async (event: Event) => {
 
         <!-- GALLERY -->
         <div class="space-y-4">
-          <span class="admin-label">Галерея</span>
+          <span class="admin-label">{{ t('admin.gallery') }}</span>
           <TransitionGroup name="admin-list" tag="div" class="space-y-4">
             <div
               v-for="(image, index) in galleryImages"
@@ -162,27 +163,27 @@ const uploadCoverImage = async (event: Event) => {
               class="flex flex-col gap-4 border border-[var(--border-color)] bg-ink/40 p-4 transition-colors duration-500 hover:border-brass/40 sm:flex-row sm:items-center"
             >
               <img v-if="galleryImages[index]" :src="galleryImages[index]" alt="" class="h-24 w-24 shrink-0 object-cover">
-              <div v-else class="grid h-24 w-24 shrink-0 place-items-center border border-dashed border-[var(--border-strong)] text-caption text-ivory-subtle">нет фото</div>
+              <div v-else class="grid h-24 w-24 shrink-0 place-items-center border border-dashed border-[var(--border-strong)] text-caption text-ivory-subtle">{{ t('admin.noPhoto') }}</div>
               <div class="min-w-0 flex-1 space-y-3">
-                <input v-model="galleryImages[index]" type="text" placeholder="Ссылка на изображение" class="admin-input">
+                <input v-model="galleryImages[index]" type="text" :placeholder="t('admin.imageUrl')" class="admin-input">
                 <input type="file" accept="image/*" class="admin-file block w-full" @change="uploadGalleryImage($event, index)">
               </div>
               <button type="button" class="admin-link-danger shrink-0 self-start sm:self-center" @click="galleryImages.splice(index, 1)">
-                Убрать
+                {{ t('admin.remove') }}
               </button>
             </div>
           </TransitionGroup>
           <button type="button" class="btn-ghost" @click="galleryImages.push('')">
-            + Добавить фото
+            + {{ t('admin.addGalleryImage') }}
           </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-5 border-t border-[var(--border-color)] pt-8">
           <button type="submit" class="btn-primary">
-            Сохранить изменения
+            {{ t('admin.saveChanges') }}
             <span class="btn-arrow" aria-hidden="true">→</span>
           </button>
-          <NuxtLink to="/admin/projects" class="btn-ghost">Отмена</NuxtLink>
+          <NuxtLink to="/admin/projects" class="btn-ghost">{{ t('admin.cancel') }}</NuxtLink>
         </div>
       </form>
     </div>

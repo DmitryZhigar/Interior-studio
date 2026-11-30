@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale()
 definePageMeta({
   middleware: 'admin'
 })
@@ -7,10 +8,10 @@ definePageMeta({
   <section class="admin-shell">
     <div class="admin-stagger">
       <p class="eyebrow eyebrow--line mb-5" style="--i: 0">
-        Администрирование
+        {{ t('admin.eyebrow') }}
       </p>
       <h1 class="heading-2 mb-12 text-ivory" style="--i: 1">
-        Панель управления
+        {{ t('admin.dashboard') }}
       </h1>
 
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2" style="--i: 2">
@@ -19,16 +20,16 @@ definePageMeta({
           class="admin-card admin-card--link group block p-8 sm:p-10"
         >
           <p class="eyebrow mb-6">
-            Портфолио
+            {{ t('admin.portfolio') }}
           </p>
           <h2 class="heading-3 text-ivory transition-colors duration-500 group-hover:text-brass-light">
-            Проекты
+            {{ t('admin.projects') }}
           </h2>
           <p class="mt-3 text-body text-ivory-muted">
-            Добавление, редактирование и удаление проектов
+            {{ t('admin.projectsText') }}
           </p>
           <span class="mt-8 inline-flex items-center gap-3 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
-            Открыть
+            {{ t('admin.open') }}
             <span class="transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
           </span>
         </NuxtLink>
@@ -38,16 +39,16 @@ definePageMeta({
           class="admin-card admin-card--link group block p-8 sm:p-10"
         >
           <p class="eyebrow mb-6">
-            Структура
+            {{ t('admin.structure') }}
           </p>
           <h2 class="heading-3 text-ivory transition-colors duration-500 group-hover:text-brass-light">
-            Категории
+            {{ t('admin.categories') }}
           </h2>
           <p class="mt-3 text-body text-ivory-muted">
-            Категории для фильтра на странице проектов
+            {{ t('admin.categoriesText') }}
           </p>
           <span class="mt-8 inline-flex items-center gap-3 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
-            Открыть
+            {{ t('admin.open') }}
             <span class="transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
           </span>
         </NuxtLink>

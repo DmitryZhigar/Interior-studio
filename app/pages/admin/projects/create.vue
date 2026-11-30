@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale()
 import { ref } from 'vue'
 const router = useRouter()
 const { data: categories } = await useFetch('/api/categories')
@@ -40,7 +41,7 @@ const createProject = async () => {
 
     router.push('/admin/projects')
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, 'Не удалось создать проект')
+    error.value = getRequestErrorMessage(requestError, t('admin.errors.createProject'))
   } finally {
     isSaving.value = false
   }
@@ -72,7 +73,7 @@ const uploadImage = async (event: Event) => {
 
     form.value.coverImage = response.url
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, 'Не удалось загрузить обложку')
+    error.value = getRequestErrorMessage(requestError, t('admin.errors.uploadCover'))
   } finally {
     isUploading.value = false
   }
@@ -104,7 +105,7 @@ const uploadGalleryImage = async (event: Event) => {
 
     galleryImages.value.push(response.url)
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, 'Не удалось загрузить фото')
+    error.value = getRequestErrorMessage(requestError, t('admin.errors.uploadGallery'))
   } finally {
     isUploading.value = false
   }
@@ -117,30 +118,30 @@ const uploadGalleryImage = async (event: Event) => {
     <div class="admin-stagger">
       <NuxtLink to="/admin/projects" class="group mb-8 flex w-fit items-center gap-2 text-caption uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light" style="--i: 0">
         <span class="transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true">←</span>
-        Все проекты
+        {{ t('admin.allProjects') }}
       </NuxtLink>
       <p class="eyebrow eyebrow--line mb-5" style="--i: 0">
-        Администрирование
+        {{ t('admin.eyebrow') }}
       </p>
       <h1 class="heading-2 mb-12 text-ivory" style="--i: 1">
-        Новый проект
+        {{ t('admin.newProject') }}
       </h1>
 
       <form class="admin-card space-y-8 p-8 sm:p-12" style="--i: 2" @submit.prevent="createProject">
         <label class="admin-field block">
-          <span class="admin-label">Название</span>
-          <input v-model="form.title" type="text" placeholder="Название проекта" class="admin-input">
+          <span class="admin-label">{{ t('admin.name') }}</span>
+          <input v-model="form.title" type="text" :placeholder="t('admin.projectTitle')" class="admin-input">
         </label>
 
         <div class="grid gap-8 md:grid-cols-2">
           <label class="admin-field block">
-            <span class="admin-label">Адрес (slug)</span>
+            <span class="admin-label">{{ t('admin.slug') }}</span>
             <input v-model="form.slug" type="text" placeholder="naprimer-villa" class="admin-input">
           </label>
           <label class="admin-field block">
-            <span class="admin-label">Категория</span>
+            <span class="admin-label">{{ t('admin.category') }}</span>
             <select v-model="form.categoryId" class="admin-input">
-              <option value="">Без категории</option>
+              <option value="">{{ t('admin.noCategory') }}</option>
               <option v-for="category in categories" :key="category.id" :value="category.id">
                 {{ category.name }}
               </option>
@@ -149,16 +150,16 @@ const uploadGalleryImage = async (event: Event) => {
         </div>
 
         <label class="admin-field block">
-          <span class="admin-label">Описание</span>
-          <textarea v-model="form.description" placeholder="Коротко о проекте" rows="4" class="admin-input resize-none" />
+          <span class="admin-label">{{ t('admin.description') }}</span>
+          <textarea v-model="form.description" :placeholder="t('admin.projectDescriptionPlaceholder')" rows="4" class="admin-input resize-none" />
         </label>
         <div class="grid gap-8 md:grid-cols-2">
           <label class="admin-field block">
-            <span class="admin-label">Обложка</span>
+            <span class="admin-label">{{ t('admin.cover') }}</span>
             <input type="file" accept="image/*" class="admin-file mt-2 block w-full" @change="uploadImage">
           </label>
           <label class="admin-field block">
-            <span class="admin-label">Галерея</span>
+            <span class="admin-label">{{ t('admin.gallery') }}</span>
             <input type="file" accept="image/*" multiple class="admin-file mt-2 block w-full" @change="uploadGalleryImage">
           </label>
         </div>
@@ -170,10 +171,10 @@ const uploadGalleryImage = async (event: Event) => {
 
         <div class="flex flex-wrap items-center gap-5 pt-2">
           <button type="submit" :disabled="isSaving || isUploading" class="btn-primary">
-            {{ isSaving ? 'Создаём…' : isUploading ? 'Загружаем…' : 'Создать проект' }}
+            {{ isSaving ? t('admin.creating') : isUploading ? t('admin.uploading') : t('admin.createProject') }}
             <span class="btn-arrow" aria-hidden="true">→</span>
           </button>
-          <NuxtLink to="/admin/projects" class="btn-ghost">Отмена</NuxtLink>
+          <NuxtLink to="/admin/projects" class="btn-ghost">{{ t('admin.cancel') }}</NuxtLink>
           <p v-if="error" class="text-caption text-red-400" role="alert">{{ error }}</p>
         </div>
       </form>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale()
 const props = withDefaults(defineProps<{
   open: boolean
   title: string
@@ -7,8 +8,8 @@ const props = withDefaults(defineProps<{
   cancelLabel?: string
   pending?: boolean
 }>(), {
-  confirmLabel: 'Да',
-  cancelLabel: 'Нет',
+  confirmLabel: '',
+  cancelLabel: '',
   pending: false
 })
 
@@ -62,7 +63,7 @@ onBeforeUnmount(() => {
               :disabled="pending"
               @click="cancel"
             >
-              {{ cancelLabel }}
+              {{ cancelLabel || t('admin.no') }}
             </button>
 
             <button
@@ -71,7 +72,7 @@ onBeforeUnmount(() => {
               :disabled="pending"
               @click="emit('confirm')"
             >
-              {{ pending ? 'Удаляем…' : confirmLabel }}
+              {{ pending ? t('admin.deleting') : (confirmLabel || t('admin.yes')) }}
             </button>
           </div>
         </div>

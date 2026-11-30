@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale()
 definePageMeta({
   middleware: 'admin'
 })
@@ -34,7 +35,7 @@ const deleteProject = async () => {
     await refresh()
     projectToDelete.value = null
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, 'Не удалось удалить проект')
+    error.value = getRequestErrorMessage(requestError, t('admin.errors.deleteProject'))
   } finally {
     isDeleting.value = false
   }
@@ -46,22 +47,22 @@ const deleteProject = async () => {
     <div class="admin-stagger">
       <NuxtLink to="/admin/" class="group mb-8 flex w-fit items-center gap-2 text-caption uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light" style="--i: 0">
         <span class="transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true">←</span>
-        Панель управления
+        {{ t('admin.backToDashboard') }}
       </NuxtLink>
       <div class="mb-12 flex flex-wrap items-end justify-between gap-6" style="--i: 1">
         <div>
           <p class="eyebrow eyebrow--line mb-5">
-            Администрирование
+            {{ t('admin.eyebrow') }}
           </p>
           <h1 class="heading-2 text-ivory">
-            Проекты
+            {{ t('admin.projects') }}
           </h1>
         </div>
         <NuxtLink
           to="/admin/projects/create"
           class="btn-primary"
         >
-          Новый проект
+          {{ t('admin.newProject') }}
           <span class="btn-arrow" aria-hidden="true">→</span>
         </NuxtLink>
       </div>
@@ -94,7 +95,7 @@ const deleteProject = async () => {
             </div>
             <div class="min-w-0 flex-1">
               <p class="eyebrow mb-2">
-                {{ project.category?.name || 'Без категории' }}
+                {{ project.category?.name || t('admin.noCategory') }}
               </p>
               <h2 class="truncate font-display text-h3 text-ivory">
                 {{ project.title }}
@@ -105,14 +106,14 @@ const deleteProject = async () => {
                 :to="`/admin/projects/${project.id}`"
                 class="btn-ghost"
               >
-                Изменить
+                {{ t('admin.edit') }}
               </NuxtLink>
               <button
                 type="button"
                 class="admin-btn-danger"
                 @click="askDeleteProject(project)"
               >
-                Удалить
+                {{ t('admin.delete') }}
               </button>
             </div>
           </li>
@@ -122,10 +123,10 @@ const deleteProject = async () => {
 
     <ConfirmDialog
       :open="Boolean(projectToDelete)"
-      title="Удалить проект?"
-      :message="`Проект «${projectToDelete?.title || ''}» будет удалён полностью.`"
-      confirm-label="Да"
-      cancel-label="Нет"
+      :title="t('admin.deleteProjectTitle')"
+      :message="t('admin.deleteProjectMessage', { name: projectToDelete?.title || '' })"
+      :confirm-label="t('admin.yes')"
+      :cancel-label="t('admin.no')"
       :pending="isDeleting"
       @confirm="deleteProject"
       @cancel="cancelDeleteProject"
