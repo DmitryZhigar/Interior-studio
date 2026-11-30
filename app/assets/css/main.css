@@ -414,7 +414,7 @@ button.snap-footer-cta {
 
 @media (min-width: 1024px) {
   .snap-portfolio-lead .heading-display {
-    font-size: clamp(3.25rem, 1.5rem + 3.5vw, 5.75rem);
+    font-size: clamp(2.75rem, 1.25rem + 3vw, 4.75rem);
     line-height: 0.92;
   }
 
@@ -431,10 +431,13 @@ button.snap-footer-cta {
     margin-bottom: 1rem;
   }
 
+  /* Cards keep the site-wide 5:4 ratio (never stretched taller). Only when the screen is
+     too short for title + filters + cards + «Остальные проекты» do all three images shrink
+     together, so the row stays uniform and everything stays on one screen. */
   .snap-portfolio-lead .portfolio-grid {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-height: 0;
-    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .snap-portfolio-lead .portfolio-grid > div,
@@ -449,17 +452,27 @@ button.snap-footer-cta {
   }
 
   .snap-portfolio-lead .project-card [class*='aspect-'] {
-    aspect-ratio: auto;
-    height: auto;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-height: 0;
+  }
+
+  /* slightly smaller, non-critical type on this one screen */
+  .snap-portfolio-lead .project-card h3 {
+    font-size: clamp(1.5rem, 1.05rem + 0.9vw, 2.125rem);
+  }
+
+  .snap-portfolio-lead .portfolio-more {
+    flex: 0 0 auto;
+    margin-top: 1rem;
+    padding-top: 1rem;
   }
 }
 
+/* Home cards use the shared 5:4 ratio; only on short desktop screens the image height is
+   capped (equally for every card) so the whole row still fits the projects screen. */
 @media (min-width: 1280px) {
   .snap-projects .project-card [class*='aspect-'] {
-    aspect-ratio: auto;
-    height: clamp(14rem, 40svh, 28rem);
+    max-height: 40svh;
   }
 }
 

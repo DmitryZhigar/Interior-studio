@@ -75,9 +75,13 @@ const toggleExpanded = async () => {
   const opening = !expanded.value
   expanded.value = opening
 
-  if (!opening) {
+  if (opening) {
     await nextTick()
-    document.getElementById('more-projects')?.scrollIntoView()
+    const target = document.getElementById('more-projects')
+    if (target) {
+      const header = parseFloat(getComputedStyle(document.documentElement).fontSize) * 5.5
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - header, behavior: 'smooth' })
+    }
   }
 }
 </script>
@@ -110,7 +114,7 @@ const toggleExpanded = async () => {
 
           <p
             v-reveal="{ delay: 0.15 }"
-            class="max-w-md text-lead text-ivory-muted lg:pb-2"
+            class="max-w-md text-lead text-ivory-muted lg:pb-2 lg:text-body"
           >
             {{ t('ui.projectsLead') }}
           </p>
@@ -166,57 +170,77 @@ const toggleExpanded = async () => {
         >
           {{ t('ui.empty') }}
         </p>
-      </div>
-    </section>
 
-    <!-- BLOCK 2 — remaining projects, collapsed. Same full-screen snap as the home footer. -->
-    <section
-      v-if="restProjects.length"
-      id="more-projects"
-      class="snap-block snap-block--footer"
-      :class="{ 'is-open': expanded }"
-      aria-labelledby="more-projects-title"
-    >
-      <div class="shell snap-footer-inner">
+        <!-- «Остальные проекты» lives on the same screen as the first three cards -->
         <button
+          v-if="restProjects.length"
           type="button"
-          class="snap-footer-cta group text-start"
+          class="portfolio-more group mt-6 flex w-full items-center justify-between gap-6 border-t border-[var(--border-color)] pt-5 text-start"
           :aria-expanded="expanded"
           aria-controls="more-projects-grid"
           @click="toggleExpanded"
         >
           <span
             id="more-projects-title"
-            class="heading-1 max-w-4xl text-ivory transition-colors duration-500 group-hover:text-brass-light"
+            class="font-display text-h4 text-ivory transition-colors duration-500 group-hover:text-brass-light lg:text-h3"
           >
             {{ t('ui.projectsMoreTitle') }}
+            <span class="ms-2 align-super text-caption tracking-[0.12em] text-ivory-subtle">{{ restProjects.length }}</span>
           </span>
 
           <span class="inline-flex shrink-0 items-center gap-4 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
             {{ expanded ? t('ui.projectsLessAction') : t('ui.projectsMoreAction') }}
             <span
               :class="[
-                'grid h-20 w-20 place-items-center rounded-full border border-brass text-xl text-brass transition-all duration-700 ease-out-expo group-hover:bg-brass group-hover:text-ink',
-                expanded ? 'rotate-180' : 'group-hover:translate-y-1'
+                'grid h-12 w-12 place-items-center rounded-full border border-brass text-base text-brass transition-all duration-700 ease-out-expo group-hover:bg-brass group-hover:text-ink',
+                expanded ? 'rotate-180' : 'group-hover:translate-y-0.5'
               ]"
               aria-hidden="true"
             >↓</span>
           </span>
         </button>
+      </div>
+    </section>
 
+    <!-- Remaining projects: opened from the «Остальные проекты» row on the first screen -->
+    <section
+      v-if="expanded && restProjects.length"
+      id="more-projects"
+      class="shell pb-section pt-10"
+      aria-labelledby="more-projects-title"
+    >
+      <TransitionGroup
+        id="more-projects-grid"
+        tag="div"
+        name="cards-rise"
+        appear
+        class="grid gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3"
+      >
         <div
-          v-if="expanded"
-          id="more-projects-grid"
-          class="grid gap-x-8 gap-y-16 pb-16 pt-10 md:grid-cols-2 xl:grid-cols-3"
+          v-for="(project, index) in restProjects"
+          :key="project.id"
+          :style="{ '--d': `${(index % 3) * 110}ms` }"
         >
           <ProjectCard
-            v-for="(project, index) in restProjects"
-            :key="project.id"
             :project="project"
             :index="index + previewProjects.length"
           />
         </div>
-      </div>
+      </TransitionGroup>
     </section>
   </div>
 </template>
+
+<style scoped>
+.cards-rise-enter-active {
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--d, 0ms);
+}
+.cards-rise-enter-from {
+  opacity: 0;
+  transform: translateY(48px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cards-rise-enter-active { transition: none; }
+}
+</style>

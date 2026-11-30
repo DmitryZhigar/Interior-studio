@@ -134,7 +134,7 @@ onBeforeUnmount(() => {
         <img
           :src="project.coverImage"
           :alt="title"
-          class="h-full w-full object-cover transition-transform duration-[1600ms] ease-out-expo group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          class="absolute inset-0 h-full w-full object-cover transition-transform duration-[1600ms] ease-out-expo group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         >
       </div>
     </section>
@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
     <!-- FULL DESCRIPTION (only when there is more than the lead) -->
     <section
       v-if="hasMoreText"
-      class="shell pt-section"
+      class="shell pt-14 lg:pt-20"
     >
       <div
         v-reveal="{ stagger: true }"
@@ -197,9 +197,6 @@ onBeforeUnmount(() => {
             loading="lazy"
             class="block h-auto w-full transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           >
-          <span class="absolute bottom-4 start-4 font-display text-h4 italic text-ivory/80">
-            {{ String(index + 1).padStart(2, '0') }}
-          </span>
         </button>
       </div>
     </section>
@@ -282,18 +279,25 @@ onBeforeUnmount(() => {
 .project-cover { aspect-ratio: 16 / 10; }
 
 /* Desktop: the first screen is exactly one viewport — the cover takes whatever height is left. */
+/* The image is absolutely positioned, so it never stretches or leaves a gap: the box size
+   comes only from the layout and the photo is always cropped with object-fit: cover. */
+.project-cover img { object-fit: cover; }
+
 @media (min-width: 1024px) and (min-height: 600px) {
+  /* min-height (not height): on short or zoomed screens the first screen grows a little
+     instead of squeezing the cover into a thin strip */
   .project-hero {
     display: flex;
     flex-direction: column;
-    height: calc(100svh - var(--header-h) - 1.5rem);
+    min-height: calc(100svh - var(--header-h) - 1.5rem);
     padding-bottom: 2rem;
   }
 
   .project-cover {
     aspect-ratio: auto;
     flex: 1 1 auto;
-    min-height: 14rem;
+    /* never flatter than ~3.2:1 */
+    min-height: max(16rem, 29vw);
   }
 
   .project-lead { -webkit-line-clamp: 4; }

@@ -12,10 +12,10 @@ const props = withDefaults(defineProps<{
     [key: string]: any
   }
   index?: number
-  aspect?: 'portrait' | 'landscape' | 'square'
+  aspect?: 'card' | 'portrait' | 'landscape' | 'square'
 }>(), {
   index: 0,
-  aspect: 'portrait'
+  aspect: 'card'
 })
 
 const FALLBACK_IMAGE = '/images/home-interior-hero.jpg'
@@ -25,13 +25,14 @@ const src = computed(() =>
   imageFailed.value || !props.project.coverImage ? FALLBACK_IMAGE : props.project.coverImage
 )
 
+// One ratio for every card on the site (home, show more, projects list)
 const aspectClass = computed(() => ({
+  card: 'aspect-[5/4]',
   portrait: 'aspect-[4/5]',
   landscape: 'aspect-[4/3]',
   square: 'aspect-square'
 }[props.aspect]))
 
-const number = computed(() => String(props.index + 1).padStart(2, '0'))
 </script>
 
 <template>
@@ -65,11 +66,6 @@ const number = computed(() => String(props.index + 1).padStart(2, '0'))
         {{ categoryName(project.category) }}
       </span>
 
-      <!-- index -->
-      <span class="absolute end-4 top-3 font-display text-h4 italic text-ivory/70">
-        {{ number }}
-      </span>
-
       <!-- reveal CTA -->
       <span class="absolute bottom-5 left-5 right-5 flex items-center justify-between text-caption font-medium uppercase tracking-[0.18em] text-ivory">
         <span class="translate-y-3 opacity-0 transition-all duration-700 ease-out-expo group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
@@ -82,9 +78,11 @@ const number = computed(() => String(props.index + 1).padStart(2, '0'))
       </span>
     </div>
 
-    <div class="mt-5 flex items-baseline justify-between gap-4">
+    <!-- Title block always reserves two lines, so every card in a row has the same
+         image height, title top and underline position, whatever the title length. -->
+    <div class="mt-5">
       <h3
-        class="line-clamp-3 font-display text-h3 text-ivory transition-colors duration-500 group-hover:text-brass-light"
+        class="project-card__title font-display text-h3 text-ivory transition-colors duration-500 group-hover:text-brass-light"
         :title="title"
       >
         {{ title }}
@@ -97,3 +95,18 @@ const number = computed(() => String(props.index + 1).padStart(2, '0'))
     />
   </NuxtLink>
 </template>
+
+<style scoped>
+.project-card__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.15;
+  /* exactly two lines tall, even for a one-line title */
+  height: 2.3em;
+  /* keep descenders of the 2nd line visible */
+  padding-bottom: 0.04em;
+  box-sizing: content-box;
+}
+</style>
