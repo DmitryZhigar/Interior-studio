@@ -394,13 +394,17 @@ button.snap-footer-cta {
 
 @media (max-height: 820px) {
   .snap-footer--compact .snap-footer-cta {
-    padding-block: 0.875rem;
+    padding-block: 1.25rem;
+  }
+
+  .snap-block--footer.snap-footer--compact .snap-footer-cta .heading-1 {
+    font-size: clamp(2.25rem, 1.2rem + 2.4vw, 3.5rem) !important;
   }
 }
 
 @media (min-width: 1024px) {
   .snap-block--footer.snap-footer--compact .snap-footer-cta .heading-1 {
-    font-size: clamp(2.25rem, 1.1rem + 2.4vw, 3.75rem);
+    font-size: clamp(2.6rem, 1.3rem + 3.2vw, 4.75rem);
   }
 
   .snap-block--footer.snap-footer--compact .snap-footer-inner > div:nth-of-type(1) {
