@@ -52,56 +52,40 @@ const sendRequest = async () => {
 </script>
 
 <template>
-  <div class="shell">
-    <!-- HERO -->
-    <section class="mb-section">
-      <div v-reveal="{ stagger: true }">
-        <p
-          class="eyebrow eyebrow--line mb-6"
-          data-reveal
-        >
-          {{ t('contact.eyebrow') }}
-        </p>
-
-        <h1
-          class="heading-display max-w-5xl text-ivory"
-          data-reveal
-        >
-          {{ t('contact.titleLine1') }}
-          {{ t('contact.titleLine2') }}
-          <span class="accent-italic">{{ t('contact.titleLine3') }}</span>
-        </h1>
-      </div>
-    </section>
-
-    <!-- CONTACT GRID -->
-    <section class="grid grid-cols-1 gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-24">
-      <!-- INFO -->
+  <!-- One screen: title + contact info on the left, request form card on the right -->
+  <section class="contact-screen shell flex flex-col justify-center pb-8 pt-[calc(var(--header-h)+1.5rem)]">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-20">
+      <!-- TITLE + INFO -->
       <div>
-        <div
-          v-reveal
-          class="section-index mb-6"
-        >
-          <span class="section-index__num">01</span>
-          <span>{{ t('contact.information') }}</span>
-          <span class="section-index__rule" />
+        <div v-reveal="{ stagger: true }">
+          <p
+            class="eyebrow eyebrow--line mb-5"
+            data-reveal
+          >
+            {{ t('contact.eyebrow') }}
+          </p>
+
+          <h1
+            class="contact-title font-display text-ivory"
+            data-reveal
+          >
+            {{ t('contact.titleLine1') }}
+            <span class="whitespace-nowrap">{{ t('contact.titleLine2') }}</span> <span class="accent-italic">{{ t('contact.titleLine3') }}</span>
+          </h1>
         </div>
 
         <dl
           v-reveal="{ stagger: true }"
-          class="divide-y divide-[var(--border-color)]"
+          class="contact-list mt-[clamp(1.5rem,4vh,3rem)] divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]"
         >
-          <div
-            class="py-7"
-            data-reveal
-          >
-            <dt class="eyebrow mb-3">
+          <div data-reveal>
+            <dt class="eyebrow mb-2">
               {{ t('contact.email') }}
             </dt>
             <dd>
               <a
                 :href="`mailto:${contactEmail}`"
-                class="group inline-flex items-center gap-3 font-display text-h3 text-ivory transition-colors hover:text-brass-light"
+                class="contact-value group inline-flex items-center gap-3 transition-colors hover:text-brass-light"
               >
                 <span class="link-underline break-all">{{ contactEmail }}</span>
                 <span
@@ -112,17 +96,14 @@ const sendRequest = async () => {
             </dd>
           </div>
 
-          <div
-            class="py-7"
-            data-reveal
-          >
-            <dt class="eyebrow mb-3">
+          <div data-reveal>
+            <dt class="eyebrow mb-2">
               {{ t('contact.phone') }}
             </dt>
             <dd>
               <a
                 :href="phoneHref"
-                class="group inline-flex items-center gap-3 font-display text-h3 text-ivory transition-colors hover:text-brass-light"
+                class="contact-value group inline-flex items-center gap-3 transition-colors hover:text-brass-light"
               >
                 <span class="link-underline">{{ phoneNumber }}</span>
                 <span
@@ -133,14 +114,11 @@ const sendRequest = async () => {
             </dd>
           </div>
 
-          <div
-            class="py-7"
-            data-reveal
-          >
-            <dt class="eyebrow mb-3">
+          <div data-reveal>
+            <dt class="eyebrow mb-2">
               {{ t('contact.location') }}
             </dt>
-            <dd class="font-display text-h3 text-ivory">
+            <dd class="contact-value">
               {{ t('contact.locationValue') }}
             </dd>
           </div>
@@ -150,7 +128,7 @@ const sendRequest = async () => {
       <!-- FORM -->
       <div
         v-reveal="{ delay: 0.1 }"
-        class="relative overflow-hidden border border-[var(--border-color)] bg-ink-800 p-7 sm:p-12"
+        class="relative overflow-hidden border border-[var(--border-color)] bg-ink-800 p-7 sm:px-10 sm:py-[clamp(1.75rem,4.5vh,3rem)]"
       >
         <div
           class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brass/15 blur-[100px]"
@@ -161,12 +139,12 @@ const sendRequest = async () => {
           <p class="eyebrow eyebrow--line mb-4">
             {{ t('ui.formEyebrow') }}
           </p>
-          <h2 class="heading-3 mb-10 text-ivory">
+          <h2 class="heading-3 mb-[clamp(0.75rem,2.5vh,2rem)] text-ivory">
             {{ t('ui.formTitle') }}
           </h2>
 
           <form
-            class="space-y-8"
+            class="space-y-[clamp(0.75rem,2.2vh,1.75rem)]"
             @submit.prevent="sendRequest"
           >
             <label class="field">
@@ -198,7 +176,7 @@ const sendRequest = async () => {
             <label class="field">
               <textarea
                 v-model="form.message"
-                rows="5"
+                rows="3"
                 required
                 placeholder=" "
                 class="field__input resize-none"
@@ -239,6 +217,22 @@ const sendRequest = async () => {
           </form>
         </div>
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </template>
+
+<style scoped>
+.contact-screen { min-height: 100svh; }
+.contact-title { font-size: clamp(2.5rem, 1.2rem + 3vw, 4.75rem); line-height: 0.98; letter-spacing: -0.015em; }
+.contact-list > div { padding-block: clamp(0.75rem, 2.2vh, 1.5rem); }
+/* contact values: Manrope, lining numerals, medium weight */
+.contact-value {
+  font-family: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: clamp(1.05rem, 0.9rem + 0.45vw, 1.35rem);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--color-ivory, #EDE6DB);
+}
+.contact-value.group:hover { color: #DCC3A1; }
+</style>

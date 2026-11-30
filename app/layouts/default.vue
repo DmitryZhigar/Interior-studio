@@ -15,11 +15,14 @@ const isAdmin = computed(() => route.path.startsWith('/admin'))
 const isHome = computed(() => route.path === '/')
 const isProjectsIndex = computed(() => route.path === '/projects')
 const isStudio = computed(() => route.path === '/studio')
+const isContact = computed(() => route.path === '/contact')
 
 const mainClass = computed(() => {
   if (isAdmin.value) return 'pt-32 px-4 lg:px-10 pb-20'
   // Home, the projects index and the studio page own their top inset inside snap blocks.
   if (isHome.value || isProjectsIndex.value || isStudio.value) return 'pb-0'
+  // Contact page is a single screen that owns its own top inset.
+  if (isContact.value) return 'pb-0'
   return 'pt-[calc(var(--header-h)+clamp(3rem,6vw,6rem))] pb-section'
 })
 </script>
