@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { currentLocale } = useLocale()
+const { currentLocale, t } = useLocale()
 const route = useRoute()
 
 useHead(() => ({
@@ -36,7 +36,7 @@ const mainClass = computed(() => {
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-brass focus:px-5 focus:py-3 focus:text-ink"
     >
-      К содержимому
+      {{ t('nav.skipToContent') }}
     </a>
 
     <!-- NOISE TEXTURE (fixed, behind content) -->

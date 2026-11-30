@@ -1,16 +1,21 @@
 <script setup lang="ts">
 const router = useRouter()
+const { t } = useLocale()
+
+useHead(() => ({ title: t('meta.login') }))
 
 const form = ref({
   login: '',
   password: ''
 })
 
-const error = ref('')
+const error = ref(false)
 
 const signIn = async () => {
 
   try {
+
+    error.value = false
 
     await $fetch('/api/login', {
       method: 'POST',
@@ -21,7 +26,7 @@ const signIn = async () => {
 
   } catch {
 
-    error.value = 'Неверный логин или пароль'
+    error.value = true
 
   }
 
@@ -48,10 +53,10 @@ const signIn = async () => {
         </p>
 
         <p class="eyebrow eyebrow--line mb-4">
-          Администрирование
+          {{ t('admin.login.eyebrow') }}
         </p>
         <h1 class="heading-3 mb-8 text-ivory">
-          Вход
+          {{ t('admin.login.title') }}
         </h1>
 
         <form
@@ -66,7 +71,7 @@ const signIn = async () => {
               placeholder=" "
               class="field__input"
             >
-            <span class="field__label">Логин</span>
+            <span class="field__label">{{ t('admin.login.login') }}</span>
             <span class="field__bar" />
           </label>
 
@@ -78,7 +83,7 @@ const signIn = async () => {
               placeholder=" "
               class="field__input"
             >
-            <span class="field__label">Пароль</span>
+            <span class="field__label">{{ t('admin.login.password') }}</span>
             <span class="field__bar" />
           </label>
 
@@ -87,7 +92,7 @@ const signIn = async () => {
             class="text-caption text-red-400"
             role="alert"
           >
-            {{ error }}
+            {{ t('admin.login.invalid') }}
           </p>
 
           <div class="pt-4">
@@ -95,7 +100,7 @@ const signIn = async () => {
               type="submit"
               class="btn-primary w-full justify-center"
             >
-              Войти
+              {{ t('admin.login.submit') }}
               <span
                 class="btn-arrow"
                 aria-hidden="true"

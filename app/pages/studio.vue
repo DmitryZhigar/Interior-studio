@@ -2,7 +2,7 @@
 const { t } = useLocale()
 
 // Same full-page scroll snapping as the home page (class is removed on leave).
-useHead({ htmlAttrs: { class: 'snap-home' } })
+useHead(() => ({ title: t('meta.studio'), htmlAttrs: { class: 'snap-home' } }))
 
 const principles = computed(() => [
   { title: t('studio.statementLine1'), text: t('ui.principle1') },

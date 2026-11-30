@@ -1,11 +1,18 @@
 <script setup lang="ts">
 
 const route = useRoute()
-const { t } = useLocale()
+const { t, categoryName } = useLocale()
 
 const { data: project } = await useFetch(
  `/api/projects/by-slug/${route.params.slug}`
 )
+
+// unknown slug -> localized 404 page (app/error.vue)
+if (!project.value) {
+  throw createError({ statusCode: 404, statusMessage: 'Project not found', fatal: true })
+}
+
+useHead(() => ({ title: project.value?.title || t('meta.projects') }))
 
 const galleryImages = computed(() => {
   if (!project.value) {
@@ -45,7 +52,7 @@ const galleryImages = computed(() => {
             class="eyebrow eyebrow--line mb-6"
             data-reveal
           >
-            {{ project.category?.name }}
+            {{ categoryName(project.category) }}
           </p>
 
           <h1

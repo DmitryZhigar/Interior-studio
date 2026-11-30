@@ -12,11 +12,12 @@ const steps = computed(() => [1, 2, 3, 4].map(n => ({
 })))
 
 // full-page scroll snapping is scoped to the home page (class is removed on leave)
-useHead({ htmlAttrs: { class: 'snap-home' } })
+useHead(() => ({ title: t('meta.home'), htmlAttrs: { class: 'snap-home' } }))
 
 const isEstimateOpen = ref(false)
 const estimateLoading = ref(false)
 const estimateSuccess = ref(false)
+const estimateError = ref(false)
 
 const estimateForm = ref({
   name: '',
@@ -26,6 +27,7 @@ const estimateForm = ref({
 
 const openEstimate = () => {
   estimateSuccess.value = false
+  estimateError.value = false
   isEstimateOpen.value = true
 }
 
@@ -39,6 +41,8 @@ const submitEstimateRequest = async () => {
   if (!estimateForm.value.consent) {
     return
   }
+
+  estimateError.value = false
 
   try {
     estimateLoading.value = true
@@ -60,6 +64,7 @@ const submitEstimateRequest = async () => {
     }
   } catch (error) {
     console.error(error)
+    estimateError.value = true
   } finally {
     estimateLoading.value = false
   }
@@ -346,6 +351,14 @@ onBeforeUnmount(() => {
                 role="status"
               >
                 {{ t('estimate.success') }}
+              </p>
+
+              <p
+                v-if="estimateError"
+                class="text-caption text-red-400"
+                role="alert"
+              >
+                {{ t('estimate.error') }}
               </p>
             </form>
           </div>

@@ -2,6 +2,8 @@
 const { t, phoneNumber, phoneHref } = useLocale()
 import { getRequestErrorMessage } from '~/composables/useRequestErrorMessage'
 
+useHead(() => ({ title: t('meta.contact') }))
+
 const contactEmail = 'sgrigorev353@gmail.com'
 
 const form = ref({
@@ -39,7 +41,9 @@ const sendRequest = async () => {
   } catch (error) {
 
     console.error(error)
-    errorMessage.value = getRequestErrorMessage(error, 'Failed to send request')
+    // server messages are English-only; always show the localized text
+    console.error(getRequestErrorMessage(error, 'Failed to send request'))
+    errorMessage.value = t('contact.error')
 
   } finally {
 

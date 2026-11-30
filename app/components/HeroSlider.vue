@@ -6,7 +6,7 @@ type ProjectLike = {
   slug?: string
   title?: string
   coverImage?: string | null
-  category?: { name?: string } | null
+  category?: { name?: string, slug?: string } | null
 }
 
 const props = withDefaults(defineProps<{
@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ estimate: [] }>()
 
-const { t } = useLocale()
+const { t, categoryName } = useLocale()
 
 const FALLBACK_IMAGE = '/images/home-interior-hero.jpg'
 const MAX_SLIDES = 6
@@ -50,7 +50,7 @@ const slides = computed<Slide[]>(() => {
       key: `p-${project.id ?? project.slug}`,
       image: project.coverImage as string,
       title: project.title || '',
-      category: project.category?.name || t('projects.all'),
+      category: categoryName(project.category) || t('projects.all'),
       to: `/projects/${project.slug}`,
       description: ''
     }))

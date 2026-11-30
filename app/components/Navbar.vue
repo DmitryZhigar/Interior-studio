@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
           <NuxtLink
             to="/"
             class="group flex shrink-0 items-baseline gap-1"
-            aria-label="INTERIOR — на главную"
+            :aria-label="t('nav.homeAria')"
           >
             <span class="font-display text-[1.75rem] font-medium leading-none tracking-[0.12em] text-ivory">
               INTERIOR
@@ -87,7 +87,7 @@ onBeforeUnmount(() => {
         <!-- DESKTOP NAV -->
         <nav
           class="hidden items-center gap-10 xl:flex"
-          aria-label="Основная навигация"
+          :aria-label="t('nav.mainNav')"
         >
           <NuxtLink
             v-for="link in links"
@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
       >
         <nav
           class="shell flex flex-col py-10"
-          aria-label="Мобильная навигация"
+          :aria-label="t('nav.mobileNav')"
         >
           <NuxtLink
             v-for="(link, index) in links"

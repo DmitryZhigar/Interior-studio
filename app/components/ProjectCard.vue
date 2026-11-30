@@ -1,12 +1,12 @@
 <script setup lang="ts">
-const { t } = useLocale()
+const { t, categoryName } = useLocale()
 
 const props = withDefaults(defineProps<{
   project: {
     slug: string
     title: string
     coverImage?: string | null
-    category?: { name?: string } | null
+    category?: { name?: string, slug?: string } | null
     [key: string]: any
   }
   index?: number
@@ -60,7 +60,7 @@ const number = computed(() => String(props.index + 1).padStart(2, '0'))
         v-if="project.category?.name"
         class="absolute left-4 top-4 rounded-full border border-white/20 bg-ink/50 px-3 py-1.5 text-[0.6875rem] font-medium uppercase tracking-[0.2em] text-ivory backdrop-blur-md"
       >
-        {{ project.category.name }}
+        {{ categoryName(project.category) }}
       </span>
 
       <!-- index -->

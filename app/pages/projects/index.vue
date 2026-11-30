@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useLocale()
+const { t, categoryName } = useLocale()
 const { data: projects } = await useFetch('/api/projects')
 
 const allCategory = '__all'
@@ -7,6 +7,7 @@ const activeCategory = ref(allCategory)
 const expanded = ref(false)
 
 useHead(() => ({
+  title: t('meta.projects'),
   htmlAttrs: {
     class: expanded.value ? 'snap-portfolio snap-portfolio-open' : 'snap-portfolio'
   }
@@ -22,18 +23,22 @@ const categories = computed(() => {
     ]
   }
 
-  const existingCategories = projects.value
-    .filter(project => project.category)
-    .map(project => project.category!.name)
+  // id stays the DB name (used for filtering); the label is localized
+  const existingCategories = new Map<string, string>()
+  for (const project of projects.value) {
+    if (project.category && !existingCategories.has(project.category.name)) {
+      existingCategories.set(project.category.name, categoryName(project.category))
+    }
+  }
 
   return [
     {
       id: allCategory,
       label: t('projects.all')
     },
-    ...[...new Set(existingCategories)].map(category => ({
-      id: category,
-      label: category
+    ...[...existingCategories].map(([id, label]) => ({
+      id,
+      label
     }))
   ]
 })
