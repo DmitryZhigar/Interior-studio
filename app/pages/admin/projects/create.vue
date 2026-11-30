@@ -117,7 +117,7 @@ const uploadGalleryImage = async (event: Event) => {
   <section class="admin-shell">
     <div class="admin-stagger">
       <NuxtLink to="/admin/projects" class="group mb-8 flex w-fit items-center gap-2 text-caption uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light" style="--i: 0">
-        <span class="transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true">←</span>
+        <span class="rtl-mirror inline-block transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true">←</span>
         {{ t('admin.allProjects') }}
       </NuxtLink>
       <p class="eyebrow eyebrow--line mb-5" style="--i: 0">

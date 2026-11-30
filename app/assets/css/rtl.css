@@ -54,9 +54,12 @@
   transform-origin: right;
 }
 
-/* decorative brass glow in the top corner of cards (contacts form, studio philosophy, admin login) */
-[dir='rtl'] .-right-24,
-[dir='rtl'] .card-glow {
+/* decorative brass glow in the top corner of cards: mirror it to the top-left */
+[dir='rtl'] .-right-24 {
   right: auto;
   left: -6rem;
+}
+
+[dir='rtl'] .card-glow {
+  scale: -1 1;
 }

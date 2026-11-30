@@ -30,7 +30,7 @@ definePageMeta({
           </p>
           <span class="mt-8 inline-flex items-center gap-3 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
             {{ t('admin.open') }}
-            <span class="transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
+            <span class="rtl-mirror inline-block transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
           </span>
         </NuxtLink>
 
@@ -49,7 +49,7 @@ definePageMeta({
           </p>
           <span class="mt-8 inline-flex items-center gap-3 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
             {{ t('admin.open') }}
-            <span class="transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
+            <span class="rtl-mirror inline-block transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
           </span>
         </NuxtLink>
       </div>

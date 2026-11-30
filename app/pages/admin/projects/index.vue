@@ -46,7 +46,7 @@ const deleteProject = async () => {
   <section class="admin-shell">
     <div class="admin-stagger">
       <NuxtLink to="/admin/" class="group mb-8 flex w-fit items-center gap-2 text-caption uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light" style="--i: 0">
-        <span class="transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true">←</span>
+        <span class="rtl-mirror inline-block transition-transform duration-500 group-hover:-translate-x-1" aria-hidden="true">←</span>
         {{ t('admin.backToDashboard') }}
       </NuxtLink>
       <div class="mb-12 flex flex-wrap items-end justify-between gap-6" style="--i: 1">
