@@ -15,6 +15,10 @@ model Category {
 
   description String?
 
+  // Per-locale overrides: { en: { name, description }, he: {...}, ka: {...} }.
+  // Russian lives in name/description and is the fallback.
+  translations Json?
+
   slug String @unique
 
   projects Project[]
@@ -31,6 +35,10 @@ model Project {
   slug String @unique
 
   description String
+
+  // Per-locale overrides: { en: { title, description }, he: {...}, ka: {...} }.
+  // Russian lives in title/description and is the fallback.
+  translations Json?
 
   coverImage String
 

@@ -222,7 +222,17 @@ export default {
     categoryNamePlaceholder: 'მაგ., ოფისი',
     projectDescriptionPlaceholder: 'მოკლედ პროექტის შესახებ',
     categoryDescriptionPlaceholder: 'მოკლედ კატეგორიის შესახებ',
+    translations: {
+      label: 'კონტენტის ენა',
+      baseHint: 'რუსული ძირითადი ვერსიაა და სხვა ენებისთვის სარეზერვოც.',
+      fallbackHint: 'თუ ველი ცარიელია, საიტზე რუსული ტექსტი გამოჩნდება.',
+      filled: 'ნათარგმნია'
+    },
+    editCategory: 'კატეგორიის რედაქტირება',
+    saving: 'ინახება...',
     errors: {
+      updateCategory: 'კატეგორიის შენახვა ვერ მოხერხდა',
+      updateProject: 'პროექტის შენახვა ვერ მოხერხდა',
       categoryRequired: 'მიუთითეთ კატეგორიის სახელი',
       createCategory: 'კატეგორიის შექმნა ვერ მოხერხდა',
       deleteCategory: 'კატეგორიის წაშლა ვერ მოხერხდა',

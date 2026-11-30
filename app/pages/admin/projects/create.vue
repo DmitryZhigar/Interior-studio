@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useLocale()
+const { t, categoryName } = useLocale()
 import { ref } from 'vue'
 const router = useRouter()
 const { data: categories } = await useFetch('/api/categories')
@@ -15,6 +15,13 @@ const form = ref({
   categoryId: ''
 })
 const galleryImages = ref<string[]>([])
+
+// title/description per language: RU in the base fields, EN/HE/KA in translations
+const translations = ref<Record<string, Record<string, string>>>({})
+const projectFields = computed(() => [
+  { key: 'title', label: t('admin.name'), placeholder: t('admin.projectTitle') },
+  { key: 'description', label: t('admin.description'), placeholder: t('admin.projectDescriptionPlaceholder'), rows: 4 }
+])
 const error = ref('')
 const isSaving = ref(false)
 const isUploading = ref(false)
@@ -27,7 +34,7 @@ const createProject = async () => {
 
     const project = await $fetch<{ id: number }>('/api/projects/create', {
       method: 'POST',
-      body: form.value
+      body: { ...form.value, translations: translations.value }
     })
 
     for (const image of galleryImages.value) {
@@ -128,10 +135,7 @@ const uploadGalleryImage = async (event: Event) => {
       </h1>
 
       <form class="admin-card space-y-8 p-8 sm:p-12" style="--i: 2" @submit.prevent="createProject">
-        <label class="admin-field block">
-          <span class="admin-label">{{ t('admin.name') }}</span>
-          <input v-model="form.title" type="text" :placeholder="t('admin.projectTitle')" class="admin-input">
-        </label>
+        <AdminTranslationTabs :base="form" :translations="translations" :fields="projectFields" />
 
         <div class="grid gap-8 md:grid-cols-2">
           <label class="admin-field block">
@@ -143,16 +147,12 @@ const uploadGalleryImage = async (event: Event) => {
             <select v-model="form.categoryId" class="admin-input">
               <option value="">{{ t('admin.noCategory') }}</option>
               <option v-for="category in categories" :key="category.id" :value="category.id">
-                {{ category.name }}
+                {{ categoryName(category) }}
               </option>
             </select>
           </label>
         </div>
 
-        <label class="admin-field block">
-          <span class="admin-label">{{ t('admin.description') }}</span>
-          <textarea v-model="form.description" :placeholder="t('admin.projectDescriptionPlaceholder')" rows="4" class="admin-input resize-none" />
-        </label>
         <div class="grid gap-8 md:grid-cols-2">
           <label class="admin-field block">
             <span class="admin-label">{{ t('admin.cover') }}</span>

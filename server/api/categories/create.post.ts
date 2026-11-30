@@ -1,4 +1,5 @@
 import prisma from '../../utils/prisma'
+import { sanitizeTranslations } from '../../utils/translations'
 
 const createSlug = (value: string) => {
   const slug = value
@@ -34,6 +35,7 @@ export default defineEventHandler(async (event) => {
       data: {
         name,
         description: description || null,
+        translations: sanitizeTranslations(body.translations, ['name', 'description']),
         slug: createSlug(name)
       }
     })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useLocale()
+const { t, categoryName } = useLocale()
 
 definePageMeta({
   middleware: 'admin'
@@ -23,6 +23,13 @@ const form = ref({
 })
 const galleryImages = ref<string[]>([])
 
+// title/description per language: RU in the base fields, EN/HE/KA in translations
+const translations = ref<Record<string, Record<string, string>>>({})
+const projectFields = computed(() => [
+  { key: 'title', label: t('admin.name'), placeholder: t('admin.projectTitle') },
+  { key: 'description', label: t('admin.description'), placeholder: t('admin.projectDescriptionPlaceholder'), rows: 4 }
+])
+
 watchEffect(() => {
 
   if (!project.value) {
@@ -43,22 +50,36 @@ watchEffect(() => {
 
   }
 
+  translations.value = JSON.parse(JSON.stringify(project.value?.translations || {}))
+
   galleryImages.value =
     project.value.images?.map((x: any) => x.url) || []
 })
 
+const saveError = ref('')
+const isSaving = ref(false)
+
 const updateProject = async () => {
+  saveError.value = ''
+
+  try {
+    isSaving.value = true
 
     await $fetch(`/api/projects/${route.params.id}/update`, {
-        method: 'PUT',
-        body: {
-            ...form.value,
-            galleryImages: galleryImages.value
-        }
+      method: 'PUT',
+      body: {
+        ...form.value,
+        translations: translations.value,
+        galleryImages: galleryImages.value
+      }
     })
 
-  router.push('/admin/projects')
-
+    router.push('/admin/projects')
+  } catch (requestError: any) {
+    saveError.value = getRequestErrorMessage(requestError, t('admin.errors.updateProject'))
+  } finally {
+    isSaving.value = false
+  }
 }
 const uploadGalleryImage = async (event: Event, index: number) => {
 
@@ -118,10 +139,7 @@ const uploadCoverImage = async (event: Event) => {
       </h1>
 
       <form class="admin-card space-y-8 p-8 sm:p-12" style="--i: 2" @submit.prevent="updateProject">
-        <label class="admin-field block">
-          <span class="admin-label">{{ t('admin.name') }}</span>
-          <input v-model="form.title" type="text" :placeholder="t('admin.projectTitle')" class="admin-input">
-        </label>
+        <AdminTranslationTabs :base="form" :translations="translations" :fields="projectFields" />
 
         <div class="grid gap-8 md:grid-cols-2">
           <label class="admin-field block">
@@ -133,16 +151,12 @@ const uploadCoverImage = async (event: Event) => {
             <select v-model="form.categoryId" class="admin-input">
               <option value="">{{ t('admin.noCategory') }}</option>
               <option v-for="category in categories" :key="category.id" :value="category.id">
-                {{ category.name }}
+                {{ categoryName(category) }}
               </option>
             </select>
           </label>
         </div>
 
-        <label class="admin-field block">
-          <span class="admin-label">{{ t('admin.description') }}</span>
-          <textarea v-model="form.description" :placeholder="t('admin.projectDescriptionPlaceholder')" rows="4" class="admin-input resize-none" />
-        </label>
         <!-- COVER -->
         <div class="admin-field space-y-4">
           <span class="admin-label">{{ t('admin.cover') }}</span>
@@ -179,11 +193,12 @@ const uploadCoverImage = async (event: Event) => {
         </div>
 
         <div class="flex flex-wrap items-center gap-5 border-t border-[var(--border-color)] pt-8">
-          <button type="submit" class="btn-primary">
-            {{ t('admin.saveChanges') }}
+          <button type="submit" :disabled="isSaving" class="btn-primary">
+            {{ isSaving ? t('admin.saving') : t('admin.saveChanges') }}
             <span class="btn-arrow" aria-hidden="true">→</span>
           </button>
           <NuxtLink to="/admin/projects" class="btn-ghost">{{ t('admin.cancel') }}</NuxtLink>
+          <p v-if="saveError" class="text-caption text-red-400" role="alert">{{ saveError }}</p>
         </div>
       </form>
     </div>

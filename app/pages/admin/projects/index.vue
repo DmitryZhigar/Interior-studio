@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useLocale()
+const { t, categoryName, localized } = useLocale()
 definePageMeta({
   middleware: 'admin'
 })
@@ -95,10 +95,10 @@ const deleteProject = async () => {
             </div>
             <div class="min-w-0 flex-1">
               <p class="eyebrow mb-2">
-                {{ project.category?.name || t('admin.noCategory') }}
+                {{ categoryName(project.category) || t('admin.noCategory') }}
               </p>
               <h2 class="truncate font-display text-h3 text-ivory">
-                {{ project.title }}
+                {{ localized(project, 'title') }}
               </h2>
             </div>
             <div class="flex shrink-0 items-center gap-3">
@@ -124,7 +124,7 @@ const deleteProject = async () => {
     <ConfirmDialog
       :open="Boolean(projectToDelete)"
       :title="t('admin.deleteProjectTitle')"
-      :message="t('admin.deleteProjectMessage', { name: projectToDelete?.title || '' })"
+      :message="t('admin.deleteProjectMessage', { name: localized(projectToDelete, 'title') })"
       :confirm-label="t('admin.yes')"
       :cancel-label="t('admin.no')"
       :pending="isDeleting"

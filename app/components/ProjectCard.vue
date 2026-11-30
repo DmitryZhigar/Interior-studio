@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const { t, categoryName } = useLocale()
+const { t, categoryName, localized } = useLocale()
+
+const title = computed(() => localized(props.project, 'title'))
 
 const props = withDefaults(defineProps<{
   project: {
@@ -45,7 +47,7 @@ const number = computed(() => String(props.index + 1).padStart(2, '0'))
     >
       <img
         :src="src"
-        :alt="project.title"
+        :alt="title"
         loading="lazy"
         decoding="async"
         class="h-full w-full object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.07] motion-reduce:group-hover:scale-100"
@@ -82,7 +84,7 @@ const number = computed(() => String(props.index + 1).padStart(2, '0'))
 
     <div class="mt-5 flex items-baseline justify-between gap-4">
       <h3 class="font-display text-h3 text-ivory transition-colors duration-500 group-hover:text-brass-light">
-        {{ project.title }}
+        {{ title }}
       </h3>
     </div>
 

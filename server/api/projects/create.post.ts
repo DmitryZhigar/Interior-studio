@@ -1,4 +1,5 @@
 import prisma from '../../utils/prisma'
+import { sanitizeTranslations } from '../../utils/translations'
 
 const parseCategoryId = (value: unknown) => {
   const categoryId = Number(value)
@@ -47,6 +48,7 @@ export default defineEventHandler(async (event) => {
         slug: createSlug(slug),
         description,
         coverImage,
+        translations: sanitizeTranslations(body.translations, ['title', 'description']),
         categoryId: parseCategoryId(body.categoryId)
       }
     })

@@ -35,7 +35,7 @@ services:
     volumes:
       - .:/app
       - node_modules:/app/node_modules
-    command: sh -c "npm config set fetch-retries 5 && npm config set fetch-retry-maxtimeout 120000 && npm install && npx prisma migrate deploy && npm run dev -- --host 0.0.0.0"
+    command: sh -c "npm config set fetch-retries 5 && npm config set fetch-retry-maxtimeout 120000 && npm install && npx prisma migrate deploy && npx prisma generate && npm run dev -- --host 0.0.0.0"
 volumes:
   pgdata:
   node_modules:

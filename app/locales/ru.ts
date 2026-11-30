@@ -222,7 +222,17 @@ export default {
     categoryNamePlaceholder: 'Например, Офис',
     projectDescriptionPlaceholder: 'Коротко о проекте',
     categoryDescriptionPlaceholder: 'Коротко о категории',
+    translations: {
+      label: 'Язык контента',
+      baseHint: 'Русский — основная версия и запасной вариант для других языков.',
+      fallbackHint: 'Если поле пустое, на сайте будет показан русский текст.',
+      filled: 'переведено'
+    },
+    editCategory: 'Редактирование категории',
+    saving: 'Сохраняем...',
     errors: {
+      updateCategory: 'Не удалось сохранить категорию',
+      updateProject: 'Не удалось сохранить проект',
       categoryRequired: 'Укажите название категории',
       createCategory: 'Не удалось создать категорию',
       deleteCategory: 'Не удалось удалить категорию',

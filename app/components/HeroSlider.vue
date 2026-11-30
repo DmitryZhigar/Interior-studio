@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ estimate: [] }>()
 
-const { t, categoryName } = useLocale()
+const { t, categoryName, localized } = useLocale()
 
 const FALLBACK_IMAGE = '/images/home-interior-hero.jpg'
 const MAX_SLIDES = 6
@@ -49,7 +49,7 @@ const slides = computed<Slide[]>(() => {
     .map<Slide>(project => ({
       key: `p-${project.id ?? project.slug}`,
       image: project.coverImage as string,
-      title: project.title || '',
+      title: localized(project, 'title'),
       category: categoryName(project.category) || t('projects.all'),
       to: `/projects/${project.slug}`,
       description: ''

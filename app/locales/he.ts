@@ -222,7 +222,17 @@ export default {
     categoryNamePlaceholder: 'לדוגמה, משרד',
     projectDescriptionPlaceholder: 'כמה מילים על הפרויקט',
     categoryDescriptionPlaceholder: 'כמה מילים על הקטגוריה',
+    translations: {
+      label: 'שפת התוכן',
+      baseHint: 'הרוסית היא הגרסה הראשית וגרסת הגיבוי לשפות האחרות.',
+      fallbackHint: 'שדה ריק יציג באתר את הטקסט ברוסית.',
+      filled: 'תורגם'
+    },
+    editCategory: 'עריכת קטגוריה',
+    saving: 'שומרים...',
     errors: {
+      updateCategory: 'שמירת הקטגוריה נכשלה',
+      updateProject: 'שמירת הפרויקט נכשלה',
       categoryRequired: 'יש להזין שם קטגוריה',
       createCategory: 'יצירת הקטגוריה נכשלה',
       deleteCategory: 'מחיקת הקטגוריה נכשלה',

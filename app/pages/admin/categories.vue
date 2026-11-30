@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useLocale()
+const { t, categoryName, localized } = useLocale()
 
 definePageMeta({
   middleware: 'admin'
@@ -11,6 +11,33 @@ const form = ref({
   name: '',
   description: ''
 })
+
+// name/description per language: RU in the base fields, EN/HE/KA in translations
+const translations = ref<Record<string, Record<string, string>>>({})
+const categoryFields = computed(() => [
+  { key: 'name', label: t('admin.categoryName'), placeholder: t('admin.categoryNamePlaceholder') },
+  { key: 'description', label: t('admin.categoryDescription'), placeholder: t('admin.categoryDescriptionPlaceholder'), rows: 2 }
+])
+
+// null = creating a new category, otherwise the category being edited
+const editing = ref<any | null>(null)
+const formKey = ref(0)
+
+const resetForm = () => {
+  form.value = { name: '', description: '' }
+  translations.value = {}
+  editing.value = null
+  formKey.value++
+}
+
+const startEdit = (category: any) => {
+  editing.value = category
+  form.value = { name: category.name || '', description: category.description || '' }
+  translations.value = JSON.parse(JSON.stringify(category.translations || {}))
+  formKey.value++
+  error.value = ''
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 
 const error = ref('')
 const isCreating = ref(false)
@@ -28,17 +55,18 @@ const createCategory = async () => {
   try {
     isCreating.value = true
 
-    await $fetch('/api/categories/create', {
-      method: 'POST',
-      body: form.value
-    })
+    const body = { ...form.value, translations: translations.value }
 
-    form.value.name = ''
-    form.value.description = ''
+    if (editing.value) {
+      await $fetch(`/api/categories/${editing.value.id}`, { method: 'PUT', body })
+    } else {
+      await $fetch('/api/categories/create', { method: 'POST', body })
+    }
 
-    refresh()
+    resetForm()
+    await refresh()
   } catch (requestError: any) {
-    error.value = getRequestErrorMessage(requestError, t('admin.errors.createCategory'))
+    error.value = getRequestErrorMessage(requestError, t(editing.value ? 'admin.errors.updateCategory' : 'admin.errors.createCategory'))
   } finally {
     isCreating.value = false
   }
@@ -100,36 +128,30 @@ const deleteCategory = async () => {
         @submit.prevent="createCategory"
       >
         <p class="eyebrow eyebrow--line mb-6">
-          {{ t('admin.newCategory') }}
+          {{ editing ? t('admin.editCategory') : t('admin.newCategory') }}
         </p>
-        <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-          <label class="admin-field">
-            <span class="admin-label">{{ t('admin.categoryName') }}</span>
-            <input
-              v-model="form.name"
-              type="text"
-              :placeholder="t('admin.categoryNamePlaceholder')"
-              class="admin-input"
-            >
-          </label>
-          <label class="admin-field">
-            <span class="admin-label">{{ t('admin.categoryDescription') }}</span>
-            <textarea
-              v-model="form.description"
-              :placeholder="t('admin.categoryDescriptionPlaceholder')"
-              rows="1"
-              class="admin-input resize-none"
-            />
-          </label>
-        </div>
+        <AdminTranslationTabs
+          :key="formKey"
+          :base="form"
+          :translations="translations"
+          :fields="categoryFields"
+        />
         <div class="mt-8 flex flex-wrap items-center gap-5">
           <button
             type="submit"
             :disabled="isCreating"
             class="btn-primary"
           >
-            {{ isCreating ? t('admin.adding') : t('admin.add') }}
+            {{ isCreating ? (editing ? t('admin.saving') : t('admin.adding')) : (editing ? t('admin.saveChanges') : t('admin.add')) }}
             <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <button
+            v-if="editing"
+            type="button"
+            class="btn-ghost"
+            @click="resetForm"
+          >
+            {{ t('admin.cancel') }}
           </button>
           <p
             v-if="error"
@@ -155,22 +177,31 @@ const deleteCategory = async () => {
           >
             <div>
               <h3 class="font-display text-h4 text-ivory transition-colors duration-500 group-hover:text-brass-light">
-                {{ category.name }}
+                {{ categoryName(category) }}
               </h3>
               <p
-                v-if="category.description"
+                v-if="localized(category, 'description')"
                 class="mt-1 max-w-xl text-body text-ivory-muted"
               >
-                {{ category.description }}
+                {{ localized(category, 'description') }}
               </p>
             </div>
-            <button
-              type="button"
-              class="admin-link-danger shrink-0 pt-2"
-              @click="askDeleteCategory(category)"
-            >
-              {{ t('admin.delete') }}
-            </button>
+            <div class="flex shrink-0 items-center gap-6 pt-2">
+              <button
+                type="button"
+                class="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-ivory-muted transition-colors duration-500 hover:text-brass-light"
+                @click="startEdit(category)"
+              >
+                {{ t('admin.edit') }}
+              </button>
+              <button
+                type="button"
+                class="admin-link-danger"
+                @click="askDeleteCategory(category)"
+              >
+                {{ t('admin.delete') }}
+              </button>
+            </div>
           </li>
         </TransitionGroup>
       </div>
@@ -179,7 +210,7 @@ const deleteCategory = async () => {
     <ConfirmDialog
       :open="Boolean(categoryToDelete)"
       :title="t('admin.deleteCategoryTitle')"
-      :message="t('admin.deleteCategoryMessage', { name: categoryToDelete?.name || '' })"
+      :message="t('admin.deleteCategoryMessage', { name: categoryName(categoryToDelete) })"
       :confirm-label="t('admin.yes')"
       :cancel-label="t('admin.no')"
       :pending="isDeleting"

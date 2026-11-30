@@ -1,5 +1,6 @@
 import { defineEventHandler, readBody } from 'h3'
 import prisma from '~~/server/utils/prisma'
+import { sanitizeTranslations } from '~~/server/utils/translations'
 
 const parseCategoryId = (value: unknown) => {
   const categoryId = Number(value)
@@ -28,6 +29,8 @@ export default defineEventHandler(async (event) => {
       description: body.description,
 
       coverImage: body.coverImage,
+
+      translations: sanitizeTranslations(body.translations, ['title', 'description']),
 
       categoryId: parseCategoryId(body.categoryId)
 

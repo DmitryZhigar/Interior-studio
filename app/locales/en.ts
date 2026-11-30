@@ -222,7 +222,17 @@ export default {
     categoryNamePlaceholder: 'e.g. Office',
     projectDescriptionPlaceholder: 'A few words about the project',
     categoryDescriptionPlaceholder: 'A few words about the category',
+    translations: {
+      label: 'Content language',
+      baseHint: 'Russian is the main version and the fallback for other languages.',
+      fallbackHint: 'Leave a field empty to show the Russian text.',
+      filled: 'translated'
+    },
+    editCategory: 'Edit category',
+    saving: 'Saving...',
     errors: {
+      updateCategory: 'Failed to save the category',
+      updateProject: 'Failed to save the project',
       categoryRequired: 'Category name is required',
       createCategory: 'Failed to create the category',
       deleteCategory: 'Failed to delete the category',

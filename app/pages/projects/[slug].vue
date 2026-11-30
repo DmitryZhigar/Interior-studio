@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 const route = useRoute()
-const { t, categoryName } = useLocale()
+const { t, categoryName, localized } = useLocale()
 
 const { data: project } = await useFetch(
  `/api/projects/by-slug/${route.params.slug}`
@@ -12,7 +12,10 @@ if (!project.value) {
   throw createError({ statusCode: 404, statusMessage: 'Project not found', fatal: true })
 }
 
-useHead(() => ({ title: project.value?.title || t('meta.projects') }))
+const title = computed(() => localized(project.value, 'title'))
+const description = computed(() => localized(project.value, 'description'))
+
+useHead(() => ({ title: title.value || t('meta.projects') }))
 
 const galleryImages = computed(() => {
   if (!project.value) {
@@ -59,16 +62,16 @@ const galleryImages = computed(() => {
             class="heading-display text-ivory"
             data-reveal
           >
-            {{ project.title }}
+            {{ title }}
           </h1>
         </div>
 
         <p
-          v-if="project.description"
+          v-if="description"
           class="max-w-xl text-lead text-ivory-muted lg:pb-4"
           data-reveal
         >
-          {{ project.description }}
+          {{ description }}
         </p>
       </div>
     </section>
@@ -81,7 +84,7 @@ const galleryImages = computed(() => {
       <div class="group relative overflow-hidden bg-ink-800">
         <img
           :src="project.coverImage"
-          :alt="project.title"
+          :alt="title"
           class="aspect-[16/10] w-full object-cover transition-transform duration-[1600ms] ease-out-expo group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:aspect-[21/9]"
         >
       </div>
@@ -116,7 +119,7 @@ const galleryImages = computed(() => {
         >
           <img
             :src="image"
-            :alt="`${project.title} ${index + 1}`"
+            :alt="`${title} ${index + 1}`"
             loading="lazy"
             class="h-full w-full object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           >

@@ -116,10 +116,26 @@ export const useLocale = () => {
       : value
   }
 
-  // Category names come from the DB (single language). Known categories are mapped
-  // by slug (or by their English seed name) to the dictionary; unknown ones fall back to the DB name.
-  const categoryName = (category?: { name?: string | null, slug?: string | null } | null) => {
+  // DB content (projects, categories): Russian lives in the regular columns, other languages in
+  // `translations[locale][field]`. Falls back to the Russian value when a translation is empty.
+  const localized = (entity: { translations?: unknown, [key: string]: any } | null | undefined, field: string) => {
+    if (!entity) return ''
+    if (locale.value !== fallbackLocale) {
+      const map = entity.translations as Record<string, Record<string, unknown>> | null | undefined
+      const value = map?.[locale.value]?.[field]
+      if (typeof value === 'string' && value.trim()) return value
+    }
+    return typeof entity[field] === 'string' ? entity[field] : ''
+  }
+
+  // Category name: DB translation first, then the built-in dictionary (by slug or English
+  // seed name, for categories without translations yet), then the stored name.
+  const categoryName = (category?: { name?: string | null, slug?: string | null, translations?: unknown } | null) => {
     if (!category) return ''
+    if (locale.value === fallbackLocale) return category.name ?? ''
+    const map = category.translations as Record<string, Record<string, unknown>> | null | undefined
+    const own = map?.[locale.value]?.name
+    if (typeof own === 'string' && own.trim()) return own
     const keys = [category.slug, category.name?.trim().toLowerCase().replace(/\s+/g, '-')]
     for (const key of keys) {
       if (!key) continue
@@ -140,6 +156,7 @@ export const useLocale = () => {
     setLocale,
     t,
     categoryName,
+    localized,
     phoneNumber: studioPhone,
     phoneHref: `tel:${studioPhone.replace(/\s+/g, '')}`
   }
