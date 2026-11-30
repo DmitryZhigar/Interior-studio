@@ -76,6 +76,8 @@ const toggleExpanded = async () => {
   expanded.value = opening
 
   if (opening) {
+    // relax the mandatory snap right away, otherwise it cancels the smooth scroll
+    document.documentElement.classList.add('snap-portfolio-open')
     await nextTick()
     const target = document.getElementById('more-projects')
     if (target) {
