@@ -249,6 +249,13 @@ html.snap-portfolio body::-webkit-scrollbar {
     scroll-snap-type: y mandatory;
   }
 
+  /* Studio page screens 1–2: exactly one viewport each. */
+  .snap-block--studio {
+    height: 100svh;
+    max-height: 100svh;
+    overflow: hidden;
+  }
+
   /* Exactly one viewport, so the next snap point is one screen away. */
   .snap-block--portfolio,
   html.snap-portfolio:not(.snap-portfolio-open) #more-projects:not(.is-open) {
@@ -268,6 +275,12 @@ html.snap-portfolio body::-webkit-scrollbar {
   background-color: var(--bg-main);
   /* cover 1px compositor seams so nothing behind ever shows through */
   box-shadow: 0 1px 0 0 var(--bg-main);
+}
+
+.snap-block--studio {
+  min-height: 100svh;
+  box-sizing: border-box;
+  z-index: 1;
 }
 
 .snap-block--hero {
