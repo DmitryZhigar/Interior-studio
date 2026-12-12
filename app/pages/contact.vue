@@ -241,9 +241,9 @@ const sendRequest = async () => {
 .contact-screen { min-height: 100svh; }
 .contact-title { font-size: clamp(2.5rem, 1.2rem + 3vw, 4.75rem); line-height: 0.98; letter-spacing: -0.015em; }
 .contact-list > div { padding-block: clamp(0.75rem, 2.2vh, 1.5rem); }
-/* contact values: Manrope, lining numerals, medium weight */
+/* contact values: site sans stack, lining numerals, medium weight */
 .contact-value {
-  font-family: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   font-size: clamp(1.05rem, 0.9rem + 0.45vw, 1.35rem);
   font-weight: 500;
   font-variant-numeric: lining-nums tabular-nums;

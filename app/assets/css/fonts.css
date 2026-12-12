@@ -1,7 +1,9 @@
-/* Self-hosted Manrope and Cormorant Garamond.
-   Latin, Latin extended, Cyrillic and Cyrillic extended — the same coverage
-   the previous Google Fonts stylesheet provided for this site.
-   Hebrew and Georgian glyphs fall back to the system font, as they did before. */
+/* Self-hosted type.
+   Manrope and Cormorant Garamond cover Latin, Latin extended, Cyrillic and
+   Cyrillic extended — the same coverage the previous Google Fonts stylesheet
+   provided. Hebrew and Georgian use Noto Serif / Noto Sans variable subsets
+   declared below. Only those script files are referenced, and unicode-range
+   keeps Latin and Cyrillic pages from downloading them. */
 
 @import '@fontsource/manrope/latin-300.css';
 @import '@fontsource/manrope/latin-ext-300.css';
@@ -45,3 +47,47 @@
 @import '@fontsource/cormorant-garamond/latin-ext-500-italic.css';
 @import '@fontsource/cormorant-garamond/cyrillic-500-italic.css';
 @import '@fontsource/cormorant-garamond/cyrillic-ext-500-italic.css';
+
+/* Noto is listed ahead of Cormorant and Manrope. unicode-range is the
+   script subset from each font package, so these files load only when
+   Hebrew or Georgian characters are actually rendered. */
+:root {
+  --font-display: "Noto Serif Hebrew", "Noto Serif Georgian", "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --font-sans: "Noto Sans Hebrew", "Noto Sans Georgian", Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@font-face {
+  font-family: "Noto Serif Hebrew";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../../node_modules/@fontsource-variable/noto-serif-hebrew/files/noto-serif-hebrew-hebrew-wght-normal.woff2") format("woff2");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+@font-face {
+  font-family: "Noto Serif Georgian";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../../node_modules/@fontsource-variable/noto-serif-georgian/files/noto-serif-georgian-georgian-wght-normal.woff2") format("woff2");
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
+}
+
+@font-face {
+  font-family: "Noto Sans Hebrew";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../../node_modules/@fontsource-variable/noto-sans-hebrew/files/noto-sans-hebrew-hebrew-wght-normal.woff2") format("woff2");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+@font-face {
+  font-family: "Noto Sans Georgian";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../../node_modules/@fontsource-variable/noto-sans-georgian/files/noto-sans-georgian-georgian-wght-normal.woff2") format("woff2");
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
+}
