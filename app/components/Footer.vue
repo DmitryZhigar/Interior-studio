@@ -8,7 +8,8 @@ const links = computed(() => [
   { to: '/', label: t('nav.home') },
   { to: '/projects', label: t('nav.projects') },
   { to: '/studio', label: t('nav.studio') },
-  { to: '/contact', label: t('nav.contact') }
+  { to: '/contact', label: t('nav.contact') },
+  { to: '/privacy', label: t('privacy.link') }
 ])
 
 const isHome = computed(() => route.path === '/')

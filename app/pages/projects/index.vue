@@ -7,7 +7,6 @@ const activeCategory = ref(allCategory)
 const expanded = ref(false)
 
 useHead(() => ({
-  title: t('meta.projects'),
   htmlAttrs: {
     class: expanded.value ? 'snap-portfolio snap-portfolio-open' : 'snap-portfolio'
   }

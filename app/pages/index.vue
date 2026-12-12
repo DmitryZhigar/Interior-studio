@@ -39,7 +39,7 @@ const steps = computed(() => [1, 2, 3, 4].map(n => ({
 
 // full-page scroll snapping is scoped to the home page (class is removed on leave)
 // once more cards are shown the section is taller than the screen: relax the mandatory snap
-useHead(() => ({ title: t('meta.home'), htmlAttrs: { class: shownCount.value > PAGE ? 'snap-home snap-home-open' : 'snap-home' } }))
+useHead(() => ({ htmlAttrs: { class: shownCount.value > PAGE ? 'snap-home snap-home-open' : 'snap-home' } }))
 
 const isEstimateOpen = ref(false)
 const estimateLoading = ref(false)
@@ -49,7 +49,7 @@ const estimateError = ref(false)
 const estimateForm = ref({
   name: '',
   phone: '',
-  consent: true
+  consent: false
 })
 
 const openEstimate = () => {
@@ -79,7 +79,8 @@ const submitEstimateRequest = async () => {
       body: {
         name: estimateForm.value.name,
         phone: estimateForm.value.phone,
-        message: t('estimate.message')
+        message: t('estimate.message'),
+        consent: true
       }
     })
 
@@ -87,7 +88,7 @@ const submitEstimateRequest = async () => {
     estimateForm.value = {
       name: '',
       phone: '',
-      consent: true
+      consent: false
     }
   } catch (error) {
     console.error(error)
@@ -391,15 +392,7 @@ onBeforeUnmount(() => {
                 <span class="field__bar" />
               </label>
 
-              <label class="flex items-start gap-3 text-caption text-ivory-muted">
-                <input
-                  v-model="estimateForm.consent"
-                  type="checkbox"
-                  required
-                  class="mt-0.5 h-4 w-4 shrink-0 accent-[#C6A47A]"
-                />
-                <span>{{ t('estimate.consent') }}</span>
-              </label>
+              <ConsentCheckbox v-model="estimateForm.consent" />
 
               <button
                 type="submit"

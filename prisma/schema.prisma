@@ -58,6 +58,9 @@ model Project {
 
   featured Boolean @default(false)
 
+  // Drafts stay off the public site, the project list and the sitemap.
+  published Boolean @default(true)
+
   @@index([featured, sortOrder])
 }
 
@@ -70,7 +73,11 @@ model ProjectImage {
 
   projectId Int
 
+  sortOrder Int @default(0)
+
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, sortOrder])
 }
 
 model Upload {

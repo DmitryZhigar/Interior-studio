@@ -47,6 +47,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Invalid request' })
   }
 
+  if (body.consent !== true) {
+    throw createError({ statusCode: 400, statusMessage: 'Consent is required' })
+  }
+
   const name = readText(body.name, 'name', NAME_MAX)
   const email = readText(body.email, 'email', EMAIL_MAX)
   const phone = readText(body.phone, 'phone', PHONE_MAX)

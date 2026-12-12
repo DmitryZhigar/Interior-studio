@@ -1,19 +1,20 @@
 import prisma from '~~/server/utils/prisma'
+import { projectImageOrderBy } from '~~/server/utils/projectOrder'
 
 export default defineEventHandler(async (event) => {
-
-  const id = Number(event.context.params?.id)
+  const id = Number(getRouterParam(event, 'id'))
 
   const project = await prisma.project.findUnique({
-    where: {
-      id
-    },
+    where: { id },
     include: {
       category: true,
-      images: true
+      images: { orderBy: projectImageOrderBy }
     }
   })
 
-  return project
+  if (project && !project.published && !isAdmin(event)) {
+    throw createError({ statusCode: 404, statusMessage: 'Project not found' })
+  }
 
+  return project
 })

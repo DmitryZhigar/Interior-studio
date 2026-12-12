@@ -2,14 +2,13 @@
 const { t, phoneNumber, phoneHref } = useLocale()
 import { getRequestErrorMessage } from '~/composables/useRequestErrorMessage'
 
-useHead(() => ({ title: t('meta.contact') }))
-
 const contactEmail = 'sgrigorev353@gmail.com'
 
 const form = ref({
   name: '',
   email: '',
-  message: ''
+  message: '',
+  consent: false
 })
 
 const loading = ref(false)
@@ -18,6 +17,10 @@ const success = ref(false)
 const errorMessage = ref('')
 
 const sendRequest = async () => {
+  if (!form.value.consent) {
+    return
+  }
+
   errorMessage.value = ''
   success.value = false
 
@@ -27,7 +30,12 @@ const sendRequest = async () => {
 
     await $fetch('/api/contact', {
       method: 'POST',
-      body: form.value
+      body: {
+        name: form.value.name,
+        email: form.value.email,
+        message: form.value.message,
+        consent: true
+      }
     })
 
     success.value = true
@@ -35,7 +43,8 @@ const sendRequest = async () => {
     form.value = {
       name: '',
       email: '',
-      message: ''
+      message: '',
+      consent: false
     }
 
   } catch (error) {
@@ -190,10 +199,12 @@ const sendRequest = async () => {
               <span class="field__bar" />
             </label>
 
+            <ConsentCheckbox v-model="form.consent" />
+
             <div class="flex flex-col gap-5 pt-2 sm:flex-row sm:items-center sm:justify-between">
               <button
                 type="submit"
-                :disabled="loading"
+                :disabled="loading || !form.consent"
                 class="btn-primary w-full sm:w-auto"
               >
                 {{ loading ? t('contact.sending') : t('contact.submit') }}

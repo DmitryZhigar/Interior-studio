@@ -1,6 +1,6 @@
 import { defineEventHandler, readBody } from 'h3'
 import prisma from '~~/server/utils/prisma'
-import { parseFeatured, parseSortOrder } from '~~/server/utils/projectOrder'
+import { parseFeatured, parsePublished, parseSortOrder } from '~~/server/utils/projectOrder'
 import { sanitizeTranslations } from '~~/server/utils/translations'
 
 const parseCategoryId = (value: unknown) => {
@@ -19,6 +19,7 @@ export default defineEventHandler(async (event) => {
 
   const body = await readBody(event)
   const featured = parseFeatured(body.featured)
+  const published = parsePublished(body.published)
   const sortOrder = parseSortOrder(body.sortOrder)
 
   const project = await prisma.project.update({
@@ -41,6 +42,8 @@ export default defineEventHandler(async (event) => {
 
       ...(featured === null ? {} : { featured }),
 
+      ...(published === null ? {} : { published }),
+
       ...(sortOrder === null ? {} : { sortOrder })
 
     }
@@ -55,9 +58,10 @@ export default defineEventHandler(async (event) => {
   if (body.galleryImages?.length) {
 
     await prisma.projectImage.createMany({
-      data: body.galleryImages.map((url: string) => ({
+      data: body.galleryImages.map((url: string, index: number) => ({
         url,
-        projectId: id
+        projectId: id,
+        sortOrder: index
       }))
     })
 

@@ -4,7 +4,9 @@ definePageMeta({
   middleware: 'admin'
 })
 
-const { data: projects, refresh } = await useFetch('/api/projects')
+const { data: projects, refresh } = await useFetch('/api/projects', {
+  query: { includeDrafts: '1' }
+})
 
 const error = ref('')
 const isDeleting = ref(false)
@@ -45,6 +47,27 @@ const moveProject = async (project: { id: number }, delta: number) => {
     await refresh()
   } catch (requestError: any) {
     error.value = getRequestErrorMessage(requestError, t('admin.errors.reorder'))
+  } finally {
+    busyId.value = null
+  }
+}
+
+const togglePublished = async (project: { id: number, published?: boolean }) => {
+  if (busyId.value !== null) {
+    return
+  }
+
+  error.value = ''
+  busyId.value = project.id
+
+  try {
+    await $fetch(`/api/projects/${project.id}/order`, {
+      method: 'PATCH',
+      body: { published: project.published === false }
+    })
+    await refresh()
+  } catch (requestError: any) {
+    error.value = getRequestErrorMessage(requestError, t('admin.errors.updateProject'))
   } finally {
     busyId.value = null
   }
@@ -157,7 +180,7 @@ const deleteProject = async () => {
           <li
             v-for="project in projects"
             :key="project.id"
-            class="admin-card admin-card--link group flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6"
+            class="admin-card admin-card--link group flex flex-col gap-5 p-5 lg:flex-row lg:flex-wrap lg:items-center lg:p-6"
           >
             <div class="h-24 w-full shrink-0 overflow-hidden sm:w-36">
               <img
@@ -166,12 +189,22 @@ const deleteProject = async () => {
                 class="h-full w-full object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-105"
               >
             </div>
-            <div class="min-w-0 flex-1">
-              <p class="eyebrow mb-2">
-                {{ categoryName(project.category) || t('admin.noCategory') }}
-                <span class="text-ivory-subtle">· {{ t('admin.photoCount', { n: project._count?.images ?? 0 }) }}</span>
-              </p>
-              <h2 class="truncate font-display text-h3 text-ivory">
+            <div class="min-w-[14rem] flex-1 basis-full sm:basis-[18rem]">
+              <div class="mb-2 flex flex-wrap items-center gap-2">
+                <p class="eyebrow">
+                  {{ categoryName(project.category) || t('admin.noCategory') }}
+                  <span class="text-ivory-subtle">· {{ t('admin.photoCount', { n: project._count?.images ?? 0 }) }}</span>
+                </p>
+                <span
+                  class="rounded-full border px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-[0.14em]"
+                  :class="project.published === false
+                    ? 'border-white/20 text-ivory-muted'
+                    : 'border-brass/50 text-brass-light'"
+                >
+                  {{ project.published === false ? t('admin.statusDraft') : t('admin.statusPublished') }}
+                </span>
+              </div>
+              <h2 class="font-display text-h3 leading-tight text-ivory [overflow-wrap:anywhere] sm:line-clamp-2">
                 {{ localized(project, 'title') }}
               </h2>
             </div>
@@ -205,6 +238,17 @@ const deleteProject = async () => {
                 @click="toggleFeatured(project)"
               >
                 {{ project.featured ? t('admin.featuredOn') : t('admin.featuredOff') }}
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center rounded-full border px-3 py-2 text-caption font-medium uppercase tracking-[0.12em] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                :class="project.published === false
+                  ? 'border-[var(--border-strong)] text-ivory-muted hover:border-brass hover:text-ivory'
+                  : 'border-brass/40 text-brass-light'"
+                :disabled="busyId !== null"
+                @click="togglePublished(project)"
+              >
+                {{ project.published === false ? t('admin.publish') : t('admin.unpublish') }}
               </button>
             </div>
             <div class="flex shrink-0 items-center gap-3">

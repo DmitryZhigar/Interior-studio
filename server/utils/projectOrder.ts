@@ -28,6 +28,23 @@ export const parseSortOrder = (value: unknown) => {
   return sortOrder
 }
 
+export const projectImageOrderBy = [
+  { sortOrder: 'asc' },
+  { id: 'asc' }
+] satisfies Prisma.ProjectImageOrderByWithRelationInput[]
+
+export const parsePublished = (value: unknown) => {
+  if (value === undefined || value === null || value === '') return null
+  if (typeof value === 'boolean') return value
+  if (value === 'true' || value === 1 || value === '1') return true
+  if (value === 'false' || value === 0 || value === '0') return false
+
+  throw createError({
+    statusCode: 400,
+    statusMessage: 'Published must be true or false'
+  })
+}
+
 export const parseFeatured = (value: unknown) => {
   if (value === undefined || value === null || value === '') return null
   if (typeof value === 'boolean') return value

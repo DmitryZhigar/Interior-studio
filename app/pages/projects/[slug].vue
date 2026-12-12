@@ -3,19 +3,24 @@
 const route = useRoute()
 const { t, categoryName, localized } = useLocale()
 
-const { data: project } = await useFetch(
+const { data: project, error } = await useFetch(
  `/api/projects/by-slug/${route.params.slug}`
 )
 
-// unknown slug -> localized 404 page (app/error.vue)
-if (!project.value) {
+// unknown slug or unpublished draft -> localized 404 page (app/error.vue)
+if (error.value || !project.value) {
   throw createError({ statusCode: 404, statusMessage: 'Project not found', fatal: true })
 }
 
 const title = computed(() => localized(project.value, 'title'))
 const description = computed(() => localized(project.value, 'description'))
 
-useHead(() => ({ title: title.value || t('meta.projects') }))
+usePageSeo(() => ({
+  title: title.value || t('meta.projects'),
+  description: clipMetaDescription(description.value || t('meta.description')),
+  image: project.value?.coverImage || '/images/home-interior-hero.webp',
+  type: 'article'
+}))
 
 // Description: blank lines separate paragraphs. The first paragraph is the lead on the
 // first screen (clamped); the full text follows below when there is more to read.

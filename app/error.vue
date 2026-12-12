@@ -3,6 +3,9 @@ import type { NuxtError } from '#app'
 
 const props = defineProps<{ error: NuxtError }>()
 const { t, currentLocale } = useLocale()
+const route = useRoute()
+const origin = useSiteOrigin()
+const canonical = computed(() => `${origin.value}${route.path || '/'}`)
 
 const isNotFound = computed(() => props.error?.statusCode === 404)
 const title = computed(() => (isNotFound.value ? t('error.notFoundTitle') : t('error.genericTitle')))
@@ -11,8 +14,23 @@ const text = computed(() => (isNotFound.value ? t('error.notFoundText') : t('err
 useHead(() => ({
   title: title.value,
   titleTemplate: (value?: string) => (value ? `${value} — ${t('meta.siteName')}` : t('meta.siteName')),
-  htmlAttrs: { lang: currentLocale.value.htmlLang, dir: currentLocale.value.dir }
+  htmlAttrs: { lang: currentLocale.value.htmlLang, dir: currentLocale.value.dir },
+  link: [
+    { rel: 'icon', href: '/favicon.ico', key: 'icon' },
+    { rel: 'canonical', href: canonical.value, key: 'canonical' }
+  ]
 }))
+
+useSeoMeta({
+  description: text,
+  ogTitle: () => `${title.value} — ${t('meta.siteName')}`,
+  ogDescription: text,
+  ogType: 'website',
+  ogUrl: canonical,
+  twitterCard: 'summary_large_image',
+  twitterTitle: () => `${title.value} — ${t('meta.siteName')}`,
+  twitterDescription: text
+})
 
 const goHome = () => clearError({ redirect: '/' })
 </script>

@@ -191,7 +191,7 @@ onMounted(() => {
         <label class="slider-toggle mb-6 flex cursor-pointer items-center justify-between gap-6 border-y border-[var(--border-color)] py-5">
           <span class="flex items-center gap-5">
             <img
-              src="/images/home-interior-hero.jpg"
+              src="/images/home-interior-hero-960.webp"
               alt=""
               :class="['h-14 w-24 shrink-0 object-cover transition-opacity duration-500', studio ? 'opacity-100' : 'opacity-35']"
             >

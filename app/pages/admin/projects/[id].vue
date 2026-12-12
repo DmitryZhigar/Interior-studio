@@ -21,9 +21,14 @@ const form = ref({
   coverImage: '',
   categoryId: '',
   featured: false,
+  published: true,
   sortOrder: 0
 })
-const galleryImages = ref<string[]>([])
+
+type GalleryItem = { id: number | null, url: string }
+
+const galleryImages = ref<GalleryItem[]>([])
+const galleryBusy = ref(false)
 
 // title/description per language: RU in the base fields, EN/HE/KA in translations
 const translations = ref<Record<string, Record<string, string>>>({})
@@ -32,7 +37,7 @@ const projectFields = computed(() => [
   { key: 'description', label: t('admin.description'), placeholder: t('admin.projectDescriptionPlaceholder'), rows: 6, max: 4000, hint: t('admin.paragraphHint') }
 ])
 
-watchEffect(() => {
+watch(() => project.value?.id, () => {
 
   if (!project.value) {
     return
@@ -52,15 +57,19 @@ watchEffect(() => {
 
     featured: Boolean(project.value?.featured),
 
+    published: project.value?.published !== false,
+
     sortOrder: Number.isInteger(project.value?.sortOrder) ? project.value.sortOrder : 0
 
   }
 
   translations.value = JSON.parse(JSON.stringify(project.value?.translations || {}))
 
-  galleryImages.value =
-    project.value.images?.map((x: any) => x.url) || []
-})
+  galleryImages.value = (project.value.images || []).map((image: { id: number, url: string }) => ({
+    id: image.id,
+    url: image.url
+  }))
+}, { immediate: true })
 
 const saveError = ref('')
 const isSaving = ref(false)
@@ -76,7 +85,7 @@ const updateProject = async () => {
       body: {
         ...form.value,
         translations: translations.value,
-        galleryImages: galleryImages.value
+        galleryImages: galleryImages.value.map(image => image.url)
       }
     })
 
@@ -87,8 +96,61 @@ const updateProject = async () => {
     isSaving.value = false
   }
 }
-const uploadGalleryImage = async (event: Event, index: number) => {
+const storedImageIds = () =>
+  (project.value?.images || []).map((image: { id: number }) => image.id)
 
+const moveGalleryImage = async (index: number, delta: number) => {
+  const target = index + delta
+
+  if (target < 0 || target >= galleryImages.value.length || galleryBusy.value) {
+    return
+  }
+
+  const previous = galleryImages.value.map(image => ({ ...image }))
+  const next = previous.map(image => ({ ...image }))
+  const [item] = next.splice(index, 1)
+  next.splice(target, 0, item!)
+  galleryImages.value = next
+
+  const ids = next.map(image => image.id)
+  const stored = storedImageIds()
+  const unique = new Set(ids)
+  const canPersist = ids.every((id): id is number => typeof id === 'number')
+    && unique.size === ids.length
+    && unique.size === stored.length
+    && stored.every((id: number) => unique.has(id))
+
+  if (!canPersist) {
+    return
+  }
+
+  galleryBusy.value = true
+  saveError.value = ''
+
+  try {
+    await $fetch(`/api/projects/${route.params.id}/images/reorder`, {
+      method: 'POST',
+      body: { orderedIds: ids }
+    })
+
+    const current = project.value
+    if (current?.images) {
+      try {
+        const byId = new Map(current.images.map((image: { id: number }) => [image.id, image]))
+        current.images = ids.map((id: number, sortOrder: number) => ({ ...byId.get(id), sortOrder }))
+      } catch {
+        // The database order is already saved. A stale local cache must not undo the move.
+      }
+    }
+  } catch (requestError: any) {
+    galleryImages.value = previous
+    saveError.value = getRequestErrorMessage(requestError, t('admin.errors.reorderGallery'))
+  } finally {
+    galleryBusy.value = false
+  }
+}
+
+const uploadGalleryImage = async (event: Event, index: number) => {
   const file = (event.target as HTMLInputElement).files?.[0]
 
   if (!file) {
@@ -96,16 +158,22 @@ const uploadGalleryImage = async (event: Event, index: number) => {
   }
 
   const formData = new FormData()
-
   formData.append('file', file)
+  saveError.value = ''
 
-  const response = await $fetch<{ url: string }>('/api/upload', {
-    method: 'POST',
-    body: formData
-  })
+  try {
+    const response = await $fetch<{ url: string }>('/api/upload', {
+      method: 'POST',
+      body: formData
+    })
 
-  galleryImages.value[index] = response.url
-
+    const current = galleryImages.value[index]
+    if (current) {
+      current.url = response.url
+    }
+  } catch (requestError: any) {
+    saveError.value = getRequestErrorMessage(requestError, t('admin.errors.uploadGallery'))
+  }
 }
 
 const uploadCoverImage = async (event: Event) => {
@@ -117,16 +185,19 @@ const uploadCoverImage = async (event: Event) => {
   }
 
   const formData = new FormData()
-
   formData.append('file', file)
+  saveError.value = ''
 
-  const response = await $fetch<{ url: string }>('/api/upload', {
-    method: 'POST',
-    body: formData
-  })
+  try {
+    const response = await $fetch<{ url: string }>('/api/upload', {
+      method: 'POST',
+      body: formData
+    })
 
-  form.value.coverImage = response.url
-
+    form.value.coverImage = response.url
+  } catch (requestError: any) {
+    saveError.value = getRequestErrorMessage(requestError, t('admin.errors.uploadCover'))
+  }
 }
 </script>
 
@@ -178,11 +249,19 @@ const uploadCoverImage = async (event: Event) => {
           </label>
         </div>
 
+        <label class="admin-field flex cursor-pointer items-start gap-4">
+          <input v-model="form.published" type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-brass">
+          <span>
+            <span class="admin-label">{{ t('admin.published') }}</span>
+            <span class="mt-2 block text-sm normal-case tracking-normal text-ivory-muted">{{ t('admin.publishedHint') }}</span>
+          </span>
+        </label>
+
         <!-- COVER -->
         <div class="admin-field space-y-4">
           <span class="admin-label">{{ t('admin.cover') }}</span>
           <input v-model="form.coverImage" type="text" :placeholder="t('admin.imageUrl')" class="admin-input">
-          <input type="file" accept="image/*" class="admin-file block w-full" @change="uploadCoverImage">
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" class="admin-file block w-full" @change="uploadCoverImage">
           <div v-if="form.coverImage" class="overflow-hidden border border-[var(--border-color)]">
             <img :src="form.coverImage" alt="" class="h-72 w-full object-cover">
           </div>
@@ -191,24 +270,45 @@ const uploadCoverImage = async (event: Event) => {
         <!-- GALLERY -->
         <div class="space-y-4">
           <span class="admin-label">{{ t('admin.gallery') }}</span>
+          <p class="text-sm text-ivory-muted">{{ t('admin.galleryOrderHint') }}</p>
           <TransitionGroup name="admin-list" tag="div" class="space-y-4">
             <div
               v-for="(image, index) in galleryImages"
-              :key="index"
+              :key="image.id ?? `new-${index}`"
               class="flex flex-col gap-4 border border-[var(--border-color)] bg-ink/40 p-4 transition-colors duration-500 hover:border-brass/40 sm:flex-row sm:items-center"
             >
-              <img v-if="galleryImages[index]" :src="galleryImages[index]" alt="" class="h-24 w-24 shrink-0 object-cover">
+              <img v-if="image.url" :src="image.url" alt="" class="h-24 w-24 shrink-0 object-cover">
               <div v-else class="grid h-24 w-24 shrink-0 place-items-center border border-dashed border-[var(--border-strong)] text-caption text-ivory-subtle">{{ t('admin.noPhoto') }}</div>
               <div class="min-w-0 flex-1 space-y-3">
-                <input v-model="galleryImages[index]" type="text" :placeholder="t('admin.imageUrl')" class="admin-input">
-                <input type="file" accept="image/*" class="admin-file block w-full" @change="uploadGalleryImage($event, index)">
+                <input v-model="image.url" type="text" :placeholder="t('admin.imageUrl')" class="admin-input">
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" class="admin-file block w-full" @change="uploadGalleryImage($event, index)">
               </div>
-              <button type="button" class="admin-link-danger shrink-0 self-start sm:self-center" @click="galleryImages.splice(index, 1)">
-                {{ t('admin.remove') }}
-              </button>
+              <div class="flex shrink-0 items-center gap-2 self-start sm:self-center">
+                <button
+                  type="button"
+                  class="grid h-9 w-9 place-items-center rounded-full text-ivory-muted transition hover:bg-white/5 hover:text-brass-light disabled:cursor-not-allowed disabled:opacity-30"
+                  :disabled="index === 0 || galleryBusy"
+                  :aria-label="t('admin.galleryMoveUp')"
+                  @click="moveGalleryImage(index, -1)"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  class="grid h-9 w-9 place-items-center rounded-full text-ivory-muted transition hover:bg-white/5 hover:text-brass-light disabled:cursor-not-allowed disabled:opacity-30"
+                  :disabled="index === galleryImages.length - 1 || galleryBusy"
+                  :aria-label="t('admin.galleryMoveDown')"
+                  @click="moveGalleryImage(index, 1)"
+                >
+                  ↓
+                </button>
+                <button type="button" class="admin-link-danger" @click="galleryImages.splice(index, 1)">
+                  {{ t('admin.remove') }}
+                </button>
+              </div>
             </div>
           </TransitionGroup>
-          <button type="button" class="btn-ghost" @click="galleryImages.push('')">
+          <button type="button" class="btn-ghost" @click="galleryImages.push({ id: null, url: '' })">
             + {{ t('admin.addGalleryImage') }}
           </button>
         </div>
