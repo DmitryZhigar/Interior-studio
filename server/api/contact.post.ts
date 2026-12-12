@@ -1,15 +1,12 @@
 import { Resend } from 'resend'
 import prisma from '../utils/prisma'
+import {
+  leadErrorStatusMessage,
+  leadFieldErrors,
+  leadKindFromBody
+} from '../../shared/utils/leadValidation'
 
 const defaultContactToEmail = 'sgrigorev353@gmail.com'
-
-const NAME_MAX = 120
-const EMAIL_MAX = 254
-const PHONE_MAX = 40
-const MESSAGE_MAX = 5000
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i
-const PHONE_RE = /^\+?[0-9][0-9\s().-]{5,}$/
 
 const escapeHtml = (value: string) =>
   value
@@ -19,23 +16,8 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;')
 
-const readText = (value: unknown, field: string, max: number) => {
-  if (value == null) return ''
-
-  if (typeof value !== 'string') {
-    throw createError({ statusCode: 400, statusMessage: `Invalid ${field}` })
-  }
-
-  const trimmed = value.trim()
-
-  if (trimmed.length > max) {
-    throw createError({ statusCode: 400, statusMessage: `${field} is too long` })
-  }
-
-  return trimmed
-}
-
-const digitCount = (value: string) => value.replace(/\D/g, '').length
+const readOptionalText = (value: unknown) =>
+  typeof value === 'string' ? value.trim() : ''
 
 export default defineEventHandler(async (event) => {
   // 5 submissions per minute per IP — stops a burst without blocking a person fixing a typo.
@@ -47,30 +29,24 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Invalid request' })
   }
 
-  if (body.consent !== true) {
-    throw createError({ statusCode: 400, statusMessage: 'Consent is required' })
+  const payload = body as Record<string, unknown>
+  const fieldError = leadFieldErrors(payload, leadKindFromBody(payload))[0]
+
+  if (fieldError) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: leadErrorStatusMessage(fieldError.code),
+      data: {
+        code: fieldError.code,
+        field: fieldError.field
+      }
+    })
   }
 
-  const name = readText(body.name, 'name', NAME_MAX)
-  const email = readText(body.email, 'email', EMAIL_MAX)
-  const phone = readText(body.phone, 'phone', PHONE_MAX)
-  const message = readText(body.message, 'message', MESSAGE_MAX)
-
-  if (!name) {
-    throw createError({ statusCode: 400, statusMessage: 'Name is required' })
-  }
-
-  if (!email && !phone) {
-    throw createError({ statusCode: 400, statusMessage: 'Email or phone is required' })
-  }
-
-  if (email && !EMAIL_RE.test(email)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid email' })
-  }
-
-  if (phone && (!PHONE_RE.test(phone) || digitCount(phone) < 7 || digitCount(phone) > 15)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid phone' })
-  }
+  const name = readOptionalText(payload.name)
+  const email = readOptionalText(payload.email)
+  const phone = readOptionalText(payload.phone)
+  const message = readOptionalText(payload.message)
 
   const lead = await prisma.lead.create({
     data: {

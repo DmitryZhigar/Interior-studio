@@ -125,6 +125,14 @@ export default {
     text: 'תודה! קיבלנו את הפנייה וניצור איתכם קשר בהקדם.',
     close: 'סגירה'
   },
+  leadForm: {
+    invalid_name: 'ציינו את שמכם',
+    invalid_phone: 'ציינו מספר טלפון תקין',
+    invalid_email: 'ציינו כתובת דוא״ל תקינה',
+    invalid_message: 'ספרו קצת על הפרויקט',
+    consent_required: 'אשרו את ההסכמה לעיבוד הנתונים האישיים',
+    rate_limited: 'יותר מדי ניסיונות שליחה. נסו שוב בעוד כמה דקות.'
+  },
   studio: {
     eyebrow: 'על הסטודיו',
     titleLine1: 'יוצרים',

@@ -44,7 +44,15 @@ useHead(() => ({ htmlAttrs: { class: shownCount.value > PAGE ? 'snap-home snap-h
 const isEstimateOpen = ref(false)
 const estimateLoading = ref(false)
 const estimateSuccess = ref(false)
-const estimateError = ref(false)
+
+const {
+  fieldErrors: estimateFieldErrors,
+  formError: estimateFormError,
+  clearField: clearEstimateField,
+  clearAll: clearEstimateErrors,
+  validate: validateEstimate,
+  applyServerError: applyEstimateServerError
+} = useLeadForm('estimate')
 
 const estimateForm = ref({
   name: '',
@@ -54,7 +62,7 @@ const estimateForm = ref({
 
 const openEstimate = () => {
   estimateSuccess.value = false
-  estimateError.value = false
+  clearEstimateErrors()
   isEstimateOpen.value = true
 }
 
@@ -65,11 +73,15 @@ const closeEstimate = () => {
 }
 
 const submitEstimateRequest = async () => {
-  if (!estimateForm.value.consent) {
-    return
-  }
+  const message = t('estimate.message')
+  const valid = validateEstimate({
+    name: estimateForm.value.name,
+    phone: estimateForm.value.phone,
+    message,
+    consent: estimateForm.value.consent
+  })
 
-  estimateError.value = false
+  if (!valid) return
 
   try {
     estimateLoading.value = true
@@ -79,12 +91,13 @@ const submitEstimateRequest = async () => {
       body: {
         name: estimateForm.value.name,
         phone: estimateForm.value.phone,
-        message: t('estimate.message'),
+        message,
         consent: true
       }
     })
 
     estimateSuccess.value = true
+    clearEstimateErrors()
     estimateForm.value = {
       name: '',
       phone: '',
@@ -92,7 +105,7 @@ const submitEstimateRequest = async () => {
     }
   } catch (error) {
     console.error(error)
-    estimateError.value = true
+    applyEstimateServerError(error)
   } finally {
     estimateLoading.value = false
   }
@@ -372,50 +385,99 @@ onBeforeUnmount(() => {
 
               <form
                 class="space-y-6"
+                novalidate
                 @submit.prevent="submitEstimateRequest"
               >
-                <label class="field">
-                  <input
-                    v-model="estimateForm.name"
-                    type="text"
-                    required
-                    placeholder=" "
-                    class="field__input"
+                <div>
+                  <label
+                    class="field"
+                    :class="{ 'field--error': estimateFieldErrors.name }"
                   >
-                  <span class="field__label">{{ t('estimate.nameLabel') }}</span>
-                  <span class="field__bar" />
-                </label>
-
-                <label class="field">
-                  <input
-                    v-model="estimateForm.phone"
-                    type="tel"
-                    required
-                    inputmode="tel"
-                    autocomplete="tel"
-                    placeholder=" "
-                    class="field__input"
+                    <input
+                      id="estimate-name"
+                      v-model="estimateForm.name"
+                      type="text"
+                      autocomplete="name"
+                      placeholder=" "
+                      class="field__input"
+                      :aria-invalid="estimateFieldErrors.name ? 'true' : undefined"
+                      :aria-describedby="estimateFieldErrors.name ? 'estimate-name-error' : undefined"
+                      @input="clearEstimateField('name')"
+                    >
+                    <span class="field__label">{{ t('estimate.nameLabel') }}</span>
+                    <span class="field__bar" />
+                  </label>
+                  <p
+                    v-if="estimateFieldErrors.name"
+                    id="estimate-name-error"
+                    class="field__error mt-2.5"
+                    role="alert"
                   >
-                  <span class="field__label">{{ t('estimate.phoneLabel') }}</span>
-                  <span class="field__bar" />
-                </label>
+                    {{ estimateFieldErrors.name }}
+                  </p>
+                </div>
 
-                <ConsentCheckbox v-model="estimateForm.consent" />
+                <div>
+                  <label
+                    class="field"
+                    :class="{ 'field--error': estimateFieldErrors.phone }"
+                  >
+                    <input
+                      id="estimate-phone"
+                      v-model="estimateForm.phone"
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel"
+                      placeholder=" "
+                      class="field__input"
+                      :aria-invalid="estimateFieldErrors.phone ? 'true' : undefined"
+                      :aria-describedby="estimateFieldErrors.phone ? 'estimate-phone-error' : undefined"
+                      @input="clearEstimateField('phone')"
+                    >
+                    <span class="field__label">{{ t('estimate.phoneLabel') }}</span>
+                    <span class="field__bar" />
+                  </label>
+                  <p
+                    v-if="estimateFieldErrors.phone"
+                    id="estimate-phone-error"
+                    class="field__error mt-2.5"
+                    role="alert"
+                  >
+                    {{ estimateFieldErrors.phone }}
+                  </p>
+                </div>
+
+                <div>
+                  <ConsentCheckbox
+                    v-model="estimateForm.consent"
+                    :invalid="!!estimateFieldErrors.consent"
+                    error-id="estimate-consent-error"
+                    @update:model-value="clearEstimateField('consent')"
+                  />
+                  <p
+                    v-if="estimateFieldErrors.consent"
+                    id="estimate-consent-error"
+                    class="field__error mt-2.5"
+                    role="alert"
+                  >
+                    {{ estimateFieldErrors.consent }}
+                  </p>
+                </div>
 
                 <button
                   type="submit"
-                  :disabled="estimateLoading || !estimateForm.consent"
+                  :disabled="estimateLoading"
                   class="btn-primary w-full"
                 >
                   {{ estimateLoading ? t('estimate.sending') : t('estimate.submit') }}
                 </button>
 
                 <p
-                  v-if="estimateError"
-                  class="text-caption text-red-400"
+                  v-if="estimateFormError"
+                  class="field__error"
                   role="alert"
                 >
-                  {{ t('estimate.error') }}
+                  {{ estimateFormError }}
                 </p>
               </form>
             </div>

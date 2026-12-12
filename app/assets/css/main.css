@@ -196,6 +196,28 @@
     @apply scale-x-100;
   }
 
+  /* invalid lead fields: clay underline, same weight as the brass focus line */
+  .field--error .field__input,
+  .field--error .field__input:focus {
+    border-bottom-color: #B4654A;
+  }
+
+  .field--error .field__bar,
+  .field--error .field__input:focus ~ .field__bar {
+    background-color: #B4654A;
+    transform: scaleX(1);
+  }
+
+  .field__error {
+    @apply font-sans text-caption;
+    color: #E2B4A2;
+  }
+
+  .consent--error input[type='checkbox'] {
+    outline: 1px solid #B4654A;
+    outline-offset: 3px;
+  }
+
   .divider {
     @apply h-px w-full bg-gradient-to-r from-transparent via-[var(--border-strong)] to-transparent;
   }

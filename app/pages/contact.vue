@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const { t, phoneNumber, phoneHref } = useLocale()
-import { getRequestErrorMessage } from '~/composables/useRequestErrorMessage'
 
 const contactEmail = 'sgrigorev353@gmail.com'
 
@@ -12,20 +11,30 @@ const form = ref({
 })
 
 const loading = ref(false)
-
 const success = ref(false)
-const errorMessage = ref('')
+
+const {
+  fieldErrors,
+  formError,
+  clearField,
+  clearAll,
+  validate,
+  applyServerError
+} = useLeadForm('contact')
 
 const sendRequest = async () => {
-  if (!form.value.consent) {
-    return
-  }
-
-  errorMessage.value = ''
   success.value = false
 
-  try {
+  const valid = validate({
+    name: form.value.name,
+    email: form.value.email,
+    message: form.value.message,
+    consent: form.value.consent
+  })
 
+  if (!valid) return
+
+  try {
     loading.value = true
 
     await $fetch('/api/contact', {
@@ -39,6 +48,7 @@ const sendRequest = async () => {
     })
 
     success.value = true
+    clearAll()
 
     form.value = {
       name: '',
@@ -46,20 +56,12 @@ const sendRequest = async () => {
       message: '',
       consent: false
     }
-
   } catch (error) {
-
     console.error(error)
-    // server messages are English-only; always show the localized text
-    console.error(getRequestErrorMessage(error, 'Failed to send request'))
-    errorMessage.value = t('contact.error')
-
+    applyServerError(error)
   } finally {
-
     loading.value = false
-
   }
-
 }
 
 </script>
@@ -159,52 +161,116 @@ const sendRequest = async () => {
 
           <form
             class="space-y-[clamp(0.75rem,2.2vh,1.75rem)]"
+            novalidate
             @submit.prevent="sendRequest"
           >
-            <label class="field">
-              <input
-                v-model="form.name"
-                type="text"
-                required
-                autocomplete="name"
-                placeholder=" "
-                class="field__input"
+            <div>
+              <label
+                class="field"
+                :class="{ 'field--error': fieldErrors.name }"
               >
-              <span class="field__label">{{ t('contact.namePlaceholder') }}</span>
-              <span class="field__bar" />
-            </label>
-
-            <label class="field">
-              <input
-                v-model="form.email"
-                type="email"
-                required
-                autocomplete="email"
-                placeholder=" "
-                class="field__input"
+                <input
+                  id="contact-name"
+                  v-model="form.name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder=" "
+                  class="field__input"
+                  :aria-invalid="fieldErrors.name ? 'true' : undefined"
+                  :aria-describedby="fieldErrors.name ? 'contact-name-error' : undefined"
+                  @input="clearField('name')"
+                >
+                <span class="field__label">{{ t('contact.namePlaceholder') }}</span>
+                <span class="field__bar" />
+              </label>
+              <p
+                v-if="fieldErrors.name"
+                id="contact-name-error"
+                class="field__error mt-2.5"
+                role="alert"
               >
-              <span class="field__label">{{ t('contact.emailPlaceholder') }}</span>
-              <span class="field__bar" />
-            </label>
+                {{ fieldErrors.name }}
+              </p>
+            </div>
 
-            <label class="field">
-              <textarea
-                v-model="form.message"
-                rows="3"
-                required
-                placeholder=" "
-                class="field__input resize-none"
+            <div>
+              <label
+                class="field"
+                :class="{ 'field--error': fieldErrors.email }"
+              >
+                <input
+                  id="contact-email"
+                  v-model="form.email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder=" "
+                  class="field__input"
+                  :aria-invalid="fieldErrors.email ? 'true' : undefined"
+                  :aria-describedby="fieldErrors.email ? 'contact-email-error' : undefined"
+                  @input="clearField('email')"
+                >
+                <span class="field__label">{{ t('contact.emailPlaceholder') }}</span>
+                <span class="field__bar" />
+              </label>
+              <p
+                v-if="fieldErrors.email"
+                id="contact-email-error"
+                class="field__error mt-2.5"
+                role="alert"
+              >
+                {{ fieldErrors.email }}
+              </p>
+            </div>
+
+            <div>
+              <label
+                class="field"
+                :class="{ 'field--error': fieldErrors.message }"
+              >
+                <textarea
+                  id="contact-message"
+                  v-model="form.message"
+                  rows="3"
+                  placeholder=" "
+                  class="field__input resize-none"
+                  :aria-invalid="fieldErrors.message ? 'true' : undefined"
+                  :aria-describedby="fieldErrors.message ? 'contact-message-error' : undefined"
+                  @input="clearField('message')"
+                />
+                <span class="field__label">{{ t('contact.messagePlaceholder') }}</span>
+                <span class="field__bar" />
+              </label>
+              <p
+                v-if="fieldErrors.message"
+                id="contact-message-error"
+                class="field__error mt-2.5"
+                role="alert"
+              >
+                {{ fieldErrors.message }}
+              </p>
+            </div>
+
+            <div>
+              <ConsentCheckbox
+                v-model="form.consent"
+                :invalid="!!fieldErrors.consent"
+                error-id="contact-consent-error"
+                @update:model-value="clearField('consent')"
               />
-              <span class="field__label">{{ t('contact.messagePlaceholder') }}</span>
-              <span class="field__bar" />
-            </label>
+              <p
+                v-if="fieldErrors.consent"
+                id="contact-consent-error"
+                class="field__error mt-2.5"
+                role="alert"
+              >
+                {{ fieldErrors.consent }}
+              </p>
+            </div>
 
-            <ConsentCheckbox v-model="form.consent" />
-
-            <div class="flex flex-col gap-5 pt-2 sm:flex-row sm:items-center sm:justify-between">
+            <div class="pt-2">
               <button
                 type="submit"
-                :disabled="loading || !form.consent"
+                :disabled="loading"
                 class="btn-primary w-full sm:w-auto"
               >
                 {{ loading ? t('contact.sending') : t('contact.submit') }}
@@ -215,11 +281,11 @@ const sendRequest = async () => {
               </button>
 
               <p
-                v-if="errorMessage"
-                class="text-caption text-red-400"
+                v-if="formError"
+                class="field__error mt-4"
                 role="alert"
               >
-                {{ errorMessage }}
+                {{ formError }}
               </p>
             </div>
           </form>

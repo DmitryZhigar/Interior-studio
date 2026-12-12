@@ -1,4 +1,5 @@
 import type { H3Event } from 'h3'
+import { LEAD_ERROR } from '../../shared/utils/leadValidation'
 
 type Bucket = { count: number, resetAt: number }
 
@@ -35,7 +36,11 @@ export const assertRateLimit = (event: H3Event, scope: string, limit: number, wi
     setHeader(event, 'Retry-After', String(Math.max(1, Math.ceil((current.resetAt - now) / 1000))))
     throw createError({
       statusCode: 429,
-      statusMessage: 'Too many requests'
+      statusMessage: 'Too many requests',
+      data: {
+        code: LEAD_ERROR.rateLimited,
+        field: null
+      }
     })
   }
 }

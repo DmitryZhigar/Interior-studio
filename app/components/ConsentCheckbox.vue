@@ -2,16 +2,25 @@
 const { t } = useLocale()
 const model = defineModel<boolean>({ required: true })
 const inputId = useId()
+
+defineProps<{
+  invalid?: boolean
+  errorId?: string
+}>()
 </script>
 
 <template>
-  <div class="flex items-start gap-3 text-caption text-ivory-muted">
+  <div
+    class="flex items-start gap-3 text-caption text-ivory-muted"
+    :class="{ 'consent--error': invalid }"
+  >
     <input
       :id="inputId"
       v-model="model"
       type="checkbox"
-      required
       class="mt-0.5 h-4 w-4 shrink-0 accent-[#C6A47A]"
+      :aria-invalid="invalid ? 'true' : undefined"
+      :aria-describedby="invalid && errorId ? errorId : undefined"
     >
     <p>
       <label
