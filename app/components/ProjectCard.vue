@@ -39,7 +39,6 @@ const aspectClass = computed(() => ({
   <NuxtLink
     :to="`/projects/${project.slug}`"
     class="project-card group block focus-visible:outline-none"
-    data-cursor="view"
   >
     <div
       :class="[
