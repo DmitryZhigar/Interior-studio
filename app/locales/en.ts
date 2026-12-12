@@ -125,6 +125,14 @@ export default {
     text: 'Thank you! We have received your request and will be in touch shortly.',
     close: 'Close'
   },
+  leadForm: {
+    invalid_name: 'Enter your name',
+    invalid_phone: 'Enter a valid phone number',
+    invalid_email: 'Enter a valid email address',
+    invalid_message: 'Tell us a little about the project',
+    consent_required: 'Confirm your consent to the processing of personal data',
+    rate_limited: 'Too many submissions. Please try again in a few minutes.'
+  },
   studio: {
     eyebrow: 'About the studio',
     titleLine1: 'Creating',
