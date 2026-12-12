@@ -191,19 +191,133 @@
   }
 }
 
-/* page transitions */
+/* page transitions — gentle fade and a few pixels of travel */
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.45s var(--ease-out-expo), transform 0.45s var(--ease-out-expo);
+  transition: opacity 0.55s var(--ease-out-expo), transform 0.55s var(--ease-out-expo);
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translate3d(0, 8px, 0);
 }
 
 .page-leave-to {
   opacity: 0;
+  transform: translate3d(0, -6px, 0);
+}
+
+/* ============================================================
+   Editorial motion
+   Hero parallax bleed, mount reveal, scroll reveals, reading bar.
+   Scroll reveals only hide nodes that carry .reveal-pending, which
+   the client adds after measuring — SSR / no-JS stay fully visible.
+   ============================================================ */
+.hero-parallax {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7vh;
+  bottom: -7vh;
+  will-change: transform;
+}
+
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--bg-main);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: top center;
+}
+
+.hero-media-reveal {
+  height: 100%;
+  width: 100%;
+}
+
+.scroll-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 80;
+  height: 2px;
+  pointer-events: none;
+}
+
+.scroll-progress__bar {
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent) 55%, var(--accent-light));
+}
+
+[dir='rtl'] .scroll-progress__bar {
+  transform-origin: right center;
+  background: linear-gradient(270deg, var(--accent-deep), var(--accent) 55%, var(--accent-light));
+}
+
+html.is-scroll-locked,
+html.is-scroll-locked body {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in {
+    animation: hero-in 1.05s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0s);
+  }
+
+  .hero-media-reveal {
+    animation: hero-zoom-out 1.8s var(--ease-out-expo) both;
+  }
+
+  .hero-veil {
+    animation: hero-curtain 0.8s var(--ease-out-expo) both;
+  }
+
+  .js .reveal-pending:not(.is-revealed) {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y, 1.5rem), 0);
+  }
+
+  .js .reveal-heading.reveal-pending:not(.is-revealed) {
+    --reveal-y: 1.15rem;
+  }
+
+  .js .reveal-pending.is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 1.05s var(--ease-out-expo),
+      transform 1.15s var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .js .reveal-immediate,
+  .js .reveal-immediate.is-revealed {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-in {
+  from { opacity: 0; transform: translate3d(0, 1.05rem, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes hero-zoom-out {
+  from { transform: scale(1.07); }
+  to { transform: scale(1); }
+}
+
+@keyframes hero-curtain {
+  from { opacity: 0.32; transform: scaleY(1); }
+  to { opacity: 0; transform: scaleY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -214,6 +328,12 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .hero-parallax {
+    top: 0;
+    bottom: 0;
+    will-change: auto;
   }
 }
 

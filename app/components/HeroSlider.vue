@@ -206,6 +206,8 @@ const onVisibility = () => {
 
 // ---- entrance ----
 const rootRef = ref<HTMLElement | null>(null)
+const parallaxRef = ref<HTMLElement | null>(null)
+useHeroParallax(parallaxRef)
 let ctx: gsap.Context | undefined
 
 onMounted(() => {
@@ -246,10 +248,14 @@ onBeforeUnmount(() => {
   >
     <!-- SLIDES -->
     <div
-      class="absolute inset-0 -z-10"
-      data-hero-bg
-      :aria-live="isPaused ? 'polite' : 'off'"
+      ref="parallaxRef"
+      class="hero-parallax -z-10"
     >
+      <div
+        class="absolute inset-0"
+        data-hero-bg
+        :aria-live="isPaused ? 'polite' : 'off'"
+      >
       <div
         v-for="(slide, index) in slides"
         :key="slide.key"
@@ -302,6 +308,11 @@ onBeforeUnmount(() => {
       <div class="absolute inset-0 z-[2] bg-gradient-to-t from-ink via-ink/25 to-transparent" />
       <div class="absolute inset-0 z-[2] bg-gradient-to-r rtl:bg-gradient-to-l from-ink/75 via-ink/15 to-transparent" />
       <div class="absolute inset-0 z-[2] bg-brass/[0.08] mix-blend-soft-light" />
+      </div>
+      <div
+        class="hero-veil"
+        aria-hidden="true"
+      />
     </div>
 
     <!-- CONTENT -->

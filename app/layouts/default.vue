@@ -61,6 +61,12 @@ const mainClass = computed(() => {
       aria-hidden="true"
     />
 
+    <ScrollProgress v-if="!isAdmin" />
+
+    <ClientOnly>
+      <EditorialCursor v-if="!isAdmin" />
+    </ClientOnly>
+
     <!-- Single persistent header: fixed to the viewport, not inside a
          snap or overflow container that could make it scroll away. -->
     <Navbar />

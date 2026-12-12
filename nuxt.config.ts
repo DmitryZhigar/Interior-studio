@@ -38,7 +38,7 @@ export default defineNuxtConfig({
 
   vite: {
     optimizeDeps: {
-      include: ['gsap', 'gsap/ScrollTrigger']
+      include: ['gsap']
     },
     server: {
       watch: {

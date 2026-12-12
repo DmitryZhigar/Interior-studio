@@ -177,7 +177,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div
-        v-reveal="{ stagger: true, y: 70 }"
+        v-reveal="{ stagger: true, y: 36 }"
         class="grid gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-3 xl:gap-y-0"
       >
         <div

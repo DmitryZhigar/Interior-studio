@@ -1,7 +1,8 @@
 <script setup lang="ts">
 const { t, categoryName, localized } = useLocale()
 definePageMeta({
-  middleware: 'admin'
+  middleware: 'admin',
+  pageTransition: false
 })
 
 const { data: projects, refresh } = await useFetch('/api/projects', {

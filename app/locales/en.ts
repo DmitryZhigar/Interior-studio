@@ -48,6 +48,7 @@ export default {
     projectsLessAction: 'Show less',
     empty: 'No projects in this category yet.',
     viewProject: 'View project',
+    cursorView: 'View',
     back: 'All projects',
     gallery: 'Gallery',
     aboutProject: 'About the project',

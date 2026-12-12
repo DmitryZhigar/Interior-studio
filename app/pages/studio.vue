@@ -12,6 +12,8 @@ const principles = computed(() => [
 
 const img = (id: string, w = 2000) => `https://images.unsplash.com/${id}?q=80&w=${w}&auto=format&fit=crop`
 const heroImage = img('photo-1511818966892-d7d671e672a2')
+const parallaxRef = ref<HTMLElement | null>(null)
+useHeroParallax(parallaxRef)
 </script>
 
 <!-- Studio page: screen 1 mirrors the home hero (photo + scrims, principles on the right),
@@ -20,7 +22,7 @@ const heroImage = img('photo-1511818966892-d7d671e672a2')
   <div>
     <!-- SCREEN 1 — hero-style: title, intro + three principles -->
     <section class="snap-block snap-block--studio relative isolate flex flex-col overflow-hidden">
-      <div class="absolute inset-0 -z-10">
+      <div ref="parallaxRef" class="hero-parallax -z-10">
         <img :src="heroImage" alt="" class="studio-hero__img h-full w-full object-cover">
         <!-- same scrims as the home hero -->
         <div class="absolute inset-0 bg-ink/5" />

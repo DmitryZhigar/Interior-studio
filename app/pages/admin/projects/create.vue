@@ -4,7 +4,8 @@ import { ref } from 'vue'
 const router = useRouter()
 const { data: categories } = await useFetch('/api/categories')
 definePageMeta({
-  middleware: 'admin'
+  middleware: 'admin',
+  pageTransition: false
 })
 
 const form = ref({

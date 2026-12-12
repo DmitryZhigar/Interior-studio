@@ -48,6 +48,7 @@ export default {
     projectsLessAction: 'הצג פחות',
     empty: 'עדיין אין פרויקטים בקטגוריה זו.',
     viewProject: 'לצפייה בפרויקט',
+    cursorView: 'צפייה',
     back: 'כל הפרויקטים',
     gallery: 'גלריה',
     aboutProject: 'על הפרויקט',

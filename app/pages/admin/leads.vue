@@ -2,7 +2,8 @@
 const { t, currentLocale } = useLocale()
 
 definePageMeta({
-  middleware: 'admin'
+  middleware: 'admin',
+  pageTransition: false
 })
 
 useHead(() => ({ title: `${t('admin.leads.title')} — ${t('admin.eyebrow')}` }))

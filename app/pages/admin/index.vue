@@ -1,7 +1,8 @@
 <script setup lang="ts">
 const { t } = useLocale()
 definePageMeta({
-  middleware: 'admin'
+  middleware: 'admin',
+  pageTransition: false
 })
 </script>
 <template>

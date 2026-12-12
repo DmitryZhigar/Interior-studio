@@ -39,6 +39,7 @@ const aspectClass = computed(() => ({
   <NuxtLink
     :to="`/projects/${project.slug}`"
     class="project-card group block focus-visible:outline-none"
+    data-cursor="view"
   >
     <div
       :class="[
@@ -51,7 +52,7 @@ const aspectClass = computed(() => ({
         :alt="title"
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-cover transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.07] motion-reduce:group-hover:scale-100"
+        class="h-full w-full object-cover transition-transform duration-[1800ms] ease-out-expo group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         @error="imageFailed = true"
       >
 
@@ -68,7 +69,7 @@ const aspectClass = computed(() => ({
 
       <!-- reveal CTA -->
       <span class="absolute bottom-5 left-5 right-5 flex items-center justify-between text-caption font-medium uppercase tracking-[0.18em] text-ivory">
-        <span class="translate-y-3 opacity-0 transition-all duration-700 ease-out-expo group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+        <span class="translate-y-2 opacity-0 transition-all duration-1000 ease-out-expo group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
           {{ t('ui.viewProject') }}
         </span>
         <span
