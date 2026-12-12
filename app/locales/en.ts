@@ -120,6 +120,11 @@ export default {
     close: 'Close',
     message: 'Cost estimate request from the home page.'
   },
+  leadSuccess: {
+    title: 'Request sent',
+    text: 'Thank you! We have received your request and will be in touch shortly.',
+    close: 'Close'
+  },
   studio: {
     eyebrow: 'About the studio',
     titleLine1: 'Creating',

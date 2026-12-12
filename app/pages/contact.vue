@@ -215,14 +215,6 @@ const sendRequest = async () => {
               </button>
 
               <p
-                v-if="success"
-                class="text-caption text-brass-light"
-                role="status"
-              >
-                {{ t('contact.success') }}
-              </p>
-
-              <p
                 v-if="errorMessage"
                 class="text-caption text-red-400"
                 role="alert"
@@ -234,6 +226,11 @@ const sendRequest = async () => {
         </div>
       </div>
     </div>
+
+    <LeadSuccessModal
+      :open="success"
+      @close="success = false"
+    />
   </section>
 </template>
 
