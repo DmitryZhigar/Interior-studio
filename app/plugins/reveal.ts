@@ -1,83 +1,35 @@
 import type { Directive } from 'vue'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { bindReveal, refreshReveals, unbindReveal, type RevealOptions } from '~/composables/useReveal'
 
 /**
- * v-reveal — reveal-on-scroll powered by GSAP ScrollTrigger.
+ * v-reveal — IntersectionObserver reveal.
  *
- *   <section v-reveal>                       fades/slides the element itself
- *   <div v-reveal="{ stagger: true }">       animates children marked [data-reveal]
- *   <div v-reveal="{ y: 60, delay: .2 }">    custom offset / delay
+ *   <section v-reveal>                       soft translate + fade
+ *   <div v-reveal="{ stagger: true }">       children marked [data-reveal]
+ *   <div v-reveal="{ y: 36, delay: 0.12 }">  custom travel / delay
  *
- * Respects prefers-reduced-motion (content is simply shown).
- * Registered universally so SSR renders the markup untouched.
+ * SSR, no-JS and prefers-reduced-motion all render the content visible.
+ * Nodes already in or above the viewport are revealed immediately.
  */
-type RevealOptions = {
-  stagger?: boolean
-  y?: number
-  delay?: number
-  duration?: number
-}
-
-type RevealEl = HTMLElement & { __reveal?: { kill: () => void } }
-
 export default defineNuxtPlugin((nuxtApp) => {
-  if (import.meta.client) {
-    gsap.registerPlugin(ScrollTrigger)
-  }
-
-  const directive: Directive<RevealEl, RevealOptions | undefined> = {
+  const directive: Directive<HTMLElement, RevealOptions | undefined> = {
     getSSRProps: () => ({}),
     mounted(el, binding) {
-      if (!import.meta.client) return
-
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (reduce) return
-
-      const opts = binding.value || {}
-      const targets = opts.stagger
-        ? Array.from(el.querySelectorAll<HTMLElement>('[data-reveal]'))
-        : [el]
-
-      if (!targets.length) return
-
-      const tween = gsap.fromTo(
-        targets,
-        { autoAlpha: 0, y: opts.y ?? 48 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: opts.duration ?? 1.1,
-          delay: opts.delay ?? 0,
-          ease: 'expo.out',
-          stagger: opts.stagger ? 0.12 : 0,
-          clearProps: 'transform,visibility',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 85%',
-            once: true
-          }
-        }
-      )
-
-      el.__reveal = {
-        kill: () => {
-          tween.scrollTrigger?.kill()
-          tween.kill()
-        }
-      }
+      bindReveal(el, binding.value || {})
+    },
+    updated(el, binding) {
+      bindReveal(el, binding.value || {})
     },
     unmounted(el) {
-      el.__reveal?.kill()
+      unbindReveal(el)
     }
   }
 
   nuxtApp.vueApp.directive('reveal', directive)
 
   if (import.meta.client) {
-    // refresh trigger positions once a new page has finished transitioning in
-    nuxtApp.hook('page:transition:finish', () => {
-      ScrollTrigger.refresh()
+    nuxtApp.hook('page:finish', () => {
+      requestAnimationFrame(() => refreshReveals())
     })
   }
 })

@@ -2,7 +2,8 @@
 const { t, categoryName } = useLocale()
 
 definePageMeta({
-  middleware: 'admin'
+  middleware: 'admin',
+  pageTransition: false
 })
 
 const route = useRoute()

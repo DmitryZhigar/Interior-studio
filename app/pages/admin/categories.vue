@@ -2,7 +2,8 @@
 const { t, categoryName, localized } = useLocale()
 
 definePageMeta({
-  middleware: 'admin'
+  middleware: 'admin',
+  pageTransition: false
 })
 
 const { data: categories, refresh } = await useFetch('/api/categories')

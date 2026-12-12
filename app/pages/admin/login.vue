@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ pageTransition: false })
+
 const { t } = useLocale()
 const { refresh: refreshSession } = useAdminSession()
 

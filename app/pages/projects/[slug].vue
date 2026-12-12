@@ -3,6 +3,10 @@
 const route = useRoute()
 const { t, categoryName, localized } = useLocale()
 
+const heroRef = ref<HTMLElement | null>(null)
+const parallaxRef = ref<HTMLElement | null>(null)
+useHeroParallax(parallaxRef, heroRef)
+
 const { data: project, error } = await useFetch(
  `/api/projects/by-slug/${route.params.slug}`
 )
@@ -45,55 +49,24 @@ const galleryImages = computed<string[]>(() => {
     .filter((url: string) => url && url !== coverImage) || []
 })
 
-// ---- lightbox ----
 const lightboxIndex = ref<number | null>(null)
-const lightboxImage = computed(() =>
-  lightboxIndex.value === null ? '' : galleryImages.value[lightboxIndex.value] || ''
-)
 
 const openLightbox = (index: number) => {
   lightboxIndex.value = index
 }
-
-const closeLightbox = () => {
-  lightboxIndex.value = null
-}
-
-const step = (delta: number) => {
-  if (lightboxIndex.value === null) return
-  const total = galleryImages.value.length
-  lightboxIndex.value = (lightboxIndex.value + delta + total) % total
-}
-
-const isRtl = () => import.meta.client && document.documentElement.dir === 'rtl'
-
-const onKeydown = (event: KeyboardEvent) => {
-  if (lightboxIndex.value === null) return
-  if (event.key === 'Escape') closeLightbox()
-  if (event.key === 'ArrowRight') step(isRtl() ? -1 : 1)
-  if (event.key === 'ArrowLeft') step(isRtl() ? 1 : -1)
-}
-
-watch(lightboxIndex, (value) => {
-  if (import.meta.client) {
-    document.documentElement.style.overflow = value === null ? '' : 'hidden'
-  }
-})
-
-onMounted(() => document.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => {
-  document.removeEventListener('keydown', onKeydown)
-  document.documentElement.style.overflow = ''
-})
 </script>
 
 <template>
   <div v-if="project">
     <!-- FIRST SCREEN: back link, category, title, lead + cover — all within one viewport -->
-    <section class="project-hero shell">
+    <section
+      ref="heroRef"
+      class="project-hero shell"
+    >
       <NuxtLink
         to="/projects"
-        class="group mb-6 inline-flex w-fit items-center gap-3 text-caption font-medium uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light"
+        class="hero-in group mb-6 inline-flex w-fit items-center gap-3 text-caption font-medium uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light"
+        style="--d: 0.02s"
       >
         <span
           class="rtl-mirror inline-block transition-transform duration-500 group-hover:-translate-x-1"
@@ -102,22 +75,19 @@ onBeforeUnmount(() => {
         {{ t('ui.back') }}
       </NuxtLink>
 
-      <div
-        v-reveal="{ stagger: true }"
-        class="mb-6 grid gap-5 lg:mb-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:items-end lg:gap-12"
-      >
+      <div class="mb-6 grid gap-5 lg:mb-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:items-end lg:gap-12">
         <div class="min-w-0">
           <p
             v-if="project.category"
-            class="eyebrow eyebrow--line mb-4"
-            data-reveal
+            class="hero-in eyebrow eyebrow--line mb-4"
+            style="--d: 0.08s"
           >
             {{ categoryName(project.category) }}
           </p>
 
           <h1
-            class="project-title font-display text-ivory"
-            data-reveal
+            class="hero-in project-title font-display text-ivory"
+            style="--d: 0.14s"
           >
             {{ title }}
           </h1>
@@ -125,22 +95,30 @@ onBeforeUnmount(() => {
 
         <p
           v-if="lead"
-          class="project-lead max-w-xl text-body text-ivory-muted lg:pb-1"
-          data-reveal
+          class="hero-in project-lead max-w-xl text-body text-ivory-muted lg:pb-1"
+          style="--d: 0.24s"
         >
           {{ lead }}
         </p>
       </div>
 
-      <div
-        v-reveal="{ y: 30 }"
-        class="project-cover group relative overflow-hidden bg-ink-800"
-      >
-        <img
-          :src="project.coverImage"
-          :alt="title"
-          class="absolute inset-0 h-full w-full object-cover transition-transform duration-[1600ms] ease-out-expo group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+      <div class="project-cover group relative overflow-hidden bg-ink-800">
+        <div
+          ref="parallaxRef"
+          class="hero-parallax"
         >
+          <div class="hero-media-reveal">
+            <img
+              :src="project.coverImage"
+              :alt="title"
+              class="h-full w-full object-cover transition-transform duration-[1800ms] ease-out-expo group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            >
+          </div>
+        </div>
+        <div
+          class="hero-veil"
+          aria-hidden="true"
+        />
       </div>
     </section>
 
@@ -187,11 +165,16 @@ onBeforeUnmount(() => {
         <span class="section-index__rule" />
       </div>
 
-      <div class="columns-1 gap-6 sm:columns-2 lg:columns-3">
+      <div
+        v-reveal="{ stagger: true, y: 28 }"
+        class="columns-1 gap-6 sm:columns-2 lg:columns-3"
+      >
         <button
           v-for="(image, index) in galleryImages"
           :key="`${image}-${index}`"
           type="button"
+          data-reveal
+          data-cursor="view"
           class="group relative mb-6 block w-full break-inside-avoid overflow-hidden bg-ink-800 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass"
           :aria-label="`${t('ui.openImage')} ${index + 1}`"
           @click="openLightbox(index)"
@@ -200,63 +183,17 @@ onBeforeUnmount(() => {
             :src="image"
             :alt="`${title} ${index + 1}`"
             loading="lazy"
-            class="block h-auto w-full transition-transform duration-[1400ms] ease-out-expo group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            class="block h-auto w-full transition-transform duration-[1800ms] ease-out-expo group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           >
         </button>
       </div>
     </section>
 
-    <!-- LIGHTBOX -->
-    <Teleport to="body">
-      <Transition name="lightbox">
-        <div
-          v-if="lightboxIndex !== null"
-          class="fixed inset-0 z-[150] flex items-center justify-center bg-ink/95 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          :aria-label="t('ui.gallery')"
-          @click.self="closeLightbox"
-        >
-          <img
-            :key="lightboxImage"
-            :src="lightboxImage"
-            :alt="`${title} ${lightboxIndex + 1}`"
-            class="lightbox-img max-h-[86svh] max-w-[92vw] object-contain"
-          >
-
-          <p class="absolute start-1/2 top-6 -translate-x-1/2 font-display text-h4 italic text-ivory/80 rtl:translate-x-1/2">
-            {{ lightboxIndex + 1 }} / {{ galleryImages.length }}
-          </p>
-
-          <button
-            type="button"
-            class="lightbox-btn absolute end-5 top-5"
-            :aria-label="t('estimate.close')"
-            @click="closeLightbox"
-          >
-            ✕
-          </button>
-          <button
-            v-if="galleryImages.length > 1"
-            type="button"
-            class="lightbox-btn absolute start-5 top-1/2 -translate-y-1/2"
-            :aria-label="t('ui.slider.prev')"
-            @click="step(-1)"
-          >
-            <span class="rtl-mirror inline-block">←</span>
-          </button>
-          <button
-            v-if="galleryImages.length > 1"
-            type="button"
-            class="lightbox-btn absolute end-5 top-1/2 -translate-y-1/2"
-            :aria-label="t('ui.slider.next')"
-            @click="step(1)"
-          >
-            <span class="rtl-mirror inline-block">→</span>
-          </button>
-        </div>
-      </Transition>
-    </Teleport>
+    <GalleryLightbox
+      v-model="lightboxIndex"
+      :images="galleryImages"
+      :title="title"
+    />
   </div>
 </template>
 
@@ -283,10 +220,9 @@ onBeforeUnmount(() => {
 /* Small / short screens: cover keeps a pleasant ratio and the page simply scrolls. */
 .project-cover { aspect-ratio: 16 / 10; }
 
-/* Desktop: the first screen is exactly one viewport — the cover takes whatever height is left. */
-/* The image is absolutely positioned, so it never stretches or leaves a gap: the box size
-   comes only from the layout and the photo is always cropped with object-fit: cover. */
-.project-cover img { object-fit: cover; }
+/* Desktop: the first screen is exactly one viewport — the cover takes whatever height is left.
+   The photo sits in an absolutely positioned parallax layer and is cropped with object-fit. */
+.project-cover img { object-fit: cover; height: 100%; width: 100%; }
 
 @media (min-width: 1024px) and (min-height: 600px) {
   /* min-height (not height): on short or zoomed screens the first screen grows a little
@@ -308,27 +244,4 @@ onBeforeUnmount(() => {
   .project-lead { -webkit-line-clamp: 4; }
 }
 
-.lightbox-btn {
-  display: grid;
-  height: 3rem;
-  width: 3rem;
-  place-items: center;
-  border-radius: 9999px;
-  border: 1px solid rgba(198, 164, 122, 0.5);
-  color: #DCC3A1;
-  background: rgba(18, 16, 14, 0.5);
-  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
-}
-.lightbox-btn:hover { background: #C6A47A; color: #12100E; border-color: #C6A47A; }
-
-.lightbox-enter-active,
-.lightbox-leave-active { transition: opacity 0.35s ease; }
-.lightbox-enter-from,
-.lightbox-leave-to { opacity: 0; }
-
-.lightbox-img { animation: lightbox-in 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-@keyframes lightbox-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .lightbox-img { animation: none; }
-}
 </style>

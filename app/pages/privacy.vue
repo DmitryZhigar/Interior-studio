@@ -10,7 +10,7 @@ const sections = ['who', 'collect', 'cookies', 'analytics', 'share', 'retention'
       <p class="eyebrow eyebrow--line mb-5">
         {{ t('privacy.eyebrow') }}
       </p>
-      <h1 class="heading-2 text-ivory">
+      <h1 v-reveal class="heading-2 text-ivory">
         {{ t('privacy.title') }}
       </h1>
       <p class="mt-8 text-lead text-ivory/85">
@@ -22,7 +22,7 @@ const sections = ['who', 'collect', 'cookies', 'analytics', 'share', 'retention'
           v-for="key in sections"
           :key="key"
         >
-          <h2 class="mb-4 font-display text-h3 text-ivory">
+          <h2 v-reveal class="mb-4 font-display text-h3 text-ivory">
             {{ t(`privacy.${key}Title`) }}
           </h2>
           <p class="whitespace-pre-line text-body text-ivory-muted">

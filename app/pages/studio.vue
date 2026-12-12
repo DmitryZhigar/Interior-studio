@@ -12,6 +12,8 @@ const principles = computed(() => [
 
 const heroSrc = '/images/studio-hero.webp'
 const heroSrcset = '/images/studio-hero-960.webp 960w, /images/studio-hero.webp 1560w'
+const parallaxRef = ref<HTMLElement | null>(null)
+useHeroParallax(parallaxRef)
 </script>
 
 <!-- Studio page: screen 1 mirrors the home hero (photo + scrims, principles on the right),
@@ -20,7 +22,7 @@ const heroSrcset = '/images/studio-hero-960.webp 960w, /images/studio-hero.webp 
   <div>
     <!-- SCREEN 1 — hero-style: title, intro + three principles -->
     <section class="snap-block snap-block--studio relative isolate flex flex-col overflow-hidden">
-      <div class="absolute inset-0 -z-10">
+      <div ref="parallaxRef" class="hero-parallax -z-10">
         <img
           :src="heroSrc"
           :srcset="heroSrcset"

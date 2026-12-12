@@ -3,7 +3,8 @@
 const { t, localized, categoryName } = useLocale()
 
 definePageMeta({
-  middleware: 'admin'
+  middleware: 'admin',
+  pageTransition: false
 })
 
 useHead(() => ({ title: `${t('admin.slider.title')} — ${t('admin.eyebrow')}` }))

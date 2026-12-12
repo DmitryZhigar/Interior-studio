@@ -150,7 +150,7 @@ const toggleExpanded = async () => {
 
         <div
           v-if="previewProjects.length"
-          v-reveal="{ stagger: true, y: 40 }"
+          v-reveal="{ stagger: true, y: 32 }"
           class="portfolio-grid grid min-h-0 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3"
         >
           <div

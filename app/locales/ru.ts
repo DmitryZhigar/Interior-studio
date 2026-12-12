@@ -48,6 +48,7 @@ export default {
     projectsLessAction: 'Свернуть',
     empty: 'В этой категории пока нет проектов.',
     viewProject: 'Смотреть проект',
+    cursorView: 'Смотреть',
     back: 'Все проекты',
     gallery: 'Галерея',
     aboutProject: 'О проекте',
