@@ -31,8 +31,10 @@ export default <Partial<Config>>{
         }
       },
       fontFamily: {
-        display: ['"Cormorant Garamond"', '"Cormorant"', 'Georgia', '"Times New Roman"', 'serif'],
-        sans: ['Manrope', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif']
+        // Stacks live in fonts.css so the raw font-family rules share them.
+        // Noto faces sit first; their unicode-range skips Latin and Cyrillic.
+        display: 'var(--font-display)',
+        sans: 'var(--font-sans)'
       },
       fontSize: {
         // Fluid type scale (ratio ≈ 1.25 on mobile → ≈ 1.414 on desktop)

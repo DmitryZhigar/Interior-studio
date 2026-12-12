@@ -10,8 +10,8 @@ const principles = computed(() => [
   { title: t('studio.statementLine3'), text: t('ui.principle3') }
 ])
 
-const img = (id: string, w = 2000) => `https://images.unsplash.com/${id}?q=80&w=${w}&auto=format&fit=crop`
-const heroImage = img('photo-1511818966892-d7d671e672a2')
+const heroSrc = '/images/studio-hero.webp'
+const heroSrcset = '/images/studio-hero-960.webp 960w, /images/studio-hero.webp 1560w'
 const parallaxRef = ref<HTMLElement | null>(null)
 useHeroParallax(parallaxRef)
 </script>
@@ -23,7 +23,17 @@ useHeroParallax(parallaxRef)
     <!-- SCREEN 1 — hero-style: title, intro + three principles -->
     <section class="snap-block snap-block--studio relative isolate flex flex-col overflow-hidden">
       <div ref="parallaxRef" class="hero-parallax -z-10">
-        <img :src="heroImage" alt="" class="studio-hero__img h-full w-full object-cover">
+        <img
+          :src="heroSrc"
+          :srcset="heroSrcset"
+          sizes="100vw"
+          alt=""
+          width="1560"
+          height="1040"
+          decoding="async"
+          fetchpriority="high"
+          class="studio-hero__img h-full w-full object-cover"
+        >
         <!-- same scrims as the home hero -->
         <div class="absolute inset-0 bg-ink/5" />
         <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/25 to-transparent" />

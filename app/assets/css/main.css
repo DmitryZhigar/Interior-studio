@@ -30,6 +30,27 @@
 }
 
 @layer base {
+  /* Hide the painted scrollbar on the document and on every scrollable
+     container (menus, dialogs, text fields). Wheel, trackpad, touch and
+     keyboard scrolling stay intact — only the bar is removed.
+     Firefox: scrollbar-width. Legacy Edge: -ms-overflow-style.
+     Chromium / Safari: ::-webkit-scrollbar. */
+  html,
+  body,
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+    background: transparent;
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -349,18 +370,6 @@ html.snap-portfolio {
   scroll-behavior: smooth;
   /* small / short screens: gentle snapping only, nothing is ever clipped */
   scroll-snap-type: y proximity;
-  /* hide the visible scrollbar, scrolling itself still works */
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-html.snap-home::-webkit-scrollbar,
-html.snap-home body::-webkit-scrollbar,
-html.snap-portfolio::-webkit-scrollbar,
-html.snap-portfolio body::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
 }
 
 @media (min-width: 1024px) and (min-height: 640px) {
@@ -675,7 +684,7 @@ html.snap-home.snap-home-open {
   border-radius: 0;
   background: transparent;
   padding: 0.6rem 0 0.75rem;
-  font-family: Manrope, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 1rem;
   color: #EDE6DB;
   outline: none;
