@@ -11,6 +11,8 @@ const parseCategoryId = (value: unknown) => {
 }
 
 export default defineEventHandler(async (event) => {
+  requireAdmin(event)
+
 
   const id = Number(event.context.params?.id)
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-const router = useRouter()
 const { t } = useLocale()
+const { refresh: refreshSession } = useAdminSession()
 
 useHead(() => ({ title: t('meta.login') }))
 
@@ -22,6 +22,7 @@ const signIn = async () => {
       body: form.value
     })
 
+    await refreshSession()
     await navigateTo('/admin/')
 
   } catch {

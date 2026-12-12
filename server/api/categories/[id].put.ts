@@ -4,6 +4,8 @@ import { sanitizeTranslations } from '~~/server/utils/translations'
 // Update a category's name/description (Russian base) and its EN/HE/KA translations.
 // The slug is kept as is so existing links and filters stay stable.
 export default defineEventHandler(async (event) => {
+  requireAdmin(event)
+
   const id = Number(event.context.params?.id)
   const body = await readBody(event)
   const name = String(body.name ?? '').trim()

@@ -1,41 +1,28 @@
-import { serialize } from 'cookie'
-
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
   const config = useRuntimeConfig()
 
-  const adminLogin = process.env.ADMIN_LOGIN || config.adminLogin
-  const adminPassword = process.env.ADMIN_PASSWORD || config.adminPassword
-  const adminSessionSecret = process.env.ADMIN_SESSION_SECRET || config.adminSessionSecret
+  const adminLogin = String(process.env.ADMIN_LOGIN || config.adminLogin || '')
+  const adminPassword = String(process.env.ADMIN_PASSWORD || config.adminPassword || '')
 
-  if (!adminLogin || !adminPassword || !adminSessionSecret) {
+  if (!adminLogin || !adminPassword) {
     throw createError({
       statusCode: 500,
       statusMessage: 'Admin credentials are not configured'
     })
   }
 
-  if (
-    body.login !== adminLogin ||
-    body.password !== adminPassword
-  ) {
+  const login = typeof body?.login === 'string' ? body.login : ''
+  const password = typeof body?.password === 'string' ? body.password : ''
+
+  if (!safeEqualString(login, adminLogin) || !safeEqualString(password, adminPassword)) {
     throw createError({
       statusCode: 401,
       statusMessage: 'Invalid credentials'
     })
   }
 
-  setHeader(event, 'Set-Cookie', serialize(
-    'admin-auth',
-    adminSessionSecret,
-    {
-      httpOnly: false,
-      path: '/',
-      sameSite: 'strict',
-      secure: false,
-      maxAge: 60 * 60 * 24 * 7
-    }
-  ))
+  setAdminCookie(event)
 
   return {
     success: true
