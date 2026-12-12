@@ -1,8 +1,14 @@
 import prisma from '../utils/prisma'
 
-export default defineEventHandler(async () => {
+// Demo content for local development only. Public GET /api/seed is gone;
+// this POST still requires an admin session and refuses to run in production.
+export default defineEventHandler(async (event) => {
+  if (process.env.NODE_ENV === 'production') {
+    throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  }
 
-  // categories
+  requireAdmin(event)
+
   const hotel = await prisma.category.create({
     data: {
       name: 'Отель',
@@ -27,7 +33,6 @@ export default defineEventHandler(async () => {
     },
   })
 
-  // projects
   await prisma.project.createMany({
     data: [
       {
@@ -43,7 +48,6 @@ export default defineEventHandler(async () => {
           'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1200&auto=format&fit=crop',
         categoryId: hotel.id,
       },
-
       {
         title: 'Современное рабочее пространство',
         slug: 'modern-office',
@@ -57,7 +61,6 @@ export default defineEventHandler(async () => {
           'https://images.unsplash.com/photo-1497366754035-f200968a6e72?q=80&w=1200&auto=format&fit=crop',
         categoryId: office.id,
       },
-
       {
         title: 'Частная вилла',
         slug: 'private-villa',

@@ -1,6 +1,8 @@
 import prisma from '~~/server/utils/prisma'
 
 export default defineEventHandler(async (event) => {
+  requireAdmin(event)
+
 
   const body = await readBody(event)
 

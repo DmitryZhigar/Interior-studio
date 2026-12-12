@@ -19,6 +19,8 @@ const getPrismaErrorCode = (error: unknown) =>
     : ''
 
 export default defineEventHandler(async (event) => {
+  requireAdmin(event)
+
   const body = await readBody(event)
   const name = String(body.name ?? '').trim()
   const description = String(body.description ?? '').trim()

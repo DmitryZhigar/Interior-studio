@@ -13,6 +13,8 @@ const getPrismaErrorCode = (error: unknown) =>
     : ''
 
 export default defineEventHandler(async (event) => {
+  requireAdmin(event)
+
 
   const formData = await readMultipartFormData(event)
 

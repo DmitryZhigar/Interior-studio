@@ -1,11 +1,11 @@
 <script setup lang="ts">
 const route = useRoute()
-const { t, phoneNumber, phoneHref } = useLocale()
+const { t, phoneNumber, phoneHref, locales, currentLocale, setLocale } = useLocale()
+const { isAuthenticated, refresh: refreshSession } = useAdminSession()
 
-const authAdmin = useCookie('admin-auth')
-const isAuthenticated = computed(() => !!authAdmin.value)
 const isOpen = ref(false)
 const isScrolled = ref(false)
+let lockedScrollY = 0
 
 const links = computed(() => [
   { to: '/', label: t('nav.home'), active: route.path === '/' },
@@ -21,11 +21,46 @@ const onScroll = () => {
   isScrolled.value = window.scrollY > 24
 }
 
+const closeMenu = () => {
+  isOpen.value = false
+}
+
 const logout = async () => {
-  authAdmin.value = null
   isOpen.value = false
 
+  try {
+    await $fetch('/api/logout', { method: 'POST' })
+  } catch {
+    // the cookie clear is best-effort; the session check below still updates the header
+  }
+
+  await refreshSession()
   await navigateTo('/admin/login')
+}
+
+const lockScroll = (open: boolean) => {
+  const root = document.documentElement
+
+  if (open) {
+    lockedScrollY = window.scrollY
+    root.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
+    document.body.style.position = 'fixed'
+    document.body.style.top = `-${lockedScrollY}px`
+    document.body.style.left = '0'
+    document.body.style.right = '0'
+    document.body.style.width = '100%'
+    return
+  }
+
+  root.style.overflow = ''
+  document.body.style.overflow = ''
+  document.body.style.position = ''
+  document.body.style.top = ''
+  document.body.style.left = ''
+  document.body.style.right = ''
+  document.body.style.width = ''
+  window.scrollTo(0, lockedScrollY)
 }
 
 watch(() => route.fullPath, () => {
@@ -33,37 +68,51 @@ watch(() => route.fullPath, () => {
 })
 
 watch(isOpen, (open) => {
-  if (import.meta.client) {
-    document.documentElement.style.overflow = open ? 'hidden' : ''
-  }
+  if (import.meta.client) lockScroll(open)
 })
 
 const onKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') isOpen.value = false
 }
 
+const onViewportChange = () => {
+  if (window.matchMedia('(min-width: 1280px)').matches) isOpen.value = false
+}
+
 onMounted(() => {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onViewportChange)
   document.addEventListener('keydown', onKeydown)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('resize', onViewportChange)
   document.removeEventListener('keydown', onKeydown)
-  document.documentElement.style.overflow = ''
+  if (isOpen.value) lockScroll(false)
 })
 </script>
 
 <template>
   <header
     :class="[
-      'fixed left-0 top-0 z-50 w-full transition-[background-color,border-color,backdrop-filter] duration-500',
-      isSolid
-        ? 'border-b border-[var(--border-color)] bg-ink/80 backdrop-blur-xl'
-        : 'border-b border-transparent bg-gradient-to-b from-black/50 to-transparent'
+      'fixed left-0 top-0 z-50 w-full',
+      isSolid ? 'border-b border-[var(--border-color)]' : 'border-b border-transparent'
     ]"
   >
+    <!-- Blur lives on this layer, not on <header>. backdrop-filter would make the
+         header the containing block for a fixed descendant and collapse the menu. -->
+    <div
+      aria-hidden="true"
+      :class="[
+        'pointer-events-none absolute inset-0 -z-10 transition-[background-color,backdrop-filter] duration-500',
+        isSolid
+          ? 'bg-ink/80 backdrop-blur-xl'
+          : 'bg-gradient-to-b from-black/50 to-transparent'
+      ]"
+    />
+
     <div class="shell">
       <div class="grid h-[var(--header-h)] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 xl:grid-cols-[1fr_auto_1fr]">
         <!-- BRAND + PHONE -->
@@ -73,8 +122,9 @@ onBeforeUnmount(() => {
             class="group flex shrink-0 items-baseline gap-1"
             dir="ltr"
             :aria-label="t('nav.homeAria')"
+            @click="closeMenu"
           >
-            <span class="font-display text-[1.75rem] font-medium leading-none tracking-[0.12em] text-ivory">
+            <span class="font-display text-[1.35rem] font-medium leading-none tracking-[0.12em] text-ivory min-[380px]:text-[1.75rem]">
               INTERIOR
             </span>
             <span
@@ -115,7 +165,7 @@ onBeforeUnmount(() => {
             {{ phoneNumber }}
           </a>
 
-          <LanguageSwitcher />
+          <LanguageSwitcher v-show="!isOpen" class="hidden sm:block" />
 
           <div class="hidden items-center gap-6 text-eyebrow font-medium uppercase xl:flex">
             <NuxtLink
@@ -164,16 +214,19 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
+  </header>
 
-    <!-- MOBILE MENU -->
+  <!-- Teleported to body so it is not a fixed descendant of the blurred header.
+       Height is the viewport below the bar, not top+bottom inside that header. -->
+  <Teleport to="body">
     <Transition name="menu">
       <div
         v-if="isOpen"
         id="mobile-menu"
-        class="fixed inset-x-0 bottom-0 top-[var(--header-h)] overflow-y-auto border-t border-[var(--border-color)] bg-ink xl:hidden"
+        class="fixed inset-x-0 top-[var(--header-h)] z-40 h-[calc(100dvh-var(--header-h))] overflow-y-auto overscroll-contain border-t border-[var(--border-color)] bg-ink xl:hidden"
       >
         <nav
-          class="shell flex flex-col py-10"
+          class="shell flex min-h-full flex-col py-8"
           :aria-label="t('nav.mobileNav')"
         >
           <NuxtLink
@@ -183,6 +236,7 @@ onBeforeUnmount(() => {
             :aria-current="link.active ? 'page' : undefined"
             class="menu-item group flex items-baseline gap-5 border-b border-[var(--border-color)] py-5"
             :style="{ transitionDelay: `${80 + index * 60}ms` }"
+            @click="closeMenu"
           >
             <span class="font-display text-h4 italic text-brass">0{{ index + 1 }}</span>
             <span
@@ -192,10 +246,36 @@ onBeforeUnmount(() => {
             </span>
           </NuxtLink>
 
-          <div class="mt-10 flex flex-col gap-4 text-body text-ivory-muted">
+          <div class="mt-8">
+            <p class="eyebrow mb-4">
+              {{ t('nav.language') }}
+            </p>
+            <div
+              class="grid grid-cols-2 gap-2"
+              dir="ltr"
+            >
+              <button
+                v-for="item in locales"
+                :key="item.code"
+                type="button"
+                class="flex items-center justify-between gap-3 border px-4 py-3 text-start text-caption transition-colors"
+                :class="item.code === currentLocale.code
+                  ? 'border-brass text-brass-light'
+                  : 'border-[var(--border-color)] text-ivory-muted hover:border-[var(--border-strong)] hover:text-ivory'"
+                :aria-pressed="item.code === currentLocale.code"
+                @click="setLocale(item.code)"
+              >
+                <span>{{ item.name }}</span>
+                <span class="text-xs font-semibold tracking-[0.14em]">{{ item.label }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-col gap-4 text-body text-ivory-muted">
             <NuxtLink
               v-if="isAuthenticated"
               to="/admin/"
+              @click="closeMenu"
             >
               {{ t('nav.manage') }}
             </NuxtLink>
@@ -212,6 +292,7 @@ onBeforeUnmount(() => {
             <NuxtLink
               v-else
               to="/admin/login"
+              @click="closeMenu"
             >
               {{ t('nav.login') }}
             </NuxtLink>
@@ -219,6 +300,7 @@ onBeforeUnmount(() => {
             <a
               :href="phoneHref"
               class="text-brass-light"
+              dir="ltr"
             >
               {{ phoneNumber }}
             </a>
@@ -226,7 +308,7 @@ onBeforeUnmount(() => {
         </nav>
       </div>
     </Transition>
-  </header>
+  </Teleport>
 </template>
 
 <style scoped>

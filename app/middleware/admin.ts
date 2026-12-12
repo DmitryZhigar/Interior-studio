@@ -1,13 +1,13 @@
-export default defineNuxtRouteMiddleware((to, from) => {
+export default defineNuxtRouteMiddleware(async () => {
+  const requestFetch = useRequestFetch()
 
-  if (process.server) {
+  try {
+    const session = await requestFetch<{ authenticated: boolean }>('/api/admin/me')
 
-    const auth = useCookie('admin-auth')
-
-    if (!auth.value) {
+    if (!session?.authenticated) {
       return navigateTo('/admin/login')
     }
-
+  } catch {
+    return navigateTo('/admin/login')
   }
-
 })

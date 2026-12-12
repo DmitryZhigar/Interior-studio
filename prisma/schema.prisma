@@ -96,3 +96,35 @@ model HeroSlide {
 
   @@index([position])
 }
+
+// Contact-form and estimate-form submissions. Stored before the notification email
+// is attempted, so a mail failure does not lose the lead.
+model Lead {
+
+  id Int @id @default(autoincrement())
+
+  name String
+
+  email String?
+
+  phone String?
+
+  message String @default("")
+
+  // new | processed
+  status String @default("new")
+
+  // pending | sent | failed | skipped
+  emailStatus String @default("pending")
+
+  emailError String?
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+
+  @@index([status])
+
+}
