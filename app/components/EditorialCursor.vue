@@ -25,6 +25,9 @@ let my = 0
 let cx = 0
 let cy = 0
 let hasPointer = false
+// True only while the pointer is over the page. A viewport exit clears it
+// without forgetting `hasPointer`, so the ring can reappear on the way back.
+let pointerInside = false
 let listening = false
 let lastTime = 0
 let fineMq: MediaQueryList | null = null
@@ -92,10 +95,23 @@ const restoreMemory = () => {
   cx = mx
   cy = my
   hasPointer = true
+  pointerInside = true
   visible.value = true
   const hit = document.elementFromPoint(mx, my)
   if (hit) syncTarget(hit)
   placeAtPointer()
+}
+
+const pointInsideViewport = (x: number, y: number) =>
+  x >= 0 && y >= 0 && x < window.innerWidth && y < window.innerHeight
+
+const revealAt = (x: number, y: number) => {
+  hasPointer = true
+  pointerInside = true
+  cx = x
+  cy = y
+  visible.value = true
+  writeTransform(x, y)
 }
 
 const onMove = (event: PointerEvent) => {
@@ -103,15 +119,32 @@ const onMove = (event: PointerEvent) => {
   mx = event.clientX
   my = event.clientY
   remember(mx, my)
-  if (!hasPointer) {
+  // Leaving the window hides the ring but keeps `hasPointer`, so the first
+  // move back in must reveal it too — not only the very first move.
+  if (!hasPointer || !visible.value) {
     hasPointer = true
     cx = mx
     cy = my
     visible.value = true
     writeTransform(mx, my)
   }
+  pointerInside = true
   syncTarget(event.target)
   kick()
+}
+
+// Re-entry is not always paired with a pointermove (the pointer can already
+// be resting inside when the window is shown again).
+const onEnterWindow = (event: PointerEvent) => {
+  if (event.pointerType === 'touch') return
+  const x = event.clientX
+  const y = event.clientY
+  if (!pointInsideViewport(x, y)) return
+  mx = x
+  my = y
+  remember(mx, my)
+  revealAt(x, y)
+  syncTarget(event.target)
 }
 
 // `mouseout` bubbles, and route transitions remove the element under the
@@ -122,8 +155,37 @@ const onLeaveWindow = (event: MouseEvent) => {
   if (next instanceof Node && document.documentElement.contains(next)) return
   const x = event.clientX
   const y = event.clientY
-  if (x > 0 && y > 0 && x < window.innerWidth && y < window.innerHeight) return
+  if (pointInsideViewport(x, y)) return
+  pointerInside = false
   visible.value = false
+}
+
+// Focus and tab visibility are not viewport exits. Hiding on `blur` or
+// `visibilitychange` sticks the ring at opacity 0 when the pointer is still
+// over the page and the browser does not emit a later pointermove.
+const revealIfPointerInside = () => {
+  if (!listening || !allowed() || !hasPointer) return
+  // After alt-tab the browser often skips pointermove. `:hover` on the
+  // document is the signal that the pointer is already over the page.
+  const hovering = document.documentElement.matches(':hover')
+  if (!pointerInside && !hovering) return
+  pointerInside = true
+  visible.value = true
+  placeAtPointer()
+}
+
+const onVisibility = () => {
+  if (document.hidden) return
+  revealIfPointerInside()
+}
+
+const onBlur = () => {
+  if (pointerInside) return
+  visible.value = false
+}
+
+const onFocus = () => {
+  revealIfPointerInside()
 }
 
 const clearHover = () => {
@@ -136,11 +198,16 @@ const stop = () => {
     listening = false
     window.removeEventListener('pointermove', onMove)
     document.documentElement.removeEventListener('pointerleave', onLeaveWindow)
+    document.documentElement.removeEventListener('pointerenter', onEnterWindow)
+    document.removeEventListener('visibilitychange', onVisibility)
+    window.removeEventListener('blur', onBlur)
+    window.removeEventListener('focus', onFocus)
   }
   if (raf) cancelAnimationFrame(raf)
   raf = 0
   lastTime = 0
   hasPointer = false
+  pointerInside = false
   visible.value = false
   clearHover()
   document.documentElement.classList.remove('editorial-cursor')
@@ -151,6 +218,10 @@ const start = () => {
   listening = true
   window.addEventListener('pointermove', onMove, { passive: true })
   document.documentElement.addEventListener('pointerleave', onLeaveWindow)
+  document.documentElement.addEventListener('pointerenter', onEnterWindow)
+  document.addEventListener('visibilitychange', onVisibility)
+  window.addEventListener('blur', onBlur)
+  window.addEventListener('focus', onFocus)
 }
 
 const allowed = () =>
@@ -172,6 +243,9 @@ const apply = () => {
 
 const restoreAfterNavigation = () => {
   if (!listening || !hasPointer || !allowed()) return
+  // Clicking a link means the pointer is on the page. Put the ring back
+  // even if a transition briefly fired a leave on the outgoing tree.
+  pointerInside = true
   visible.value = true
   clearHover()
   const hit = document.elementFromPoint(mx, my)
@@ -200,6 +274,7 @@ watch(() => route.fullPath, async () => {
   clearHover()
   apply()
   if (!keep || !allowed()) return
+  pointerInside = true
   visible.value = true
   placeAtPointer()
   await nextTick()
