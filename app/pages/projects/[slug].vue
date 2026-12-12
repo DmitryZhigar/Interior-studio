@@ -174,7 +174,6 @@ const openLightbox = (index: number) => {
           :key="`${image}-${index}`"
           type="button"
           data-reveal
-          data-cursor="view"
           class="group relative mb-6 block w-full break-inside-avoid overflow-hidden bg-ink-800 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass"
           :aria-label="`${t('ui.openImage')} ${index + 1}`"
           @click="openLightbox(index)"

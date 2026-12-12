@@ -7,4 +7,7 @@ useOptionalAnalytics()
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <ClientOnly>
+    <EditorialCursor />
+  </ClientOnly>
 </template>

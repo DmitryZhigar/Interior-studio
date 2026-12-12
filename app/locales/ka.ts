@@ -48,7 +48,6 @@ export default {
     projectsLessAction: 'ნაკლების ნახვა',
     empty: 'ამ კატეგორიაში პროექტები ჯერ არ არის.',
     viewProject: 'პროექტის ნახვა',
-    cursorView: 'ნახვა',
     back: 'ყველა პროექტი',
     gallery: 'გალერეა',
     aboutProject: 'პროექტის შესახებ',

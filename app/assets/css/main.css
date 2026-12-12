@@ -230,7 +230,7 @@
 
 /* ============================================================
    Editorial motion
-   Hero parallax bleed, mount reveal, scroll reveals, reading bar.
+   Hero parallax bleed, mount reveal, and scroll reveals.
    Scroll reveals only hide nodes that carry .reveal-pending, which
    the client adds after measuring — SSR / no-JS stay fully visible.
    ============================================================ */
@@ -256,29 +256,6 @@
 .hero-media-reveal {
   height: 100%;
   width: 100%;
-}
-
-.scroll-progress {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  z-index: 80;
-  height: 2px;
-  pointer-events: none;
-}
-
-.scroll-progress__bar {
-  height: 100%;
-  width: 100%;
-  transform: scaleX(0);
-  transform-origin: left center;
-  will-change: transform;
-  background: linear-gradient(90deg, var(--accent-deep), var(--accent) 55%, var(--accent-light));
-}
-
-[dir='rtl'] .scroll-progress__bar {
-  transform-origin: right center;
-  background: linear-gradient(270deg, var(--accent-deep), var(--accent) 55%, var(--accent-light));
 }
 
 html.is-scroll-locked,

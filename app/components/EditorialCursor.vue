@@ -1,16 +1,23 @@
 <script setup lang="ts">
 const route = useRoute()
-const { t } = useLocale()
+const nuxtApp = useNuxtApp()
 
 const root = ref<HTMLElement | null>(null)
 const enabled = ref(false)
 const visible = ref(false)
-const hot = ref(false)
+const interactive = ref(false)
 const overField = ref(false)
 
-const label = computed(() => t('ui.cursorView'))
-
 const FIELD = 'input, textarea, select, option, label, .field, [contenteditable="true"]'
+const INTERACTIVE = 'a, button, [role="button"], summary'
+
+// Steady-state lag is roughly pointer velocity / FOLLOW. 420/s stays inside
+// the ring on a normal move and leaves only a short glide on a fast flick.
+const FOLLOW = 420
+
+// Survives a remount during a page transition, so the ring can reappear at
+// the last pointer position instead of waiting for the next move.
+const pointer = useState('editorial-cursor-point', () => ({ x: 0, y: 0, has: false }))
 
 let raf = 0
 let mx = 0
@@ -19,66 +26,123 @@ let cx = 0
 let cy = 0
 let hasPointer = false
 let listening = false
+let lastTime = 0
 let fineMq: MediaQueryList | null = null
 let reduceMq: MediaQueryList | null = null
 
-const paint = () => {
-  cx += (mx - cx) * 0.16
-  cy += (my - cy) * 0.16
+const writeTransform = (x: number, y: number) => {
   const el = root.value
-  if (el) el.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0)`
+  if (!el) return
+  el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`
+}
 
-  if (Math.abs(mx - cx) > 0.2 || Math.abs(my - cy) > 0.2) {
-    raf = requestAnimationFrame(paint)
-  } else {
+const paint = (now: number) => {
+  const dt = lastTime ? Math.min((now - lastTime) / 1000, 1 / 30) : 1 / 60
+  lastTime = now
+  const k = 1 - Math.exp(-FOLLOW * dt)
+  cx += (mx - cx) * k
+  cy += (my - cy) * k
+
+  const dx = mx - cx
+  const dy = my - cy
+  if (dx * dx + dy * dy < 0.09) {
+    cx = mx
+    cy = my
+    writeTransform(cx, cy)
     raf = 0
-    if (el) el.style.transform = `translate3d(${mx.toFixed(2)}px, ${my.toFixed(2)}px, 0)`
+    lastTime = 0
+    return
   }
+
+  writeTransform(cx, cy)
+  raf = requestAnimationFrame(paint)
 }
 
 const kick = () => {
   if (!raf) raf = requestAnimationFrame(paint)
 }
 
-const syncHot = (target: EventTarget | null) => {
+const placeAtPointer = () => {
+  cx = mx
+  cy = my
+  writeTransform(cx, cy)
+}
+
+const syncTarget = (target: EventTarget | null) => {
   const node = target instanceof Element ? target : null
   if (!node) {
-    hot.value = false
+    interactive.value = false
     overField.value = false
     return
   }
   overField.value = !!node.closest(FIELD)
-  hot.value = !overField.value && !!node.closest('[data-cursor]')
+  interactive.value = !overField.value && !!node.closest(INTERACTIVE)
+}
+
+const remember = (x: number, y: number) => {
+  pointer.value.x = x
+  pointer.value.y = y
+  pointer.value.has = true
+}
+
+const restoreMemory = () => {
+  if (!pointer.value.has || !allowed()) return
+  mx = pointer.value.x
+  my = pointer.value.y
+  cx = mx
+  cy = my
+  hasPointer = true
+  visible.value = true
+  const hit = document.elementFromPoint(mx, my)
+  if (hit) syncTarget(hit)
+  placeAtPointer()
 }
 
 const onMove = (event: PointerEvent) => {
   if (event.pointerType === 'touch') return
   mx = event.clientX
   my = event.clientY
+  remember(mx, my)
   if (!hasPointer) {
     hasPointer = true
     cx = mx
     cy = my
     visible.value = true
+    writeTransform(mx, my)
   }
-  syncHot(event.target)
+  syncTarget(event.target)
   kick()
 }
 
+// `mouseout` bubbles, and route transitions remove the element under the
+// pointer, so relatedTarget is null even though the pointer never left the
+// window. Only a real viewport exit should hide the ring.
 const onLeaveWindow = (event: MouseEvent) => {
-  if (!event.relatedTarget) visible.value = false
+  const next = event.relatedTarget
+  if (next instanceof Node && document.documentElement.contains(next)) return
+  const x = event.clientX
+  const y = event.clientY
+  if (x > 0 && y > 0 && x < window.innerWidth && y < window.innerHeight) return
+  visible.value = false
+}
+
+const clearHover = () => {
+  interactive.value = false
+  overField.value = false
 }
 
 const stop = () => {
   if (listening) {
     listening = false
     window.removeEventListener('pointermove', onMove)
-    document.removeEventListener('mouseout', onLeaveWindow)
+    document.documentElement.removeEventListener('pointerleave', onLeaveWindow)
   }
   if (raf) cancelAnimationFrame(raf)
   raf = 0
+  lastTime = 0
+  hasPointer = false
   visible.value = false
-  hot.value = false
+  clearHover()
   document.documentElement.classList.remove('editorial-cursor')
 }
 
@@ -86,7 +150,7 @@ const start = () => {
   if (listening) return
   listening = true
   window.addEventListener('pointermove', onMove, { passive: true })
-  document.addEventListener('mouseout', onLeaveWindow)
+  document.documentElement.addEventListener('pointerleave', onLeaveWindow)
 }
 
 const allowed = () =>
@@ -106,17 +170,45 @@ const apply = () => {
   stop()
 }
 
+const restoreAfterNavigation = () => {
+  if (!listening || !hasPointer || !allowed()) return
+  visible.value = true
+  clearHover()
+  const hit = document.elementFromPoint(mx, my)
+  if (hit) syncTarget(hit)
+  placeAtPointer()
+}
+
+const removePageFinish = nuxtApp.hook('page:finish', () => {
+  nextTick(() => {
+    requestAnimationFrame(() => restoreAfterNavigation())
+  })
+})
+const removeTransitionFinish = nuxtApp.hook('page:transition:finish', restoreAfterNavigation)
+
 onMounted(() => {
   fineMq = window.matchMedia('(hover: hover) and (pointer: fine)')
   reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)')
   fineMq.addEventListener('change', apply)
   reduceMq.addEventListener('change', apply)
   apply()
+  restoreMemory()
 })
 
-watch(() => route.path, () => apply())
+watch(() => route.fullPath, async () => {
+  const keep = listening && hasPointer
+  clearHover()
+  apply()
+  if (!keep || !allowed()) return
+  visible.value = true
+  placeAtPointer()
+  await nextTick()
+  placeAtPointer()
+})
 
 onBeforeUnmount(() => {
+  removePageFinish()
+  removeTransitionFinish()
   fineMq?.removeEventListener('change', apply)
   reduceMq?.removeEventListener('change', apply)
   stop()
@@ -125,15 +217,16 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    v-show="enabled && visible && !overField"
+    v-show="enabled"
     ref="root"
     class="editorial-cursor"
-    :class="{ 'is-hot': hot }"
+    :class="{
+      'is-interactive': interactive && !overField,
+      'is-hidden': !visible || overField
+    }"
     aria-hidden="true"
   >
-    <div class="editorial-cursor__ring">
-      <span class="editorial-cursor__label">{{ label }}</span>
-    </div>
+    <div class="editorial-cursor__ring" />
   </div>
 </template>
 
@@ -143,54 +236,31 @@ onBeforeUnmount(() => {
   top: 0;
   left: 0;
   z-index: 220;
+  opacity: 1;
   pointer-events: none;
   will-change: transform;
 }
 
+.editorial-cursor.is-hidden {
+  opacity: 0;
+}
+
 .editorial-cursor__ring {
-  display: grid;
-  place-items: center;
   width: 14px;
   height: 14px;
   margin: -7px 0 0 -7px;
   border-radius: 999px;
   border: 1px solid rgba(198, 164, 122, 0.9);
   background: transparent;
+  transform: scale(1);
   transition:
-    width 0.6s var(--ease-out-expo),
-    height 0.6s var(--ease-out-expo),
-    margin 0.6s var(--ease-out-expo),
-    background-color 0.5s ease,
-    border-color 0.5s ease;
+    transform 0.16s var(--ease-out-expo),
+    border-color 0.16s ease;
 }
 
-.editorial-cursor.is-hot .editorial-cursor__ring {
-  width: 6.75rem;
-  height: 6.75rem;
-  margin: -3.375rem 0 0 -3.375rem;
-  background: rgba(18, 16, 14, 0.78);
-  border-color: rgba(220, 195, 161, 0.95);
-}
-
-.editorial-cursor__label {
-  max-width: 5.5rem;
-  padding-inline: 0.4rem;
-  opacity: 0;
-  transform: translate3d(0, 5px, 0);
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.15rem;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  text-align: center;
-  color: var(--text-primary);
-  transition: opacity 0.45s ease, transform 0.55s var(--ease-out-expo);
-}
-
-.editorial-cursor.is-hot .editorial-cursor__label {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+.editorial-cursor.is-interactive .editorial-cursor__ring {
+  transform: scale(1.35);
+  border-color: rgba(220, 195, 161, 1);
 }
 </style>
 
