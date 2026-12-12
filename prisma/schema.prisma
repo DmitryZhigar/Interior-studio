@@ -51,6 +51,14 @@ model Project {
   heroSlides HeroSlide[]
 
   createdAt DateTime @default(now())
+
+  // Display order: featured projects first, then this number (lower is higher
+  // on the page). Ties are broken in the API by gallery size, then newest id.
+  sortOrder Int @default(0)
+
+  featured Boolean @default(false)
+
+  @@index([featured, sortOrder])
 }
 
 model ProjectImage {

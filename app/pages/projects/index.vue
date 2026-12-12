@@ -124,10 +124,10 @@ const toggleExpanded = async () => {
 
         <div
           v-reveal
-          class="portfolio-filters mb-8 border-y border-[var(--border-color)] py-3"
+          class="portfolio-filters mb-8 min-w-0 border-y border-[var(--border-color)] py-3"
         >
           <div
-            class="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]"
+            class="flex min-w-0 flex-wrap gap-2"
             role="toolbar"
             :aria-label="t('projects.eyebrow')"
           >
@@ -137,7 +137,7 @@ const toggleExpanded = async () => {
               type="button"
               :aria-pressed="activeCategory === category.id"
               :class="[
-                'inline-flex shrink-0 items-center rounded-full px-5 py-2.5 text-caption font-medium uppercase tracking-[0.16em] transition-colors duration-500',
+                'inline-flex max-w-full items-center justify-center rounded-full px-4 py-2 text-center text-caption font-medium uppercase leading-snug tracking-[0.12em] transition-colors duration-500 [overflow-wrap:anywhere] sm:px-5 sm:py-2.5 sm:tracking-[0.16em]',
                 activeCategory === category.id
                   ? 'bg-ivory text-ink'
                   : 'text-ivory-muted hover:bg-white/[0.06] hover:text-ivory'

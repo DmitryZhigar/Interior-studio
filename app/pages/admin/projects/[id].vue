@@ -19,7 +19,9 @@ const form = ref({
   slug: '',
   description: '',
   coverImage: '',
-  categoryId: ''
+  categoryId: '',
+  featured: false,
+  sortOrder: 0
 })
 const galleryImages = ref<string[]>([])
 
@@ -46,7 +48,11 @@ watchEffect(() => {
 
     coverImage: project.value?.coverImage || '',
 
-    categoryId: project.value?.categoryId || ''
+    categoryId: project.value?.categoryId || '',
+
+    featured: Boolean(project.value?.featured),
+
+    sortOrder: Number.isInteger(project.value?.sortOrder) ? project.value.sortOrder : 0
 
   }
 
@@ -154,6 +160,21 @@ const uploadCoverImage = async (event: Event) => {
                 {{ categoryName(category) }}
               </option>
             </select>
+          </label>
+        </div>
+
+        <div class="grid gap-8 md:grid-cols-2">
+          <label class="admin-field flex cursor-pointer items-start gap-4">
+            <input v-model="form.featured" type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-brass">
+            <span>
+              <span class="admin-label">{{ t('admin.featured') }}</span>
+              <span class="mt-2 block text-sm normal-case tracking-normal text-ivory-muted">{{ t('admin.featuredHint') }}</span>
+            </span>
+          </label>
+          <label class="admin-field block">
+            <span class="admin-label">{{ t('admin.sortOrder') }}</span>
+            <input v-model.number="form.sortOrder" type="number" step="1" inputmode="numeric" class="admin-input">
+            <span class="mt-2 block text-sm text-ivory-muted">{{ t('admin.sortOrderHint') }}</span>
           </label>
         </div>
 

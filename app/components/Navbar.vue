@@ -167,9 +167,11 @@ onBeforeUnmount(() => {
 
           <LanguageSwitcher v-show="!isOpen" class="hidden sm:block" />
 
-          <div class="hidden items-center gap-6 text-eyebrow font-medium uppercase xl:flex">
+          <div
+            v-if="isAuthenticated"
+            class="hidden items-center gap-6 text-eyebrow font-medium uppercase xl:flex"
+          >
             <NuxtLink
-              v-if="isAuthenticated"
               to="/admin/"
               class="text-ivory-muted transition hover:text-ivory"
             >
@@ -177,21 +179,12 @@ onBeforeUnmount(() => {
             </NuxtLink>
 
             <button
-              v-if="isAuthenticated"
               type="button"
               class="uppercase text-ivory-muted transition hover:text-ivory"
               @click="logout"
             >
               {{ t('nav.logout') }}
             </button>
-
-            <NuxtLink
-              v-else
-              to="/admin/login"
-              class="text-ivory-subtle transition hover:text-ivory"
-            >
-              {{ t('nav.login') }}
-            </NuxtLink>
           </div>
 
           <button
@@ -288,14 +281,6 @@ onBeforeUnmount(() => {
             >
               {{ t('nav.logout') }}
             </button>
-
-            <NuxtLink
-              v-else
-              to="/admin/login"
-              @click="closeMenu"
-            >
-              {{ t('nav.login') }}
-            </NuxtLink>
 
             <a
               :href="phoneHref"

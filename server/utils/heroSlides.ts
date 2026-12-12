@@ -1,4 +1,5 @@
 import prisma from './prisma'
+import { projectListOrderBy } from './projectOrder'
 
 export const MAX_HERO_SLIDES = 8
 
@@ -18,7 +19,7 @@ export const adminHeroSlidesPayload = async () => {
   const [slides, projects] = await Promise.all([
     listHeroSlides(false),
     prisma.project.findMany({
-      orderBy: { id: 'asc' },
+      orderBy: projectListOrderBy,
       select: {
         id: true,
         slug: true,

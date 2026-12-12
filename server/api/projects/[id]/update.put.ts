@@ -1,5 +1,6 @@
 import { defineEventHandler, readBody } from 'h3'
 import prisma from '~~/server/utils/prisma'
+import { parseFeatured, parseSortOrder } from '~~/server/utils/projectOrder'
 import { sanitizeTranslations } from '~~/server/utils/translations'
 
 const parseCategoryId = (value: unknown) => {
@@ -17,6 +18,8 @@ export default defineEventHandler(async (event) => {
   const id = Number(event.context.params?.id)
 
   const body = await readBody(event)
+  const featured = parseFeatured(body.featured)
+  const sortOrder = parseSortOrder(body.sortOrder)
 
   const project = await prisma.project.update({
     where: {
@@ -34,7 +37,11 @@ export default defineEventHandler(async (event) => {
 
       translations: sanitizeTranslations(body.translations, ['title', 'description']),
 
-      categoryId: parseCategoryId(body.categoryId)
+      categoryId: parseCategoryId(body.categoryId),
+
+      ...(featured === null ? {} : { featured }),
+
+      ...(sortOrder === null ? {} : { sortOrder })
 
     }
   })
