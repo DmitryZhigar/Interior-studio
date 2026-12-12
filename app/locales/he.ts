@@ -266,6 +266,16 @@ export default {
     },
     editCategory: 'עריכת קטגוריה',
     saving: 'שומרים...',
+    featured: 'נבחר',
+    featuredHint: 'פרויקטים נבחרים מופיעים ראשונים בדף הבית וברשימת הפרויקטים.',
+    featuredOn: 'נבחר',
+    featuredOff: 'בחירה',
+    sortOrder: 'סדר',
+    sortOrderHint: 'מספר קטן יותר מופיע גבוה יותר. כשהמספר זהה, גלריה מלאה יותר מופיעה קודם.',
+    moveUp: 'הזזה למעלה',
+    moveDown: 'הזזה למטה',
+    photoCount: '{n} תמונות',
+    orderLead: 'קודם הנבחרים, אחר כך לפי הסדר. בשוויון מופיעה הגלריה המלאה יותר.',
     leads: {
       eyebrow: 'נכנסות',
       title: 'פניות',
@@ -298,7 +308,8 @@ export default {
       createProject: 'יצירת הפרויקט נכשלה',
       deleteProject: 'מחיקת הפרויקט נכשלה',
       uploadCover: 'העלאת תמונת השער נכשלה',
-      uploadGallery: 'העלאת תמונת הגלריה נכשלה'
+      uploadGallery: 'העלאת תמונת הגלריה נכשלה',
+      reorder: 'לא ניתן לשנות את הסדר'
     },
     login: {
       eyebrow: 'ניהול',

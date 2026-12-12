@@ -266,6 +266,16 @@ export default {
     },
     editCategory: 'Edit category',
     saving: 'Saving...',
+    featured: 'Featured',
+    featuredHint: 'Featured projects appear first on the home page and in the project list.',
+    featuredOn: 'Featured',
+    featuredOff: 'Feature',
+    sortOrder: 'Order',
+    sortOrderHint: 'A smaller number sits higher. When the number matches, the fuller gallery comes first.',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    photoCount: '{n} photos',
+    orderLead: 'Featured projects come first, then by order. Ties go to the fuller gallery.',
     leads: {
       eyebrow: 'Inbox',
       title: 'Leads',
@@ -298,7 +308,8 @@ export default {
       createProject: 'Failed to create the project',
       deleteProject: 'Failed to delete the project',
       uploadCover: 'Failed to upload the cover image',
-      uploadGallery: 'Failed to upload the gallery image'
+      uploadGallery: 'Failed to upload the gallery image',
+      reorder: 'Could not change the order'
     },
     login: {
       eyebrow: 'Admin',

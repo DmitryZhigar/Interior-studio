@@ -9,6 +9,75 @@ const { data: projects, refresh } = await useFetch('/api/projects')
 const error = ref('')
 const isDeleting = ref(false)
 const projectToDelete = ref<any | null>(null)
+const busyId = ref<number | null>(null)
+
+const list = computed(() => projects.value || [])
+
+const canMove = (project: { id: number, featured?: boolean }, delta: number) => {
+  const index = list.value.findIndex(item => item.id === project.id)
+  const target = index + delta
+
+  if (index < 0 || target < 0 || target >= list.value.length) {
+    return false
+  }
+
+  return Boolean(list.value[index]?.featured) === Boolean(list.value[target]?.featured)
+}
+
+const moveProject = async (project: { id: number }, delta: number) => {
+  if (!canMove(project, delta) || busyId.value !== null) {
+    return
+  }
+
+  const next = [...list.value]
+  const index = next.findIndex(item => item.id === project.id)
+  const [item] = next.splice(index, 1)
+  next.splice(index + delta, 0, item!)
+
+  error.value = ''
+  busyId.value = project.id
+
+  try {
+    await $fetch('/api/projects/reorder', {
+      method: 'POST',
+      body: { orderedIds: next.map(item => item.id) }
+    })
+    await refresh()
+  } catch (requestError: any) {
+    error.value = getRequestErrorMessage(requestError, t('admin.errors.reorder'))
+  } finally {
+    busyId.value = null
+  }
+}
+
+const toggleFeatured = async (project: { id: number, featured?: boolean, sortOrder?: number }) => {
+  if (busyId.value !== null) {
+    return
+  }
+
+  const featured = !project.featured
+  const featuredOrders = list.value
+    .filter(item => item.featured && item.id !== project.id)
+    .map(item => Number(item.sortOrder) || 0)
+  const sortOrder = featured && featuredOrders.length
+    ? Math.min(...featuredOrders) - 1
+    : Number(project.sortOrder) || 0
+
+  error.value = ''
+  busyId.value = project.id
+
+  try {
+    await $fetch(`/api/projects/${project.id}/order`, {
+      method: 'PATCH',
+      body: { featured, sortOrder }
+    })
+    await refresh()
+  } catch (requestError: any) {
+    error.value = getRequestErrorMessage(requestError, t('admin.errors.reorder'))
+  } finally {
+    busyId.value = null
+  }
+}
 
 const askDeleteProject = (project: any) => {
   projectToDelete.value = project
@@ -67,6 +136,10 @@ const deleteProject = async () => {
         </NuxtLink>
       </div>
 
+      <p class="mb-8 max-w-2xl text-body text-ivory-muted" style="--i: 1">
+        {{ t('admin.orderLead') }}
+      </p>
+
       <p
         v-if="error"
         class="mb-8 text-caption text-red-400"
@@ -96,10 +169,43 @@ const deleteProject = async () => {
             <div class="min-w-0 flex-1">
               <p class="eyebrow mb-2">
                 {{ categoryName(project.category) || t('admin.noCategory') }}
+                <span class="text-ivory-subtle">· {{ t('admin.photoCount', { n: project._count?.images ?? 0 }) }}</span>
               </p>
               <h2 class="truncate font-display text-h3 text-ivory">
                 {{ localized(project, 'title') }}
               </h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                class="grid h-9 w-9 place-items-center rounded-full text-ivory-muted transition hover:bg-white/5 hover:text-brass-light disabled:cursor-not-allowed disabled:opacity-30"
+                :disabled="!canMove(project, -1) || busyId !== null"
+                :aria-label="t('admin.moveUp')"
+                @click="moveProject(project, -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="grid h-9 w-9 place-items-center rounded-full text-ivory-muted transition hover:bg-white/5 hover:text-brass-light disabled:cursor-not-allowed disabled:opacity-30"
+                :disabled="!canMove(project, 1) || busyId !== null"
+                :aria-label="t('admin.moveDown')"
+                @click="moveProject(project, 1)"
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center rounded-full border px-3 py-2 text-caption font-medium uppercase tracking-[0.12em] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                :class="project.featured
+                  ? 'border-brass bg-brass/15 text-brass-light'
+                  : 'border-[var(--border-strong)] text-ivory-muted hover:border-brass hover:text-ivory'"
+                :aria-pressed="Boolean(project.featured)"
+                :disabled="busyId !== null"
+                @click="toggleFeatured(project)"
+              >
+                {{ project.featured ? t('admin.featuredOn') : t('admin.featuredOff') }}
+              </button>
             </div>
             <div class="flex shrink-0 items-center gap-3">
               <NuxtLink

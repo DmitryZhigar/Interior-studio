@@ -1,4 +1,5 @@
 import prisma from '../../utils/prisma'
+import { parseFeatured, parseSortOrder } from '../../utils/projectOrder'
 import { sanitizeTranslations } from '../../utils/translations'
 
 const parseCategoryId = (value: unknown) => {
@@ -51,7 +52,9 @@ export default defineEventHandler(async (event) => {
         description,
         coverImage,
         translations: sanitizeTranslations(body.translations, ['title', 'description']),
-        categoryId: parseCategoryId(body.categoryId)
+        categoryId: parseCategoryId(body.categoryId),
+        featured: parseFeatured(body.featured) ?? false,
+        sortOrder: parseSortOrder(body.sortOrder) ?? 0
       }
     })
 
