@@ -1,8 +1,15 @@
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
+  compressImageUpload,
+  imageTooLargeError,
+  imageTypeError,
+  isAllowedImageMime,
+  MAX_UPLOAD_BODY_BYTES,
+  MAX_UPLOAD_BYTES
+} from '~~/server/utils/imageUpload'
+import {
   ensureUploadsDir,
-  getUploadContentType,
   sanitizeUploadFileName
 } from '~~/server/utils/uploads'
 import prisma from '../utils/prisma'
@@ -15,6 +22,19 @@ const getPrismaErrorCode = (error: unknown) =>
 export default defineEventHandler(async (event) => {
   requireAdmin(event)
 
+  const contentLengthHeader = getRequestHeader(event, 'content-length')
+  const contentLength = Number(contentLengthHeader || '')
+
+  if (!contentLengthHeader || !Number.isFinite(contentLength) || contentLength <= 0) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Content-Length is required'
+    })
+  }
+
+  if (contentLength > MAX_UPLOAD_BODY_BYTES) {
+    throw imageTooLargeError()
+  }
 
   const formData = await readMultipartFormData(event)
 
@@ -25,33 +45,35 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const file = formData[0]
+  const file = formData.find(part => part.name === 'file' && part.data?.length) || formData[0]
 
-  if (!file || !file.filename) {
+  if (!file || !file.filename || !file.data?.length) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Invalid file'
     })
   }
 
-  const safeFileName = sanitizeUploadFileName(file.filename)
-  const contentType = getUploadContentType(safeFileName)
-
-  if (!contentType) {
-    throw createError({
-      statusCode: 415,
-      statusMessage: 'Only AVIF, GIF, JPEG, PNG and WebP images are allowed'
-    })
+  if (file.data.length > MAX_UPLOAD_BYTES) {
+    throw imageTooLargeError()
   }
 
-  const fileName = `${Date.now()}-${safeFileName}`
+  const mime = String(file.type || '').toLowerCase().split(';')[0]!.trim()
+
+  if (mime && mime !== 'application/octet-stream' && !isAllowedImageMime(mime)) {
+    throw imageTypeError()
+  }
+
+  const compressed = await compressImageUpload(Buffer.from(file.data))
+  const stem = sanitizeUploadFileName(file.filename).replace(/\.[^.]+$/, '').slice(0, 60) || 'image'
+  const fileName = `${Date.now()}-${stem}.webp`
 
   try {
     await prisma.upload.create({
       data: {
         fileName,
-        contentType,
-        data: file.data
+        contentType: 'image/webp',
+        data: compressed
       }
     })
   } catch (error) {
@@ -86,7 +108,7 @@ export default defineEventHandler(async (event) => {
     const uploadsDir = await ensureUploadsDir()
     const filePath = join(uploadsDir, fileName)
 
-    await writeFile(filePath, file.data)
+    await writeFile(filePath, compressed)
   } catch (error) {
     console.warn('Failed to cache uploaded file on disk', {
       message: error instanceof Error ? error.message : String(error)
@@ -96,5 +118,4 @@ export default defineEventHandler(async (event) => {
   return {
     url: `/uploads/${fileName}`
   }
-
 })

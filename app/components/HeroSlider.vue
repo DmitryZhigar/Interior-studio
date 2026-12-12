@@ -32,6 +32,7 @@ const emit = defineEmits<{ estimate: [] }>()
 const { t, categoryName, localized } = useLocale()
 
 const FALLBACK_IMAGE = '/images/home-interior-hero.jpg'
+const isStudioHero = (src: string) => src === FALLBACK_IMAGE
 // default slider (nothing configured): studio + up to 5 projects, as before
 const MAX_SLIDES = 6
 // configured in /admin/slider (same limit as the server)
@@ -104,6 +105,24 @@ const isPaused = computed(() =>
 
 
 const srcFor = (slide: Slide) => (failed.value[slide.key] ? FALLBACK_IMAGE : slide.image)
+
+useHead(() => {
+  const first = slides.value[0]
+  if (!first || !isStudioHero(srcFor(first))) return {}
+
+  return {
+    link: [{
+      key: 'hero-preload',
+      rel: 'preload',
+      as: 'image',
+      type: 'image/webp',
+      href: '/images/home-interior-hero.webp',
+      imageSrcset: '/images/home-interior-hero-960.webp 960w, /images/home-interior-hero.webp 1560w',
+      imageSizes: '100vw',
+      fetchpriority: 'high'
+    }]
+  }
+})
 
 const onImageError = (slide: Slide) => {
   if (!failed.value[slide.key]) {
@@ -240,7 +259,34 @@ onBeforeUnmount(() => {
         :aria-hidden="index !== current"
         :class="['hero-slide absolute inset-0', { 'is-active': index === current }]"
       >
+        <picture
+          v-if="isStudioHero(srcFor(slide))"
+          class="block h-full w-full"
+        >
+          <source
+            type="image/avif"
+            srcset="/images/home-interior-hero-960.avif 960w, /images/home-interior-hero.avif 1560w"
+            sizes="100vw"
+          >
+          <source
+            type="image/webp"
+            srcset="/images/home-interior-hero-960.webp 960w, /images/home-interior-hero.webp 1560w"
+            sizes="100vw"
+          >
+          <img
+            src="/images/home-interior-hero.jpg"
+            :alt="slide.title"
+            :loading="index === 0 ? 'eager' : 'lazy'"
+            :fetchpriority="index === 0 ? 'high' : 'auto'"
+            decoding="async"
+            width="1560"
+            height="1300"
+            class="hero-slide__img h-full w-full object-cover"
+            @error="onImageError(slide)"
+          >
+        </picture>
         <img
+          v-else
           :src="srcFor(slide)"
           :alt="slide.title"
           :loading="index === 0 ? 'eager' : 'lazy'"

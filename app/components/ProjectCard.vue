@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<{
   aspect: 'card'
 })
 
-const FALLBACK_IMAGE = '/images/home-interior-hero.jpg'
+const FALLBACK_IMAGE = '/images/home-interior-hero-960.webp'
 const imageFailed = ref(false)
 
 const src = computed(() =>

@@ -1,5 +1,5 @@
 import prisma from './prisma'
-import { projectListOrderBy } from './projectOrder'
+import { projectImageOrderBy, projectListOrderBy } from './projectOrder'
 
 export const MAX_HERO_SLIDES = 8
 
@@ -9,7 +9,7 @@ export const listHeroSlides = (onlyActive: boolean) =>
     orderBy: [{ position: 'asc' }, { id: 'asc' }],
     include: {
       project: {
-        select: { id: true, slug: true, title: true, translations: true, coverImage: true, category: true }
+        select: { id: true, slug: true, title: true, translations: true, coverImage: true, category: true, published: true }
       }
     }
   })
@@ -27,7 +27,7 @@ export const adminHeroSlidesPayload = async () => {
         translations: true,
         coverImage: true,
         category: true,
-        images: { select: { id: true, url: true }, orderBy: { id: 'asc' } }
+        images: { select: { id: true, url: true }, orderBy: projectImageOrderBy }
       }
     })
   ])

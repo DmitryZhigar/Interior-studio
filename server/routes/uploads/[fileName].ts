@@ -12,13 +12,36 @@ const getPrismaErrorCode = (error: unknown) =>
     : ''
 
 const sendImage = (event: any, contentType: string, file: Uint8Array) => {
-  setHeader(event, 'Content-Type', contentType)
-  setHeader(event, 'Cache-Control', 'public, max-age=31536000, immutable')
+  const headers = {
+    'Content-Type': contentType,
+    'Content-Length': String(file.byteLength),
+    'Cache-Control': 'public, max-age=31536000, immutable'
+  }
+
+  if (getMethod(event) === 'HEAD') {
+    event.node.res.writeHead(200, headers)
+    event.node.res.end()
+    event.handled = true
+    return
+  }
+
+  for (const [name, value] of Object.entries(headers)) {
+    setHeader(event, name, value)
+  }
 
   return file
 }
 
 export default defineEventHandler(async (event) => {
+  const method = getMethod(event)
+
+  if (method !== 'GET' && method !== 'HEAD') {
+    throw createError({
+      statusCode: 405,
+      statusMessage: 'Method not allowed'
+    })
+  }
+
   const requestedFileName = getRouterParam(event, 'fileName') || ''
   const fileName = basename(requestedFileName)
   const contentType = getUploadContentType(fileName)

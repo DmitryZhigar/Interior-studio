@@ -1,5 +1,5 @@
 import prisma from '../../../utils/prisma'
-import { parseFeatured, parseSortOrder } from '../../../utils/projectOrder'
+import { parseFeatured, parsePublished, parseSortOrder } from '../../../utils/projectOrder'
 
 export default defineEventHandler(async (event) => {
   requireAdmin(event)
@@ -15,10 +15,12 @@ export default defineEventHandler(async (event) => {
 
   const body = await readBody(event)
   const featured = parseFeatured(body?.featured)
+  const published = parsePublished(body?.published)
   const sortOrder = parseSortOrder(body?.sortOrder)
-  const data: { featured?: boolean, sortOrder?: number } = {}
+  const data: { featured?: boolean, published?: boolean, sortOrder?: number } = {}
 
   if (featured !== null) data.featured = featured
+  if (published !== null) data.published = published
   if (sortOrder !== null) data.sortOrder = sortOrder
 
   if (!Object.keys(data).length) {

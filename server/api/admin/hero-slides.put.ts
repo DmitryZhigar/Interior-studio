@@ -1,5 +1,6 @@
 import prisma from '../../utils/prisma'
 import { MAX_HERO_SLIDES, adminHeroSlidesPayload } from '../../utils/heroSlides'
+import { projectImageOrderBy } from '../../utils/projectOrder'
 
 const STUDIO_IMAGE = '/images/home-interior-hero.jpg'
 
@@ -24,7 +25,7 @@ export default defineEventHandler(async (event) => {
   const ids = [...new Set(incoming.map(slide => Number(slide.projectId)))]
   const projects = await prisma.project.findMany({
     where: { id: { in: ids.filter(id => Number.isInteger(id) && id > 0) } },
-    select: { id: true, coverImage: true, images: { select: { url: true } } }
+    select: { id: true, coverImage: true, images: { select: { url: true }, orderBy: projectImageOrderBy } }
   })
   const allowed = new Map(projects.map(p => [p.id, new Set([p.coverImage, ...p.images.map(i => i.url)])]))
 

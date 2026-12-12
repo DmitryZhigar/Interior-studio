@@ -14,6 +14,7 @@ const form = ref({
   coverImage: '',
   categoryId: '',
   featured: false,
+  published: true,
   sortOrder: 0
 })
 const galleryImages = ref<string[]>([])
@@ -39,11 +40,12 @@ const createProject = async () => {
       body: { ...form.value, translations: translations.value }
     })
 
-    for (const image of galleryImages.value) {
+    for (const [index, image] of galleryImages.value.entries()) {
       await $fetch(`/api/projects/${project.id}/images`, {
         method: 'POST',
         body: {
-          url: image
+          url: image,
+          sortOrder: index
         }
       })
     }
@@ -170,14 +172,22 @@ const uploadGalleryImage = async (event: Event) => {
           </label>
         </div>
 
+        <label class="admin-field flex cursor-pointer items-start gap-4">
+          <input v-model="form.published" type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-brass">
+          <span>
+            <span class="admin-label">{{ t('admin.published') }}</span>
+            <span class="mt-2 block text-sm normal-case tracking-normal text-ivory-muted">{{ t('admin.publishedHint') }}</span>
+          </span>
+        </label>
+
         <div class="grid gap-8 md:grid-cols-2">
           <label class="admin-field block">
             <span class="admin-label">{{ t('admin.cover') }}</span>
-            <input type="file" accept="image/*" class="admin-file mt-2 block w-full" @change="uploadImage">
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" class="admin-file mt-2 block w-full" @change="uploadImage">
           </label>
           <label class="admin-field block">
             <span class="admin-label">{{ t('admin.gallery') }}</span>
-            <input type="file" accept="image/*" multiple class="admin-file mt-2 block w-full" @change="uploadGalleryImage">
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple class="admin-file mt-2 block w-full" @change="uploadGalleryImage">
           </label>
         </div>
 

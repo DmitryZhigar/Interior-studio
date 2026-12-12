@@ -4,5 +4,5 @@ import { listHeroSlides } from '../utils/heroSlides'
 export default defineEventHandler(async () => {
   const slides = await listHeroSlides(true)
   // a project slide whose project is gone is skipped (FK cascade normally removes it)
-  return slides.filter(slide => slide.projectId === null || slide.project)
+  return slides.filter(slide => slide.projectId === null || Boolean(slide.project?.published))
 })
