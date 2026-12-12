@@ -120,6 +120,11 @@ export default {
     close: 'סגירה',
     message: 'בקשת הצעת מחיר מדף הבית.'
   },
+  leadSuccess: {
+    title: 'הפנייה נשלחה',
+    text: 'תודה! קיבלנו את הפנייה וניצור איתכם קשר בהקדם.',
+    close: 'סגירה'
+  },
   studio: {
     eyebrow: 'על הסטודיו',
     titleLine1: 'יוצרים',

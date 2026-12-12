@@ -330,95 +330,102 @@ onBeforeUnmount(() => {
           class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 px-4 py-8 backdrop-blur-md"
           @click.self="closeEstimate"
         >
-          <div class="estimate-panel relative w-full max-w-xl overflow-hidden border border-[var(--border-color)] bg-ink-800 p-6 shadow-2xl sm:p-10"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="estimate-title">
-            <div class="mb-8 flex items-start justify-between gap-6">
-              <div>
-                <p class="eyebrow eyebrow--line mb-4">
-                  {{ t('estimate.eyebrow') }}
-                </p>
+          <Transition
+            name="estimate-swap"
+            mode="out-in"
+          >
+            <div
+              v-if="!estimateSuccess"
+              key="form"
+              class="estimate-panel relative w-full max-w-xl overflow-hidden border border-[var(--border-color)] bg-ink-800 p-6 shadow-2xl sm:p-10"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="estimate-title"
+            >
+              <div class="mb-8 flex items-start justify-between gap-6">
+                <div>
+                  <p class="eyebrow eyebrow--line mb-4">
+                    {{ t('estimate.eyebrow') }}
+                  </p>
 
-                <h2
-                  id="estimate-title"
-                  class="heading-3 text-ivory"
+                  <h2
+                    id="estimate-title"
+                    class="heading-3 text-ivory"
+                  >
+                    {{ t('estimate.title') }}
+                  </h2>
+
+                  <p class="mt-4 max-w-md text-body text-ivory-muted">
+                    {{ t('estimate.subtitle') }}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--border-strong)] text-lg text-ivory-muted transition hover:rotate-90 hover:border-brass hover:text-brass-light"
+                  :aria-label="t('estimate.close')"
+                  @click="closeEstimate"
                 >
-                  {{ t('estimate.title') }}
-                </h2>
-
-                <p class="mt-4 max-w-md text-body text-ivory-muted">
-                  {{ t('estimate.subtitle') }}
-                </p>
+                  &times;
+                </button>
               </div>
 
-              <button
-                type="button"
-                class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--border-strong)] text-lg text-ivory-muted transition hover:rotate-90 hover:border-brass hover:text-brass-light"
-                :aria-label="t('estimate.close')"
-                @click="closeEstimate"
+              <form
+                class="space-y-6"
+                @submit.prevent="submitEstimateRequest"
               >
-                &times;
-              </button>
+                <label class="field">
+                  <input
+                    v-model="estimateForm.name"
+                    type="text"
+                    required
+                    placeholder=" "
+                    class="field__input"
+                  >
+                  <span class="field__label">{{ t('estimate.nameLabel') }}</span>
+                  <span class="field__bar" />
+                </label>
+
+                <label class="field">
+                  <input
+                    v-model="estimateForm.phone"
+                    type="tel"
+                    required
+                    inputmode="tel"
+                    autocomplete="tel"
+                    placeholder=" "
+                    class="field__input"
+                  >
+                  <span class="field__label">{{ t('estimate.phoneLabel') }}</span>
+                  <span class="field__bar" />
+                </label>
+
+                <ConsentCheckbox v-model="estimateForm.consent" />
+
+                <button
+                  type="submit"
+                  :disabled="estimateLoading || !estimateForm.consent"
+                  class="btn-primary w-full"
+                >
+                  {{ estimateLoading ? t('estimate.sending') : t('estimate.submit') }}
+                </button>
+
+                <p
+                  v-if="estimateError"
+                  class="text-caption text-red-400"
+                  role="alert"
+                >
+                  {{ t('estimate.error') }}
+                </p>
+              </form>
             </div>
 
-            <form
-              class="space-y-6"
-              @submit.prevent="submitEstimateRequest"
-            >
-              <label class="field">
-                <input
-                  v-model="estimateForm.name"
-                  type="text"
-                  required
-                  placeholder=" "
-                  class="field__input"
-                >
-                <span class="field__label">{{ t('estimate.nameLabel') }}</span>
-                <span class="field__bar" />
-              </label>
-
-              <label class="field">
-                <input
-                  v-model="estimateForm.phone"
-                  type="tel"
-                  required
-                  inputmode="tel"
-                  autocomplete="tel"
-                  placeholder=" "
-                  class="field__input"
-                >
-                <span class="field__label">{{ t('estimate.phoneLabel') }}</span>
-                <span class="field__bar" />
-              </label>
-
-              <ConsentCheckbox v-model="estimateForm.consent" />
-
-              <button
-                type="submit"
-                :disabled="estimateLoading || !estimateForm.consent"
-                class="btn-primary w-full"
-              >
-                {{ estimateLoading ? t('estimate.sending') : t('estimate.submit') }}
-              </button>
-
-              <p
-                v-if="estimateSuccess"
-                class="text-caption text-brass-light"
-                role="status"
-              >
-                {{ t('estimate.success') }}
-              </p>
-
-              <p
-                v-if="estimateError"
-                class="text-caption text-red-400"
-                role="alert"
-              >
-                {{ t('estimate.error') }}
-              </p>
-            </form>
-          </div>
+            <LeadSuccessPanel
+              v-else
+              key="success"
+              @close="closeEstimate"
+            />
+          </Transition>
         </div>
       </Transition>
     </Teleport>
@@ -443,7 +450,9 @@ onBeforeUnmount(() => {
 }
 
 .estimate-modal-enter-active .estimate-panel,
-.estimate-modal-leave-active .estimate-panel {
+.estimate-modal-leave-active .estimate-panel,
+.estimate-modal-enter-active :deep(.lead-success),
+.estimate-modal-leave-active :deep(.lead-success) {
   transition: transform 0.5s var(--ease-out-expo), opacity 0.35s ease;
 }
 
@@ -453,8 +462,47 @@ onBeforeUnmount(() => {
 }
 
 .estimate-modal-enter-from .estimate-panel,
-.estimate-modal-leave-to .estimate-panel {
+.estimate-modal-leave-to .estimate-panel,
+.estimate-modal-enter-from :deep(.lead-success),
+.estimate-modal-leave-to :deep(.lead-success) {
   transform: translateY(24px) scale(0.98);
   opacity: 0;
+}
+
+.estimate-swap-enter-active,
+.estimate-swap-leave-active {
+  transition: opacity 0.28s var(--ease-out-expo), transform 0.4s var(--ease-out-expo);
+}
+
+.estimate-swap-enter-from {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.estimate-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estimate-modal-enter-active,
+  .estimate-modal-leave-active,
+  .estimate-modal-enter-active .estimate-panel,
+  .estimate-modal-leave-active .estimate-panel,
+  .estimate-modal-enter-active :deep(.lead-success),
+  .estimate-modal-leave-active :deep(.lead-success),
+  .estimate-swap-enter-active,
+  .estimate-swap-leave-active {
+    transition: none;
+  }
+
+  .estimate-modal-enter-from .estimate-panel,
+  .estimate-modal-leave-to .estimate-panel,
+  .estimate-modal-enter-from :deep(.lead-success),
+  .estimate-modal-leave-to :deep(.lead-success),
+  .estimate-swap-enter-from,
+  .estimate-swap-leave-to {
+    transform: none;
+  }
 }
 </style>
