@@ -111,31 +111,33 @@ onBeforeUnmount(() => {
       <BrandLogo />
 
       <nav
-        class="mx-auto hidden items-center gap-7 xl:flex"
+        class="site-nav mx-auto hidden items-center gap-7 xl:flex"
         :aria-label="t('nav.mainNav')"
       >
         <div
-          class="relative"
+          class="relative inline-flex items-center"
           data-services-menu
         >
-          <NuxtLink
-            to="/#services"
-            class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-normal text-[#F6F3EF] transition hover:text-white"
-            :aria-current="route.path === '/' && route.hash === '#services' ? 'page' : undefined"
-          >
-            {{ t('nav.services') }}
+          <div class="site-nav-item inline-flex items-center gap-1">
+            <NuxtLink
+              to="/#services"
+              class="site-nav-link inline-flex items-center text-[11px] font-bold uppercase leading-none tracking-normal text-[#F6F3EF] transition hover:text-white"
+              :aria-current="route.path === '/' && route.hash === '#services' ? 'page' : undefined"
+            >
+              {{ t('nav.services') }}
+            </NuxtLink>
             <button
               type="button"
-              class="ms-0.5 text-ivory"
+              class="site-nav-chevron inline-flex items-center justify-center p-0 text-ivory"
               :aria-expanded="servicesOpen"
               :aria-label="t('nav.services')"
               @click.prevent.stop="servicesOpen = !servicesOpen"
             >
-              <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <svg class="block h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M4 6.25 8 10.25 12 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </button>
-          </NuxtLink>
+          </div>
 
           <div
             v-if="servicesOpen"
@@ -158,7 +160,7 @@ onBeforeUnmount(() => {
           :key="link.to"
           :to="link.to"
           :aria-current="link.active ? 'page' : undefined"
-          class="text-[11px] font-bold uppercase tracking-normal text-[#F6F3EF] transition hover:text-white"
+          class="site-nav-link inline-flex items-center text-[11px] font-bold uppercase leading-none tracking-normal text-[#F6F3EF] transition hover:text-white"
           :class="link.active ? 'text-white' : ''"
         >
           {{ link.label }}
@@ -179,7 +181,7 @@ onBeforeUnmount(() => {
           >{{ siteContacts.email }}</a>
         </div>
 
-        <LanguageSwitcher class="hidden sm:block" />
+        <LanguageSwitcher class="hidden sm:inline-flex sm:items-center" />
         <SocialLinks class="hidden lg:flex" variant="plain" />
 
         <button

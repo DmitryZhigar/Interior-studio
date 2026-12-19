@@ -601,6 +601,28 @@ select.admin-input option { background: #211F1C; color: #F6F3EF; }
   }
 }
 
+.site-nav-link,
+.site-nav-item,
+.site-nav-chevron {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav-chevron {
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.site-nav-chevron svg,
+.site-header button svg {
+  display: block;
+}
+
 /* Compact laptop / short desktop viewports (browser chrome + taskbar). */
 @media (max-height: 820px) {
   :root {
