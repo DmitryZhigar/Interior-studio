@@ -4,6 +4,21 @@ const { openEstimate } = useEstimateModal()
 
 const { data: projects } = await useFetch('/api/projects')
 const { data: heroSlides } = await useFetch('/api/hero-slides', { default: () => [] })
+const { data: pricingExamples } = await useFetch<Record<string, string | null>>('/api/pricing-examples', {
+  default: () => ({})
+})
+
+const exampleTierByCard: Record<string, string> = {
+  basic: 'basic',
+  axon: '3d-axo',
+  full: 'full',
+  max: 'maximum'
+}
+
+const examplePdfUrl = (cardId: string) => {
+  const tier = exampleTierByCard[cardId]
+  return (tier && pricingExamples.value?.[tier]) || ''
+}
 
 const featured = computed(() => (projects.value || []).slice(0, 2))
 
@@ -144,7 +159,17 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
               {{ t('pricing.cta') }}
             </button>
 
+            <a
+              v-if="examplePdfUrl(item.id)"
+              :href="examplePdfUrl(item.id)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pricing-example mt-3 text-center text-[10px] font-bold text-[#BDB7AF] underline underline-offset-4 transition hover:text-ivory"
+            >
+              {{ t('pricing.example') }}
+            </a>
             <NuxtLink
+              v-else
               to="/projects"
               class="pricing-example mt-3 text-center text-[10px] font-bold text-[#BDB7AF] underline underline-offset-4 transition hover:text-ivory"
             >

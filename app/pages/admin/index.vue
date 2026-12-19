@@ -89,6 +89,24 @@ definePageMeta({
             <span class="rtl-mirror inline-block transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
           </span>
         </NuxtLink>
+        <NuxtLink
+          to="/admin/pricing-examples"
+          class="admin-card admin-card--link group block p-8 sm:p-10"
+        >
+          <p class="eyebrow mb-6">
+            {{ t('admin.pricingExamples.eyebrow') }}
+          </p>
+          <h2 class="heading-3 text-ivory transition-colors duration-500 group-hover:text-brass-light">
+            {{ t('admin.pricingExamples.title') }}
+          </h2>
+          <p class="mt-3 text-body text-ivory-muted">
+            {{ t('admin.pricingExamples.cardText') }}
+          </p>
+          <span class="mt-8 inline-flex items-center gap-3 text-caption font-semibold uppercase tracking-[0.18em] text-brass-light">
+            {{ t('admin.open') }}
+            <span class="rtl-mirror inline-block transition-transform duration-500 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span>
+          </span>
+        </NuxtLink>
       </div>
     </div>
   </section>

@@ -143,3 +143,29 @@ model Lead {
   @@index([status])
 
 }
+
+// Example project PDFs for the four homepage pricing cards.
+// Bytes live in PostgreSQL so they survive Northflank container restarts.
+model PricingExample {
+  id Int @id @default(autoincrement())
+
+  // basic | 3d-axo | full | maximum
+  tier String @unique
+
+  // upload | url
+  mode String
+
+  fileName String?
+
+  mimeType String?
+
+  fileData Bytes?
+
+  fileSize Int?
+
+  externalUrl String?
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
