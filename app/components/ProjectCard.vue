@@ -41,7 +41,7 @@ const meta = computed(() => {
 <template>
   <NuxtLink
     :to="`/projects/${project.slug}`"
-    class="project-card group block overflow-hidden rounded-[8px] border border-white/[0.18] bg-white/[0.03] focus-visible:outline-none"
+    class="project-card group block overflow-hidden rounded-[8px] border border-[#ffffff2e] bg-[#ffffff08] focus-visible:outline-none"
   >
     <div
       class="relative overflow-hidden"
@@ -57,16 +57,16 @@ const meta = computed(() => {
       >
     </div>
 
-    <div class="flex min-h-[96px] flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-h-[96px] flex-col gap-3 px-6 py-[22px] sm:flex-row sm:items-center sm:justify-between sm:gap-5">
       <div class="min-w-0">
-        <h3 class="truncate font-sans text-lg font-semibold text-ivory">
+        <h3 class="truncate font-sans text-[20px] font-semibold text-[#F6F3EF]">
           {{ title }}
         </h3>
-        <p class="mt-1 text-caption text-ivory-muted">
+        <p class="mt-[7px] text-[12px] font-normal text-[#BDB7AF]">
           {{ meta }}
         </p>
       </div>
-      <span class="shrink-0 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ivory transition group-hover:text-accent">
+      <span class="shrink-0 text-[11px] font-bold uppercase tracking-normal text-[#F6F3EF] transition group-hover:text-accent">
         {{ t('ui.viewProject') }}
         <span class="rtl-mirror inline-block" aria-hidden="true">→</span>
       </span>

@@ -81,54 +81,52 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="services"
-      class="snap-block bg-[var(--bg-main)] pb-8 pt-[112px] xl:pb-10"
+      class="snap-block bg-[var(--bg-main)] pb-8 pt-[96px] xl:pb-10 xl:pt-[112px]"
       aria-labelledby="pricing-title"
     >
       <div class="shell-wide">
-        <div class="mb-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
-          <div>
-            <p class="eyebrow mb-3">{{ t('pricing.kicker') }}</p>
+        <div class="pricing-head mb-6 flex flex-col gap-4 lg:mb-8 lg:flex-row lg:items-end lg:justify-between">
+          <div class="flex flex-col gap-[14px]">
+            <p class="text-[11px] font-bold uppercase tracking-normal text-[#B91C1C]">{{ t('pricing.kicker') }}</p>
             <h2
               id="pricing-title"
-              class="heading-2 text-ivory"
+              class="heading-2 text-[#F6F3EF]"
             >
               {{ t('pricing.title') }}
             </h2>
           </div>
-          <p class="max-w-[28rem] text-body text-ivory-muted lg:justify-self-end lg:text-end">
+          <p class="max-w-[420px] text-[15px] font-normal leading-6 text-[#BDB7AF] lg:text-end">
             {{ t('pricing.text') }}
           </p>
         </div>
 
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-[27px]">
+        <div class="grid gap-4 overflow-visible md:grid-cols-2 xl:grid-cols-4 xl:gap-[27px]">
           <article
             v-for="item in packages"
             :key="item.id"
-            class="flex min-h-0 flex-col overflow-hidden rounded-[8px] border bg-white/[0.04] p-5"
-            :class="item.featured ? 'border-[#B91C1C]' : 'border-white/[0.18]'"
+            class="pricing-card flex min-h-0 flex-col rounded-[8px] border bg-[#ffffff0a] px-[22px] pb-4 pt-[26px]"
+            tabindex="0"
           >
-            <div class="relative min-h-[72px]">
-              <div class="min-w-0 pr-[80px]">
-                <h3 class="text-[1.25rem] font-semibold leading-tight text-ivory xl:text-[1.375rem]">{{ item.name }}</h3>
-                <p class="mt-1 text-[12.5px] leading-[1.45] text-ivory-muted">{{ item.subtitle }}</p>
-              </div>
-              <div class="absolute right-0 top-0 flex h-[72px] w-[72px] items-center justify-center">
-                <PricingIcon :name="item.icon" />
-              </div>
+            <div class="pricing-name min-h-[78px]">
+              <h3 class="text-[20px] font-semibold leading-normal text-[#F6F3EF]">{{ item.name }}</h3>
+              <p class="mt-2 text-[13px] font-normal leading-normal text-[#BDB7AF]">{{ item.subtitle }}</p>
             </div>
 
-            <p class="mt-4 text-[28px] font-semibold leading-none text-ivory xl:text-[32px]">
-              {{ item.price }}
-              <span class="text-base font-medium text-ivory-muted">{{ t('pricing.perMeter') }}</span>
-            </p>
+            <div class="mt-2 flex min-h-[46px] items-end justify-between gap-2">
+              <p class="flex items-baseline gap-[7px] whitespace-nowrap text-[#F6F3EF]">
+                <span class="text-[28px] font-semibold leading-none xl:text-[34px]">{{ item.price }}</span>
+                <span class="text-[13px] font-normal text-[#BDB7AF]">{{ t('pricing.perMeter') }}</span>
+              </p>
+              <PricingIcon :name="item.icon" />
+            </div>
 
-            <div class="my-3 h-px w-full bg-white/[0.18]" />
+            <div class="mt-3 h-px w-full bg-[#ffffff2e]" />
 
-            <p class="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-ivory-muted">
+            <p class="mt-5 text-[10px] font-bold uppercase tracking-normal text-[#BDB7AF]">
               {{ t('pricing.composition') }}
             </p>
 
-            <ul class="mt-2 flex-1 space-y-1.5 text-[12.5px] leading-[1.45] text-ivory-muted">
+            <ul class="mt-3 flex-1 text-[13px] font-normal leading-[21px] text-[#F6F3EF]">
               <li
                 v-for="line in item.items"
                 :key="line"
@@ -140,8 +138,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
             <button
               type="button"
-              class="mt-4 h-[44px] w-full xl:h-[50px]"
-              :class="item.featured ? 'btn-primary' : 'btn-outline'"
+              class="pricing-cta mt-4 inline-flex h-[50px] w-full items-center justify-center rounded-[6px] px-5 text-[12px] font-bold uppercase tracking-[0.04em] transition-colors duration-300 ease-out"
               @click="openEstimate({ packageName: item.name })"
             >
               {{ t('pricing.cta') }}
@@ -149,7 +146,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
             <NuxtLink
               to="/projects"
-              class="mt-3 text-center text-[12.5px] text-[#787878] underline underline-offset-4 transition hover:text-ivory"
+              class="pricing-example mt-3 text-center text-[10px] font-bold text-[#BDB7AF] underline underline-offset-4 transition hover:text-ivory"
             >
               {{ t('pricing.example') }}
             </NuxtLink>
@@ -160,7 +157,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="projects"
-      class="snap-block band py-section"
+      class="snap-block band py-[72px] xl:py-[108px]"
       aria-labelledby="projects-title"
     >
       <div class="shell">
@@ -173,7 +170,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
         <div
           v-if="featured.length"
-          class="grid gap-5 lg:grid-cols-2"
+          class="grid gap-5 lg:grid-cols-2 lg:gap-5"
         >
           <ProjectCard
             v-for="(project, index) in featured"
@@ -204,40 +201,40 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="about"
-      class="snap-block bg-[var(--bg-main)] py-section"
+      class="snap-block bg-[var(--bg-main)] py-[72px] xl:py-[112px]"
       aria-labelledby="about-title"
     >
       <div class="shell">
-        <div class="grid gap-8 lg:grid-cols-2 lg:items-end">
-          <div>
-            <p class="eyebrow mb-4">{{ t('about.kicker') }}</p>
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-20">
+          <div class="flex min-w-0 flex-1 flex-col gap-5">
+            <p class="text-[11px] font-bold uppercase tracking-normal text-[#B91C1C]">{{ t('about.kicker') }}</p>
             <h2
               id="about-title"
-              class="heading-2 max-w-xl whitespace-pre-line text-ivory"
+              class="max-w-[518px] text-[clamp(1.75rem,1.15rem+1.8vw,2.625rem)] font-semibold leading-[52px] text-[#F6F3EF]"
             >
-              {{ t('about.title') }}
+              {{ t('about.title').replace('\n', ' ') }}
             </h2>
           </div>
-          <div>
-            <p class="text-body text-ivory-muted">{{ t('about.text') }}</p>
+          <div class="flex w-full flex-col gap-6 lg:w-[490px]">
+            <p class="text-[16px] font-normal leading-[26px] text-[#BDB7AF]">{{ t('about.text') }}</p>
             <NuxtLink
               to="/studio"
-              class="btn-outline mt-6 min-w-[165px]"
+              class="btn-outline w-[165px]"
             >
               {{ t('about.cta') }}
             </NuxtLink>
           </div>
         </div>
 
-        <div class="mt-12 grid gap-8 md:grid-cols-3">
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
           <article
             v-for="item in advantages"
             :key="item.n"
-            class="border-t border-white/[0.16] pt-6"
+            class="flex flex-col gap-[14px] border-t border-[#ffffff29] pt-[22px]"
           >
-            <p class="text-sm font-bold text-accent">{{ item.n }}</p>
-            <h3 class="mt-3 text-lg font-semibold text-ivory">{{ item.title }}</h3>
-            <p class="mt-3 text-body text-ivory-muted">{{ item.text }}</p>
+            <p class="text-[12px] font-bold text-[#B91C1C]">{{ item.n }}</p>
+            <h3 class="text-[19px] font-semibold text-[#F6F3EF]">{{ item.title }}</h3>
+            <p class="text-[14px] font-normal leading-[22px] text-[#BDB7AF]">{{ item.text }}</p>
           </article>
         </div>
       </div>
@@ -245,7 +242,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="stages"
-      class="snap-block band py-section"
+      class="snap-block band py-[72px] xl:py-[108px]"
       aria-labelledby="stages-title"
     >
       <div class="shell">
@@ -256,15 +253,15 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
           title-id="stages-title"
         />
 
-        <ol class="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+        <ol class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <li
             v-for="step in steps"
             :key="step.n"
-            class="border-t border-white/[0.18] pt-6"
+            class="flex flex-col gap-[22px] border-t border-[#ffffff2e] pt-6"
           >
-            <p class="text-2xl font-semibold text-accent">{{ step.n }}</p>
-            <h3 class="mt-4 text-lg font-semibold text-ivory">{{ step.title }}</h3>
-            <p class="mt-3 text-body text-ivory-muted">{{ step.text }}</p>
+            <p class="text-[28px] font-semibold text-[#B91C1C]">{{ step.n }}</p>
+            <h3 class="text-[18px] font-semibold text-[#F6F3EF]">{{ step.title }}</h3>
+            <p class="text-[14px] font-normal leading-[22px] text-[#BDB7AF]">{{ step.text }}</p>
           </li>
         </ol>
       </div>
@@ -272,7 +269,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="renovation"
-      class="snap-block bg-[var(--bg-main)] py-section"
+      class="snap-block bg-[var(--bg-main)] py-[72px] xl:py-[108px]"
       aria-labelledby="renovation-title"
     >
       <div class="shell">
@@ -284,10 +281,12 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
         />
 
         <div class="grid gap-5 lg:grid-cols-2">
-          <article class="flex min-h-[362px] flex-col rounded-[8px] border border-white/[0.18] bg-white/[0.04] p-[31px]">
-            <h3 class="heading-3 text-ivory">{{ t('renovation.turnkeyTitle') }}</h3>
-            <p class="mt-4 text-body text-ivory-muted">{{ t('renovation.turnkeyText') }}</p>
-            <ul class="mt-6 flex-1 space-y-2 text-caption text-ivory-muted">
+          <article class="flex flex-col gap-[22px] rounded-[8px] border border-[#ffffff2e] bg-[#ffffff0a] p-[30px]">
+            <div class="flex min-h-[125px] flex-col gap-3">
+              <h3 class="text-[23px] font-semibold text-[#F6F3EF]">{{ t('renovation.turnkeyTitle') }}</h3>
+              <p class="text-[14px] font-normal leading-[22px] text-[#BDB7AF]">{{ t('renovation.turnkeyText') }}</p>
+            </div>
+            <ul class="text-[14px] font-normal leading-[27px] text-[#F6F3EF]">
               <li
                 v-for="n in 3"
                 :key="n"
@@ -297,17 +296,19 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
             </ul>
             <button
               type="button"
-              class="btn-primary mt-8 w-full"
+              class="btn-primary w-full"
               @click="openEstimate({ service: t('renovation.turnkeyTitle') })"
             >
               {{ t('renovation.turnkeyCta') }}
             </button>
           </article>
 
-          <article class="flex min-h-[362px] flex-col rounded-[8px] border border-white/[0.18] bg-white/[0.04] p-[31px]">
-            <h3 class="heading-3 text-ivory">{{ t('renovation.authorTitle') }}</h3>
-            <p class="mt-4 text-body text-ivory-muted">{{ t('renovation.authorText') }}</p>
-            <ul class="mt-6 flex-1 space-y-2 text-caption text-ivory-muted">
+          <article class="flex flex-col gap-[22px] rounded-[8px] border border-[#ffffff2e] bg-[#ffffff0a] p-[30px]">
+            <div class="flex min-h-[125px] flex-col gap-3">
+              <h3 class="text-[23px] font-semibold text-[#F6F3EF]">{{ t('renovation.authorTitle') }}</h3>
+              <p class="text-[14px] font-normal leading-[22px] text-[#BDB7AF]">{{ t('renovation.authorText') }}</p>
+            </div>
+            <ul class="min-h-[81px] text-[14px] font-normal leading-[27px] text-[#F6F3EF]">
               <li
                 v-for="n in 2"
                 :key="n"
@@ -317,7 +318,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
             </ul>
             <button
               type="button"
-              class="btn-outline mt-8 w-full"
+              class="btn-outline w-full"
               @click="openEstimate({ service: t('renovation.authorTitle') })"
             >
               {{ t('renovation.authorCta') }}
@@ -329,27 +330,27 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="contacts"
-      class="snap-block band py-section"
+      class="snap-block band py-[72px] xl:py-[108px]"
       aria-labelledby="contacts-title"
     >
       <div class="shell">
-        <div class="grid gap-10 lg:grid-cols-[minmax(0,626px)_minmax(0,590px)] lg:items-start lg:justify-between">
-          <div>
-            <p class="eyebrow mb-4">{{ t('home.contactKicker') }}</p>
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,590px)] lg:items-start lg:gap-20">
+          <div class="flex flex-col gap-6">
+            <p class="text-[11px] font-bold uppercase tracking-normal text-[#B91C1C]">{{ t('home.contactKicker') }}</p>
             <h2
               id="contacts-title"
-              class="heading-2 whitespace-pre-line text-ivory"
+              class="whitespace-pre-line text-[clamp(1.75rem,1.15rem+1.8vw,2.625rem)] font-semibold leading-[52px] text-[#F6F3EF]"
             >
               {{ t('home.contactTitle') }}
             </h2>
-            <p class="mt-5 max-w-md text-body text-ivory-muted">{{ t('home.contactText') }}</p>
+            <p class="text-[16px] font-normal leading-[26px] text-[#BDB7AF]">{{ t('home.contactText') }}</p>
 
-            <dl class="mt-10 space-y-5">
+            <dl class="flex flex-col gap-[9px] pt-[22px]">
               <div>
                 <dd>
                   <a
                     :href="`tel:${'+995599004476'}`"
-                    class="text-lg font-semibold text-ivory hover:text-accent"
+                    class="text-[23px] font-semibold text-[#F6F3EF] hover:text-accent"
                     dir="ltr"
                   >+995 599 00 44 76</a>
                 </dd>
@@ -358,13 +359,13 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
                 <dd>
                   <a
                     href="mailto:sgrigorev353@gmail.com"
-                    class="text-lg font-semibold text-ivory hover:text-accent"
+                    class="text-[15px] font-normal text-[#BDB7AF] hover:text-ivory"
                     dir="ltr"
                   >sgrigorev353@gmail.com</a>
                 </dd>
               </div>
               <div>
-                <dd class="text-lg font-semibold text-ivory">{{ t('contact.locationValue') }}</dd>
+                <dd class="text-[14px] font-normal text-[#BDB7AF]">{{ t('contact.locationValue') }}</dd>
               </div>
             </dl>
           </div>

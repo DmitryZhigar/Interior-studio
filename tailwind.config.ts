@@ -19,11 +19,13 @@ export default <Partial<Config>>{
         ivory: {
           DEFAULT: '#F6F3EF',
           muted: '#A9A29A',
-          subtle: '#787878'
+          secondary: '#BDB7AF',
+          subtle: '#787878',
+          dim: '#6F6962'
         },
         accent: {
           DEFAULT: '#B91C1C',
-          hover: '#DC2626',
+          hover: '#D32929',
           light: '#E78277',
           brand: '#A30003'
         },
@@ -38,7 +40,8 @@ export default <Partial<Config>>{
       },
       fontFamily: {
         display: 'var(--font-display)',
-        sans: 'var(--font-sans)'
+        sans: 'var(--font-sans)',
+        jost: 'var(--font-jost)'
       },
       fontSize: {
         eyebrow: ['0.6875rem', { lineHeight: '1rem', letterSpacing: '0.16em' }],
