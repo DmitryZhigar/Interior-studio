@@ -23,7 +23,7 @@ const links = computed(() => [
 </script>
 
 <template>
-  <footer class="snap-block bg-[var(--bg-main)]">
+  <footer class="snap-block snap-block--footer bg-[var(--bg-main)]">
     <div class="shell flex flex-col gap-7 py-10">
       <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-6">
         <p class="text-[20px] font-bold text-[#F6F3EF]">FIRANKA</p>

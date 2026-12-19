@@ -235,7 +235,7 @@ onBeforeUnmount(() => {
 <template>
   <section
     ref="rootRef"
-    class="hero snap-block snap-block--hero relative isolate flex h-[100dvh] min-h-[620px] max-h-[960px] w-full flex-col justify-between overflow-hidden bg-[var(--bg-main)]"
+    class="hero snap-block snap-block--hero relative isolate flex h-[100svh] min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[var(--bg-main)]"
     aria-roledescription="carousel"
     :aria-label="t('ui.slider.label')"
     @focusin="hasFocus = true"

@@ -29,18 +29,18 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="switcherRef"
-    class="relative"
+    class="relative inline-flex items-center"
     dir="ltr"
   >
     <button
       type="button"
-      class="inline-flex h-6 items-center gap-0.5 px-0 text-[12px] font-medium uppercase tracking-normal text-[#F6F3EF] transition hover:text-accent"
+      class="inline-flex h-6 items-center gap-0.5 p-0 text-[12px] font-medium uppercase leading-none tracking-normal text-[#F6F3EF] transition hover:text-accent"
       :aria-label="t('nav.language')"
       :aria-expanded="isOpen"
       @click.stop="isOpen = !isOpen"
     >
-      <span>{{ currentLocale.label }}</span>
-      <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <span class="leading-none">{{ currentLocale.label }}</span>
+      <svg class="block h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M4 6.25 8 10.25 12 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </button>

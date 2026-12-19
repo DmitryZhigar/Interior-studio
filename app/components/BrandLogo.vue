@@ -20,7 +20,7 @@ const { t } = useLocale()
       alt="FIRANKA"
       width="129"
       height="58"
-      class="h-[46px] w-auto sm:h-[58px]"
+      class="site-logo h-[46px] w-auto sm:h-[58px]"
       :class="compact ? 'h-10 sm:h-11' : ''"
     >
   </NuxtLink>
