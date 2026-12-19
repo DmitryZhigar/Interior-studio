@@ -40,7 +40,9 @@ onBeforeUnmount(() => {
       @click.stop="isOpen = !isOpen"
     >
       <span>{{ currentLocale.label }}</span>
-      <span aria-hidden="true">▾</span>
+      <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 6.25 8 10.25 12 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
     </button>
 
     <Transition

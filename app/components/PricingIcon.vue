@@ -13,13 +13,13 @@ const src = computed(() => {
 
 <template>
   <span
-    class="grid h-[108px] w-[108px] shrink-0 place-items-center"
+    class="flex h-[72px] w-[72px] items-center justify-center overflow-hidden"
     aria-hidden="true"
   >
     <img
       :src="src"
       alt=""
-      class="max-h-[108px] max-w-[108px] object-contain"
+      class="h-full w-full object-contain"
     >
   </span>
 </template>

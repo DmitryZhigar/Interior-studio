@@ -123,19 +123,17 @@ onBeforeUnmount(() => {
             class="inline-flex items-center gap-1.5 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-ivory transition hover:text-white"
             :aria-current="route.path === '/' && route.hash === '#services' ? 'page' : undefined"
           >
-            <span
-              class="inline-block h-[5px] w-[5px] rotate-45 bg-[#A30003]"
-              aria-hidden="true"
-            />
             {{ t('nav.services') }}
             <button
               type="button"
-              class="ms-0.5 text-[0.7rem] leading-none text-ivory"
+              class="ms-0.5 text-ivory"
               :aria-expanded="servicesOpen"
               :aria-label="t('nav.services')"
               @click.prevent.stop="servicesOpen = !servicesOpen"
             >
-              ▾
+              <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6.25 8 10.25 12 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </button>
           </NuxtLink>
 
@@ -182,7 +180,7 @@ onBeforeUnmount(() => {
         </div>
 
         <LanguageSwitcher class="hidden sm:block" />
-        <SocialLinks class="hidden lg:flex" size="sm" />
+        <SocialLinks class="hidden lg:flex" variant="plain" />
 
         <button
           type="button"
@@ -191,25 +189,6 @@ onBeforeUnmount(() => {
         >
           {{ t('nav.discussProject') }}
         </button>
-
-        <div
-          v-if="isAuthenticated"
-          class="hidden items-center gap-3 text-[0.6875rem] font-bold uppercase tracking-[0.14em] xl:flex"
-        >
-          <NuxtLink
-            to="/admin/"
-            class="text-ivory-muted transition hover:text-ivory"
-          >
-            {{ t('nav.manage') }}
-          </NuxtLink>
-          <button
-            type="button"
-            class="uppercase text-ivory-muted transition hover:text-ivory"
-            @click="logout"
-          >
-            {{ t('nav.logout') }}
-          </button>
-        </div>
 
         <button
           type="button"

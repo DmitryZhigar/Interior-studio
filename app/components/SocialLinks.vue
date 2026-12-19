@@ -3,8 +3,10 @@ import { siteContacts } from '~/data/site'
 
 withDefaults(defineProps<{
   size?: 'sm' | 'md'
+  variant?: 'bordered' | 'plain'
 }>(), {
-  size: 'md'
+  size: 'md',
+  variant: 'bordered'
 })
 
 const { t } = useLocale()
@@ -24,13 +26,15 @@ const items = [
       :href="item.href"
       target="_blank"
       rel="noopener noreferrer"
-      class="grid place-items-center rounded-full border border-white/25 text-ivory transition hover:border-accent hover:text-accent"
-      :class="size === 'sm' ? 'h-8 w-8' : 'h-10 w-10'"
+      class="grid place-items-center text-ivory transition hover:text-accent"
+      :class="variant === 'plain'
+        ? 'h-5 w-5'
+        : ['rounded-full border border-white/25 hover:border-accent', size === 'sm' ? 'h-8 w-8' : 'h-10 w-10']"
       :aria-label="t(item.labelKey)"
     >
       <svg
         v-if="item.key === 'whatsapp'"
-        class="h-4 w-4"
+        :class="variant === 'plain' ? 'h-5 w-5' : 'h-4 w-4'"
         viewBox="0 0 24 24"
         fill="currentColor"
         aria-hidden="true"
@@ -39,7 +43,7 @@ const items = [
       </svg>
       <svg
         v-else-if="item.key === 'telegram'"
-        class="h-4 w-4"
+        :class="variant === 'plain' ? 'h-5 w-5' : 'h-4 w-4'"
         viewBox="0 0 24 24"
         fill="currentColor"
         aria-hidden="true"
@@ -48,7 +52,7 @@ const items = [
       </svg>
       <svg
         v-else
-        class="h-4 w-4"
+        :class="variant === 'plain' ? 'h-5 w-5' : 'h-4 w-4'"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
