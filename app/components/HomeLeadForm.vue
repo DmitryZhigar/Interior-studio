@@ -55,7 +55,7 @@ const submit = async () => {
 </script>
 
 <template>
-  <div class="rounded-[8px] border border-[#ffffff2e] bg-[#ffffff0d] p-8">
+  <div class="home-lead-form rounded-[8px] border border-[#ffffff2e] bg-[#ffffff0d] p-8">
     <h3 class="text-[23px] font-semibold text-[#F6F3EF]">{{ t('home.formTitle') }}</h3>
     <p class="mt-[18px] text-[14px] font-normal text-[#BDB7AF]">{{ t('home.formText') }}</p>
 

@@ -8,7 +8,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="mb-10 flex flex-col gap-6 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
+  <div class="section-head mb-10 flex flex-col gap-6 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
     <div class="flex flex-col gap-[14px]">
       <p class="text-[11px] font-bold uppercase tracking-normal text-[#B91C1C]">{{ kicker }}</p>
       <h2

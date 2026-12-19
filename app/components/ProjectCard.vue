@@ -45,7 +45,7 @@ const meta = computed(() => {
   >
     <div
       class="relative overflow-hidden"
-      :class="variant === 'featured' ? 'h-[230px]' : 'aspect-[5/4]'"
+      :class="variant === 'featured' ? 'project-card__media--featured h-[230px]' : 'aspect-[5/4]'"
     >
       <img
         :src="src"
@@ -57,7 +57,7 @@ const meta = computed(() => {
       >
     </div>
 
-    <div class="flex min-h-[96px] flex-col gap-3 px-6 py-[22px] sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+    <div class="project-card__body flex min-h-[96px] flex-col gap-3 px-6 py-[22px] sm:flex-row sm:items-center sm:justify-between sm:gap-5">
       <div class="min-w-0">
         <h3 class="truncate font-sans text-[20px] font-semibold text-[#F6F3EF]">
           {{ title }}

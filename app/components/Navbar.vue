@@ -106,8 +106,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="pointer-events-none fixed inset-x-0 top-0 z-50 px-[clamp(0.75rem,3.9vw,3.5rem)] pt-3 lg:pt-7">
-    <div class="pointer-events-auto mx-auto flex h-[64px] w-full max-w-[1328px] items-center gap-3 rounded-[8px] border border-[#ffffff38] bg-[#ffffff17] px-3 backdrop-blur-md sm:px-5 lg:h-[76px] lg:gap-7 lg:px-5 lg:py-2">
+  <header class="site-header pointer-events-none fixed inset-x-0 top-0 z-50 px-[clamp(0.75rem,3.9vw,3.5rem)] pt-3 lg:pt-6">
+    <div class="site-header__bar pointer-events-auto mx-auto flex h-[64px] w-full max-w-[1328px] items-center gap-3 rounded-[8px] border border-[#ffffff38] bg-[#ffffff17] px-3 backdrop-blur-md sm:px-5 lg:h-[68px] lg:gap-7 lg:px-5 lg:py-2">
       <BrandLogo />
 
       <nav

@@ -81,7 +81,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="services"
-      class="snap-block bg-[var(--bg-main)] pb-8 pt-[96px] xl:pb-10 xl:pt-[112px]"
+      class="snap-block home-section bg-[var(--bg-main)]"
       aria-labelledby="pricing-title"
     >
       <div class="shell-wide">
@@ -112,9 +112,9 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
               <p class="mt-2 text-[13px] font-normal leading-normal text-[#BDB7AF]">{{ item.subtitle }}</p>
             </div>
 
-            <div class="mt-2 flex min-h-[46px] items-end justify-between gap-2">
+            <div class="pricing-price-row mt-2 flex min-h-[46px] items-end justify-between gap-2">
               <p class="flex items-baseline gap-[7px] whitespace-nowrap text-[#F6F3EF]">
-                <span class="text-[28px] font-semibold leading-none xl:text-[34px]">{{ item.price }}</span>
+                <span class="pricing-amount text-[28px] font-semibold leading-none xl:text-[34px]">{{ item.price }}</span>
                 <span class="text-[13px] font-normal text-[#BDB7AF]">{{ t('pricing.perMeter') }}</span>
               </p>
               <PricingIcon :name="item.icon" />
@@ -122,11 +122,11 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
             <div class="mt-3 h-px w-full bg-[#ffffff2e]" />
 
-            <p class="mt-5 text-[10px] font-bold uppercase tracking-normal text-[#BDB7AF]">
+            <p class="pricing-composition mt-5 text-[10px] font-bold uppercase tracking-normal text-[#BDB7AF]">
               {{ t('pricing.composition') }}
             </p>
 
-            <ul class="mt-3 flex-1 text-[13px] font-normal leading-[21px] text-[#F6F3EF]">
+            <ul class="pricing-list mt-3 flex-1 text-[13px] font-normal leading-[21px] text-[#F6F3EF]">
               <li
                 v-for="line in item.items"
                 :key="line"
@@ -157,7 +157,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="projects"
-      class="snap-block band py-[72px] xl:py-[108px]"
+      class="snap-block home-section band"
       aria-labelledby="projects-title"
     >
       <div class="shell">
@@ -188,7 +188,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
           {{ t('ui.empty') }}
         </p>
 
-        <div class="mt-10 flex justify-center">
+        <div class="home-section__cta mt-10 flex justify-center">
           <NuxtLink
             to="/projects"
             class="btn-outline min-w-[193px]"
@@ -201,11 +201,11 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="about"
-      class="snap-block bg-[var(--bg-main)] py-[72px] xl:py-[112px]"
+      class="snap-block home-section bg-[var(--bg-main)]"
       aria-labelledby="about-title"
     >
       <div class="shell">
-        <div class="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-20">
+        <div class="about-layout flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-20">
           <div class="flex min-w-0 flex-1 flex-col gap-5">
             <p class="text-[11px] font-bold uppercase tracking-normal text-[#B91C1C]">{{ t('about.kicker') }}</p>
             <h2
@@ -215,7 +215,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
               {{ t('about.title').replace('\n', ' ') }}
             </h2>
           </div>
-          <div class="flex w-full flex-col gap-6 lg:w-[490px]">
+          <div class="about-copy flex w-full flex-col gap-6 lg:w-[490px]">
             <p class="text-[16px] font-normal leading-[26px] text-[#BDB7AF]">{{ t('about.text') }}</p>
             <NuxtLink
               to="/studio"
@@ -226,7 +226,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
           </div>
         </div>
 
-        <div class="mt-12 grid gap-6 md:grid-cols-3">
+        <div class="about-advs mt-12 grid gap-6 md:grid-cols-3">
           <article
             v-for="item in advantages"
             :key="item.n"
@@ -242,7 +242,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="stages"
-      class="snap-block band py-[72px] xl:py-[108px]"
+      class="snap-block home-section band"
       aria-labelledby="stages-title"
     >
       <div class="shell">
@@ -253,7 +253,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
           title-id="stages-title"
         />
 
-        <ol class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <ol class="stages-list grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <li
             v-for="step in steps"
             :key="step.n"
@@ -269,7 +269,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="renovation"
-      class="snap-block bg-[var(--bg-main)] py-[72px] xl:py-[108px]"
+      class="snap-block home-section bg-[var(--bg-main)]"
       aria-labelledby="renovation-title"
     >
       <div class="shell">
@@ -280,9 +280,9 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
           title-id="renovation-title"
         />
 
-        <div class="grid gap-5 lg:grid-cols-2">
-          <article class="flex flex-col gap-[22px] rounded-[8px] border border-[#ffffff2e] bg-[#ffffff0a] p-[30px]">
-            <div class="flex min-h-[125px] flex-col gap-3">
+        <div class="renovation-grid grid gap-5 lg:grid-cols-2">
+          <article class="renovation-card flex flex-col gap-[22px] rounded-[8px] border border-[#ffffff2e] bg-[#ffffff0a] p-[30px]">
+            <div class="renovation-card__intro flex min-h-[125px] flex-col gap-3">
               <h3 class="text-[23px] font-semibold text-[#F6F3EF]">{{ t('renovation.turnkeyTitle') }}</h3>
               <p class="text-[14px] font-normal leading-[22px] text-[#BDB7AF]">{{ t('renovation.turnkeyText') }}</p>
             </div>
@@ -303,8 +303,8 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
             </button>
           </article>
 
-          <article class="flex flex-col gap-[22px] rounded-[8px] border border-[#ffffff2e] bg-[#ffffff0a] p-[30px]">
-            <div class="flex min-h-[125px] flex-col gap-3">
+          <article class="renovation-card flex flex-col gap-[22px] rounded-[8px] border border-[#ffffff2e] bg-[#ffffff0a] p-[30px]">
+            <div class="renovation-card__intro flex min-h-[125px] flex-col gap-3">
               <h3 class="text-[23px] font-semibold text-[#F6F3EF]">{{ t('renovation.authorTitle') }}</h3>
               <p class="text-[14px] font-normal leading-[22px] text-[#BDB7AF]">{{ t('renovation.authorText') }}</p>
             </div>
@@ -330,22 +330,22 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="contacts"
-      class="snap-block band py-[72px] xl:py-[108px]"
+      class="snap-block home-section band"
       aria-labelledby="contacts-title"
     >
       <div class="shell">
-        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,590px)] lg:items-start lg:gap-20">
+        <div class="contacts-layout grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,590px)] lg:items-start lg:gap-20">
           <div class="flex flex-col gap-6">
             <p class="text-[11px] font-bold uppercase tracking-normal text-[#B91C1C]">{{ t('home.contactKicker') }}</p>
             <h2
               id="contacts-title"
-              class="whitespace-pre-line text-[clamp(1.75rem,1.15rem+1.8vw,2.625rem)] font-semibold leading-[52px] text-[#F6F3EF]"
+              class="contacts-title whitespace-pre-line text-[clamp(1.75rem,1.15rem+1.8vw,2.625rem)] font-semibold leading-[52px] text-[#F6F3EF]"
             >
               {{ t('home.contactTitle') }}
             </h2>
             <p class="text-[16px] font-normal leading-[26px] text-[#BDB7AF]">{{ t('home.contactText') }}</p>
 
-            <dl class="flex flex-col gap-[9px] pt-[22px]">
+            <dl class="contacts-details flex flex-col gap-[9px] pt-[22px]">
               <div>
                 <dd>
                   <a
