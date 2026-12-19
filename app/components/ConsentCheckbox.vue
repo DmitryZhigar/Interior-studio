@@ -18,7 +18,7 @@ defineProps<{
       :id="inputId"
       v-model="model"
       type="checkbox"
-      class="mt-0.5 h-4 w-4 shrink-0 accent-[#C6A47A]"
+      class="mt-0.5 h-4 w-4 shrink-0 accent-[#B91C1C]"
       :aria-invalid="invalid ? 'true' : undefined"
       :aria-describedby="invalid && errorId ? errorId : undefined"
     >
@@ -30,7 +30,7 @@ defineProps<{
       {{ ' ' }}
       <NuxtLink
         to="/privacy"
-        class="link-underline text-brass-light"
+        class="link-underline text-accent"
       >{{ t('privacy.link') }}</NuxtLink>
     </p>
   </div>

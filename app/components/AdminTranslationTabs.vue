@@ -145,18 +145,18 @@ const placeholderFor = (field: Field) =>
   inset-inline: 0.6rem;
   bottom: -1px;
   height: 1px;
-  background: #C6A47A;
+  background: #B91C1C;
   transform: scaleX(0);
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.lang-tab:hover { color: #EDE6DB; }
-.lang-tab.is-active { color: #DCC3A1; }
+.lang-tab:hover { color: #F6F3EF; }
+.lang-tab.is-active { color: #DC2626; }
 .lang-tab.is-active::after { transform: scaleX(1); }
 .lang-tab__dot {
   width: 5px;
   height: 5px;
   border-radius: 9999px;
-  background: #C6A47A;
+  background: #B91C1C;
   opacity: 0.8;
 }
 .lang-pane-enter-active,

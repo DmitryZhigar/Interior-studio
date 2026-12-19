@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<{
   interval: 6500
 })
 
-const emit = defineEmits<{ estimate: [] }>()
+const { openEstimate } = useEstimateModal()
 
 const { t, categoryName, localized } = useLocale()
 
@@ -304,10 +304,9 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- scrims: legibility + warm grade (above the slides) -->
-      <div class="absolute inset-0 z-[2] bg-ink/5" />
-      <div class="absolute inset-0 z-[2] bg-gradient-to-t from-ink via-ink/25 to-transparent" />
-      <div class="absolute inset-0 z-[2] bg-gradient-to-r rtl:bg-gradient-to-l from-ink/75 via-ink/15 to-transparent" />
-      <div class="absolute inset-0 z-[2] bg-brass/[0.08] mix-blend-soft-light" />
+      <div class="absolute inset-0 z-[2] bg-black/35" />
+      <div class="absolute inset-0 z-[2] bg-gradient-to-t from-[#141210] via-[#141210]/45 to-[#141210]/25" />
+      <div class="absolute inset-0 z-[2] bg-gradient-to-r rtl:bg-gradient-to-l from-[#141210]/80 via-[#141210]/25 to-transparent" />
       </div>
       <div
         class="hero-veil"
@@ -316,144 +315,94 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- CONTENT -->
-    <div class="shell relative flex flex-1 flex-col justify-center pb-10 pt-[calc(var(--header-h)+2rem)] sm:pb-14">
-      <div class="grid items-end gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
-        <div class="max-w-4xl">
-          <p
-            class="eyebrow eyebrow--line mb-8 text-ivory/80"
-            data-hero-in
-          >
-            {{ t('home.eyebrow') }}
-          </p>
-
-          <h1 class="heading-display text-ivory">
-            <span class="block overflow-hidden pb-[0.08em]"><span
-              class="block"
-              data-hero-line
-            >{{ t('home.titleLine1') }}</span></span>
-            <span class="block overflow-hidden pb-[0.08em]"><span
-              class="block"
-              data-hero-line
-            >{{ t('home.titleLine2') }}</span></span>
-            <span v-if="t('home.titleLine3')" class="block overflow-hidden pb-[0.08em]"><span
-              class="block"
-              data-hero-line
-            >{{ t('home.titleLine3') }}</span></span>
-          </h1>
-
-          <p
-            class="mt-8 max-w-xl text-lead text-ivory/80"
-            data-hero-in
-          >
-            {{ t('home.intro') }}
-          </p>
-
-          <div
-            class="mt-10 flex flex-wrap gap-3 sm:gap-4"
-            data-hero-in
-          >
-            <button
-              type="button"
-              class="btn-primary"
-              @click="emit('estimate')"
-            >
-              {{ t('home.estimateCta') }}
-              <span
-                class="btn-arrow"
-                aria-hidden="true"
-              >→</span>
-            </button>
-
-            <NuxtLink
-              to="/projects"
-              class="btn-ghost"
-            >
-              {{ t('home.cta') }}
-            </NuxtLink>
-          </div>
-        </div>
-
-        <!-- SLIDE CAPTION CARD -->
-        <div
-          class="hidden border-s border-[var(--border-strong)] ps-6 lg:block"
+    <div class="shell relative flex flex-1 flex-col justify-end pb-8 pt-[calc(var(--header-h)+2.5rem)] sm:pb-10">
+      <div class="max-w-3xl">
+        <p
+          class="mb-5 text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-ivory/80"
           data-hero-in
+        >
+          {{ t('home.eyebrow') }}
+        </p>
+
+        <h1 class="heading-1 max-w-[16ch] text-ivory">
+          <span class="block overflow-hidden pb-[0.08em]"><span
+            class="block"
+            data-hero-line
+          >{{ t('home.titleLine1') }}</span></span>
+          <span
+            v-if="t('home.titleLine2')"
+            class="block overflow-hidden pb-[0.08em]"
+          ><span
+            class="block"
+            data-hero-line
+          >{{ t('home.titleLine2') }}</span></span>
+        </h1>
+
+        <div
+          class="mt-8"
+          data-hero-in
+        >
+          <button
+            type="button"
+            class="btn-glass"
+            @click="openEstimate()"
+          >
+            {{ t('home.estimateCta') }}
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="mt-12 flex flex-col gap-8 lg:mt-16 lg:flex-row lg:items-end lg:justify-between"
+        data-hero-in
+      >
+        <dl class="grid grid-cols-3 gap-4 sm:gap-8">
+          <div>
+            <dt class="text-2xl font-semibold text-ivory sm:text-3xl">{{ t('home.metric1Value') }}</dt>
+            <dd class="mt-1 max-w-[9rem] text-caption text-ivory-muted">{{ t('home.metric1Label') }}</dd>
+          </div>
+          <div>
+            <dt class="text-2xl font-semibold text-ivory sm:text-3xl">{{ t('home.metric2Value') }}</dt>
+            <dd class="mt-1 max-w-[9rem] text-caption text-ivory-muted">{{ t('home.metric2Label') }}</dd>
+          </div>
+          <div>
+            <dt class="text-2xl font-semibold text-ivory sm:text-3xl">{{ t('home.metric3Value') }}</dt>
+            <dd class="mt-1 max-w-[9rem] text-caption text-ivory-muted">{{ t('home.metric3Label') }}</dd>
+          </div>
+        </dl>
+
+        <div
+          class="flex w-full max-w-md items-center gap-3 rounded-xl border border-white/15 bg-black/35 px-3 py-2.5 backdrop-blur-md lg:w-auto"
           @mouseenter="isHovered = true"
           @mouseleave="isHovered = false"
         >
-          <Transition
-            name="caption"
-            mode="out-in"
-          >
-            <div :key="active.key">
-              <p class="eyebrow">
-                {{ active.category }}
-              </p>
-              <NuxtLink
-                :to="active.to"
-                :class="['group mt-2 line-clamp-4 max-w-[20rem] font-display text-ivory', (active.title || '').length > 48 ? 'text-h4' : 'text-h3']"
-                :title="active.title"
-              >
-                <span class="link-underline">{{ active.title }}</span>
-                <span
-                  class="ms-2 inline-block rtl-mirror text-brass transition-transform duration-500 group-hover:translate-x-1"
-                  aria-hidden="true"
-                >↗</span>
-              </NuxtLink>
-
-              <p
-                v-if="active.description"
-                class="mt-4 max-w-[17rem] text-caption leading-relaxed text-ivory-muted"
-              >
-                {{ active.description }}
-              </p>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-caption font-semibold text-ivory">{{ active.title }}</p>
+            <div class="mt-2 h-0.5 overflow-hidden rounded-full bg-white/15">
+              <div
+                class="h-full bg-accent transition-[width] duration-150"
+                :style="{ width: `${Math.min(100, progress * 100)}%` }"
+              />
             </div>
-          </Transition>
-        </div>
-      </div>
-
-      <!-- CONTROLS -->
-      <div
-        class="mt-10 flex items-center gap-5 sm:gap-8"
-        data-hero-in
-        @mouseenter="isHovered = true"
-        @mouseleave="isHovered = false"
-      >
-        <!-- dots / progress -->
-        <div
-          class="flex flex-1 items-center gap-3"
-          role="group"
-          :aria-label="t('ui.slider.label')"
-        >
+          </div>
           <button
-            v-for="(slide, index) in slides"
-            :key="slide.key"
             type="button"
-            class="group relative grid h-8 place-items-center"
-            :aria-label="`${t('ui.slider.goTo')} ${index + 1}: ${slide.title}`"
-            :aria-current="index === current ? 'true' : undefined"
-            @click="goTo(index)"
+            class="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-ivory transition hover:border-accent"
+            :aria-label="t('ui.slider.prev')"
+            @click="prev"
           >
-            <span
-              :class="[
-                'block rounded-full transition-all duration-500 ease-out-expo',
-                index === current
-                  ? 'h-2.5 w-2.5 bg-brass'
-                  : 'h-2 w-2 bg-white/25 group-hover:bg-white/50'
-              ]"
-            />
+            <span class="rtl-mirror inline-block">‹</span>
+          </button>
+          <button
+            type="button"
+            class="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-ivory transition hover:border-accent"
+            :aria-label="t('ui.slider.next')"
+            @click="next"
+          >
+            <span class="rtl-mirror inline-block">›</span>
           </button>
         </div>
-
       </div>
-    </div>
-
-    <!-- scroll cue -->
-    <div
-      class="pointer-events-none absolute end-gutter top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 xl:flex"
-      aria-hidden="true"
-    >
-      <span class="text-eyebrow uppercase text-ivory-muted [writing-mode:vertical-rl]">{{ t('ui.scroll') }}</span>
-      <span class="scroll-cue relative block h-16 w-px overflow-hidden bg-white/15" />
     </div>
   </section>
 </template>

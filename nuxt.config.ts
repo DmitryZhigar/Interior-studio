@@ -20,7 +20,7 @@ export default defineNuxtConfig({
         { innerHTML: "document.documentElement.classList.add('js')" }
       ],
       meta: [
-        { name: 'theme-color', content: '#12100E' }
+        { name: 'theme-color', content: '#141210' }
       ],
       link: [
         { rel: 'icon', href: '/favicon.ico' }

@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0d0b0a;
+  background: #141210;
   touch-action: none;
   overscroll-behavior: none;
 }
@@ -206,10 +206,11 @@ onBeforeUnmount(() => {
   top: 1.35rem;
   left: 50%;
   transform: translateX(-50%);
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(1.35rem, 1rem + 1vw, 1.75rem);
-  font-style: italic;
-  color: rgba(237, 230, 219, 0.82);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(246, 243, 239, 0.82);
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -222,16 +223,16 @@ onBeforeUnmount(() => {
   width: 3rem;
   place-items: center;
   border-radius: 999px;
-  border: 1px solid rgba(198, 164, 122, 0.5);
-  color: #dcc3a1;
-  background: rgba(18, 16, 14, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #F6F3EF;
+  background: rgba(20, 18, 16, 0.55);
   transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
 }
 
 .gallery-lightbox__btn:hover {
-  background: #c6a47a;
-  color: #12100e;
-  border-color: #c6a47a;
+  background: #B91C1C;
+  color: #F6F3EF;
+  border-color: #B91C1C;
 }
 
 .gallery-lightbox__close { top: 1.15rem; inset-inline-end: 1.15rem; }

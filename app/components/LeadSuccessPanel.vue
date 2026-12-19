@@ -14,7 +14,7 @@ onMounted(() => {
 
 <template>
   <div
-    class="lead-success relative w-full max-w-xl overflow-hidden border border-[var(--border-color)] bg-ink-800 px-6 pb-11 pt-20 text-center shadow-2xl sm:px-14 sm:pb-14 sm:pt-20"
+    class="lead-success relative w-full max-w-xl overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-6 pb-11 pt-20 text-center shadow-2xl sm:px-14 sm:pb-14 sm:pt-20"
     role="dialog"
     aria-modal="true"
     :aria-labelledby="titleId"
@@ -27,7 +27,7 @@ onMounted(() => {
 
     <button
       type="button"
-      class="absolute end-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full border border-[var(--border-strong)] text-lg leading-none text-ivory-muted transition hover:rotate-90 hover:border-brass hover:text-brass-light sm:end-5 sm:top-5"
+      class="absolute end-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full border border-[var(--border-strong)] text-lg leading-none text-ivory-muted transition hover:border-accent hover:text-ivory sm:end-5 sm:top-5"
       :aria-label="t('leadSuccess.close')"
       @click="emit('close')"
     >
@@ -36,7 +36,7 @@ onMounted(() => {
 
     <div class="relative z-10">
       <div
-        class="lead-success__mark mx-auto text-brass"
+        class="lead-success__mark mx-auto text-accent"
         aria-hidden="true"
       >
         <svg
@@ -52,7 +52,7 @@ onMounted(() => {
           />
           <path
             d="M23 37.5 32.2 46.6 50 26.5"
-            stroke="var(--accent-light)"
+            stroke="var(--accent-hover)"
             stroke-width="1.5"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -62,7 +62,7 @@ onMounted(() => {
 
       <h2
         :id="titleId"
-        class="mx-auto mt-8 max-w-md font-display text-[clamp(2.125rem,1.45rem+1.7vw,3.15rem)] font-normal leading-[1.05] tracking-[-0.02em] text-ivory"
+        class="mx-auto mt-8 max-w-md font-sans text-[clamp(1.75rem,1.3rem+1.2vw,2.25rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ivory"
       >
         {{ t('leadSuccess.title') }}
       </h2>

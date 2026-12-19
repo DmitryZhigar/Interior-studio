@@ -3,6 +3,7 @@ import en from '~/locales/en'
 import ru from '~/locales/ru'
 import he from '~/locales/he'
 import ka from '~/locales/ka'
+import { siteContacts } from '~/data/site'
 
 export type LocaleCode = 'he' | 'ru' | 'ka' | 'en'
 
@@ -20,7 +21,7 @@ type TranslationTree = Record<string, string | TranslationTree>
 const fallbackLocale: LocaleCode = 'ru'
 
 // Studio phone (set on main in 48e6823). The tel: link is derived from it so the two never drift apart.
-const studioPhone = '+995 599 00 44 76'
+const studioPhone = siteContacts.phone
 
 const locales: LocaleMeta[] = [
   {
@@ -158,6 +159,7 @@ export const useLocale = () => {
     categoryName,
     localized,
     phoneNumber: studioPhone,
-    phoneHref: `tel:${studioPhone.replace(/\s+/g, '')}`
+    phoneHref: `tel:${studioPhone.replace(/\s+/g, '')}`,
+    contactEmail: siteContacts.email
   }
 }

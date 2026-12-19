@@ -3,38 +3,31 @@
 @tailwind utilities;
 
 /* ============================================================
-   INTERIOR — design tokens (see DESIGN-NOTES.md)
+   FIRANKA — design tokens
    ============================================================ */
 :root {
-  /* surfaces */
-  --bg-main: #12100E;        /* Ink — warm near-black base */
-  --bg-secondary: #1A1714;   /* Ink 800 — raised sections */
-  --bg-card: #231F1B;        /* Ink 700 — cards, inputs */
-  --border-color: rgba(237, 230, 219, 0.10);
-  --border-strong: rgba(237, 230, 219, 0.22);
+  --bg-main: #141210;
+  --bg-secondary: #1A1816;
+  --bg-card: #211F1C;
+  --border-color: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --border-muted: #6F6962;
 
-  /* text */
-  --text-primary: #EDE6DB;   /* Ivory */
-  --text-secondary: #A39A8E; /* Stone */
-  --text-subtle: #6F675D;
+  --text-primary: #F6F3EF;
+  --text-secondary: #A9A29A;
+  --text-subtle: #6F6962;
 
-  /* accents */
-  --accent: #C6A47A;         /* Brass */
-  --accent-light: #DCC3A1;
-  --accent-deep: #9C7C55;
-  --accent-clay: #B4654A;    /* Clay — rare focal points */
+  --accent: #B91C1C;
+  --accent-hover: #DC2626;
+  --accent-light: #F87171;
+  --accent-deep: #991B1B;
+  --accent-clay: #B91C1C;
 
-  /* rhythm */
-  --header-h: 5.5rem;
+  --header-h: 5.75rem;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
-  /* Hide the painted scrollbar on the document and on every scrollable
-     container (menus, dialogs, text fields). Wheel, trackpad, touch and
-     keyboard scrolling stay intact — only the bar is removed.
-     Firefox: scrollbar-width. Legacy Edge: -ms-overflow-style.
-     Chromium / Safari: ::-webkit-scrollbar. */
   html,
   body,
   * {
@@ -57,16 +50,19 @@
     text-rendering: optimizeLegibility;
     background: var(--bg-main);
     color-scheme: dark;
+    scroll-padding-top: calc(var(--header-h) + 0.75rem);
+    overflow-x: clip;
   }
 
   body {
     @apply font-sans text-body;
     background: var(--bg-main);
     color: var(--text-primary);
+    overflow-x: clip;
   }
 
   ::selection {
-    background: rgba(198, 164, 122, 0.35);
+    background: rgba(185, 28, 28, 0.4);
     color: #fff;
   }
 
@@ -85,84 +81,80 @@
 }
 
 @layer components {
-  /* page container */
   .shell {
     @apply mx-auto w-full max-w-shell px-gutter;
   }
 
-  /* small uppercase label */
   .eyebrow {
-    @apply inline-flex items-center gap-3 font-sans text-eyebrow font-medium uppercase text-ivory-muted;
+    @apply inline-flex items-center gap-3 font-sans text-eyebrow font-bold uppercase tracking-[0.16em] text-accent;
   }
 
   .eyebrow--line::before {
     content: '';
-    @apply block h-px w-8 bg-brass;
+    @apply block h-px w-8 bg-accent;
   }
 
-  /* section numbering: "01 — Избранные работы" */
   .section-index {
-    @apply flex items-center gap-4 font-sans text-eyebrow font-medium uppercase text-ivory-muted;
+    @apply flex items-center gap-4 font-sans text-eyebrow font-bold uppercase tracking-[0.16em] text-accent;
   }
 
   .section-index__num {
-    @apply font-display text-h4 normal-case italic tracking-normal text-brass;
+    @apply font-sans text-h4 font-semibold normal-case tracking-normal text-accent;
   }
 
   .section-index__rule {
     @apply h-px flex-1 bg-[var(--border-color)];
   }
 
-  /* headings */
-  .heading-display {
-    @apply font-display text-display font-normal;
-  }
-
+  .heading-display,
   .heading-1 {
-    @apply font-display text-h1 font-normal;
+    @apply font-sans text-[clamp(2rem,1.2rem+2.6vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.02em];
   }
 
   .heading-2 {
-    @apply font-display text-h2 font-normal;
+    @apply font-sans text-[clamp(1.75rem,1.2rem+1.6vw,2.25rem)] font-semibold leading-[1.2] tracking-[-0.015em];
   }
 
   .heading-3 {
-    @apply font-display text-h3 font-medium;
+    @apply font-sans text-[clamp(1.25rem,1.05rem+0.7vw,1.625rem)] font-semibold leading-[1.3];
   }
 
   .accent-italic {
-    @apply font-display italic text-brass-light;
+    @apply font-sans not-italic text-accent;
   }
 
-  /* buttons */
   .btn {
-    @apply relative inline-flex h-14 items-center justify-center gap-3 overflow-hidden rounded-md px-8 font-sans text-[0.8125rem] font-semibold uppercase tracking-[0.18em] transition-all duration-500 ease-out-expo disabled:cursor-not-allowed disabled:opacity-50;
+    @apply relative inline-flex h-12 items-center justify-center gap-3 overflow-hidden rounded-btn px-6 font-sans text-[0.6875rem] font-bold uppercase tracking-[0.16em] transition-all duration-300 ease-out-expo disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn border border-brass/45 bg-brass/10 text-brass-light shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md hover:border-brass hover:bg-brass/20 hover:text-brass-light;
+    @apply btn bg-accent text-ivory hover:bg-accent-hover;
   }
 
+  .btn-glass {
+    @apply btn border border-white/25 bg-black/35 text-ivory backdrop-blur-md hover:border-white/40 hover:bg-white/10;
+  }
+
+  .btn-outline,
   .btn-ghost {
-    @apply btn border border-white/15 bg-white/5 text-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md hover:border-brass hover:text-brass-light;
+    @apply btn border border-[var(--border-muted)] bg-transparent text-ivory hover:border-ivory/50 hover:bg-white/[0.04];
   }
 
   .btn .btn-arrow {
-    @apply transition-transform duration-500 ease-out-expo;
+    @apply transition-transform duration-300 ease-out-expo;
   }
 
   .btn:hover .btn-arrow {
     transform: translateX(4px);
   }
 
-  /* underline link */
   .link-underline {
     @apply relative inline-block;
     background-image: linear-gradient(var(--accent), var(--accent));
     background-size: 0% 1px;
     background-position: 0 100%;
     background-repeat: no-repeat;
-    transition: background-size 0.6s var(--ease-out-expo), color 0.3s ease;
+    transition: background-size 0.4s var(--ease-out-expo), color 0.3s ease;
   }
 
   .link-underline:hover,
@@ -170,13 +162,12 @@
     background-size: 100% 1px;
   }
 
-  /* form fields with floating label */
   .field {
     @apply relative block;
   }
 
   .field__input {
-    @apply block w-full rounded-none border-0 border-b border-[var(--border-strong)] bg-transparent px-0 pb-3 pt-7 font-sans text-lead text-ivory outline-none transition-colors duration-300 placeholder:text-transparent focus:border-brass focus:ring-0;
+    @apply block w-full rounded-none border-0 border-b border-[var(--border-strong)] bg-transparent px-0 pb-3 pt-7 font-sans text-body text-ivory outline-none transition-colors duration-300 placeholder:text-transparent focus:border-accent focus:ring-0;
   }
 
   .field__label {
@@ -185,45 +176,47 @@
 
   .field__input:focus ~ .field__label,
   .field__input:not(:placeholder-shown) ~ .field__label {
-    @apply top-0 text-eyebrow uppercase text-brass;
+    @apply top-0 text-eyebrow uppercase text-accent;
   }
 
   .field__bar {
-    @apply pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-brass transition-transform duration-500 ease-out-expo;
+    @apply pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-300 ease-out-expo;
   }
 
   .field__input:focus ~ .field__bar {
     @apply scale-x-100;
   }
 
-  /* invalid lead fields: clay underline, same weight as the brass focus line */
   .field--error .field__input,
   .field--error .field__input:focus {
-    border-bottom-color: #B4654A;
+    border-bottom-color: #F87171;
   }
 
   .field--error .field__bar,
   .field--error .field__input:focus ~ .field__bar {
-    background-color: #B4654A;
+    background-color: #F87171;
     transform: scaleX(1);
   }
 
   .field__error {
     @apply font-sans text-caption;
-    color: #E2B4A2;
+    color: #FCA5A5;
   }
 
   .consent--error input[type='checkbox'] {
-    outline: 1px solid #B4654A;
+    outline: 1px solid #F87171;
     outline-offset: 3px;
   }
 
   .divider {
-    @apply h-px w-full bg-gradient-to-r from-transparent via-[var(--border-strong)] to-transparent;
+    @apply h-px w-full bg-[var(--border-color)];
+  }
+
+  .surface-card {
+    @apply border border-[var(--border-color)] bg-[var(--bg-card)];
   }
 }
 
-/* hero entrance pre-state (animated in by GSAP in HeroSlider.vue) */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-hero-line] {
     transform: translateY(110%);
@@ -234,10 +227,9 @@
   }
 }
 
-/* page transitions — gentle fade and a few pixels of travel */
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.55s var(--ease-out-expo), transform 0.55s var(--ease-out-expo);
+  transition: opacity 0.35s var(--ease-out-expo), transform 0.35s var(--ease-out-expo);
 }
 
 .page-enter-from {
@@ -250,12 +242,6 @@
   transform: translate3d(0, -6px, 0);
 }
 
-/* ============================================================
-   Editorial motion
-   Hero parallax bleed, mount reveal, and scroll reveals.
-   Scroll reveals only hide nodes that carry .reveal-pending, which
-   the client adds after measuring — SSR / no-JS stay fully visible.
-   ============================================================ */
 .hero-parallax {
   position: absolute;
   left: 0;
@@ -287,33 +273,33 @@ html.is-scroll-locked body {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-in {
-    animation: hero-in 1.05s var(--ease-out-expo) both;
+    animation: hero-in 0.8s var(--ease-out-expo) both;
     animation-delay: var(--d, 0s);
   }
 
   .hero-media-reveal {
-    animation: hero-zoom-out 1.8s var(--ease-out-expo) both;
+    animation: hero-zoom-out 1.4s var(--ease-out-expo) both;
   }
 
   .hero-veil {
-    animation: hero-curtain 0.8s var(--ease-out-expo) both;
+    animation: hero-curtain 0.7s var(--ease-out-expo) both;
   }
 
   .js .reveal-pending:not(.is-revealed) {
     opacity: 0;
-    transform: translate3d(0, var(--reveal-y, 1.5rem), 0);
+    transform: translate3d(0, var(--reveal-y, 1.25rem), 0);
   }
 
   .js .reveal-heading.reveal-pending:not(.is-revealed) {
-    --reveal-y: 1.15rem;
+    --reveal-y: 1rem;
   }
 
   .js .reveal-pending.is-revealed {
     opacity: 1;
     transform: translate3d(0, 0, 0);
     transition:
-      opacity 1.05s var(--ease-out-expo),
-      transform 1.15s var(--ease-out-expo);
+      opacity 0.7s var(--ease-out-expo),
+      transform 0.8s var(--ease-out-expo);
     transition-delay: var(--reveal-delay, 0ms);
   }
 
@@ -331,12 +317,12 @@ html.is-scroll-locked body {
 }
 
 @keyframes hero-zoom-out {
-  from { transform: scale(1.07); }
+  from { transform: scale(1.05); }
   to { transform: scale(1); }
 }
 
 @keyframes hero-curtain {
-  from { opacity: 0.32; transform: scaleY(1); }
+  from { opacity: 0.28; transform: scaleY(1); }
   to { opacity: 0; transform: scaleY(0); }
 }
 
@@ -357,277 +343,9 @@ html.is-scroll-locked body {
   }
 }
 
-/* ============================================================
-   Full-page scroll snapping
-   Home (`snap-home`): hero · projects · approach+CTA · footer
-   Projects index (`snap-portfolio`): lead screen · rest and/or footer
-   Same smooth mandatory snap as the homepage. The footer is always a
-   snap target, so the page still advances when there is no collapsed block.
-   ============================================================ */
-html.snap-home,
-html.snap-portfolio {
-  scroll-behavior: smooth;
-  /* small / short screens: gentle snapping only, nothing is ever clipped */
-  scroll-snap-type: y proximity;
-}
-
-@media (min-width: 1024px) and (min-height: 640px) {
-  html.snap-home,
-  html.snap-portfolio {
-    scroll-snap-type: y mandatory;
-  }
-
-  /* Studio page screens 1–2: exactly one viewport each. */
-  .snap-block--studio {
-    height: 100svh;
-    max-height: 100svh;
-    overflow: hidden;
-  }
-
-  /* Exactly one viewport, so the next snap point is one screen away. */
-  .snap-block--portfolio,
-  html.snap-portfolio:not(.snap-portfolio-open) #more-projects:not(.is-open) {
-    height: 100svh;
-    max-height: 100svh;
-    overflow: hidden;
-    box-sizing: border-box;
-  }
-}
-
-.snap-block {
-  scroll-snap-align: start;
-  /* a block taller than the screen can still be scrolled through */
-  scroll-snap-stop: normal;
-  position: relative;
-  isolation: isolate;
-  background-color: var(--bg-main);
-  /* cover 1px compositor seams so nothing behind ever shows through */
-  box-shadow: 0 1px 0 0 var(--bg-main);
-}
-
-.snap-block--studio {
-  min-height: 100svh;
-  box-sizing: border-box;
-  z-index: 1;
-}
-
-.snap-block--hero {
-  min-height: 100svh;
-  z-index: 0;
-  background-color: var(--bg-main);
-}
-
-.snap-block--center,
-.snap-block--footer {
-  z-index: 1;
-}
-
-.snap-block--center {
-  display: flex;
-  min-height: 100svh;
-  flex-direction: column;
-  justify-content: center;
-  padding-top: calc(var(--header-h) + 1.5rem);
-  padding-bottom: 2rem;
-}
-
-.snap-block--center > .snap-inner {
-  width: 100%;
-}
-
-/* Projects index, first screen: sit just under the header, don't float in the leftover space */
-.snap-block--portfolio {
-  display: flex;
-  min-height: 100svh;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding-top: calc(var(--header-h) + 1.5rem);
-  padding-bottom: 1.5rem;
-  z-index: 1;
-}
-
-.snap-block--footer.is-open .snap-footer-cta {
-  flex: 0 0 auto;
-}
-
-.snap-block--footer.is-open .snap-footer-inner > div {
-  padding-block: 0;
-}
-
-button.snap-footer-cta {
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-bottom: 1px solid var(--border-color);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-/* footer = last block — CTA grows to fill leftover height, bar sits at the bottom */
-.snap-block--footer {
-  display: flex;
-  min-height: 100svh;
-  flex-direction: column;
-  padding-top: var(--header-h);
-  box-sizing: border-box;
-  background-color: var(--bg-main);
-}
-
-.snap-block--footer > .snap-footer-inner {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: flex-start;
-  min-height: 0;
-}
-
-.snap-block--footer .snap-footer-cta {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 2.5rem;
-  padding-block: clamp(2rem, 5.5vh, 4.5rem);
-}
-
-/* desktop: compact type + cards so each block fits one screen */
-@media (min-width: 1024px) {
-  .snap-title {
-    font-size: clamp(2.25rem, 1.2rem + 2.6vw, 3.75rem);
-  }
-
-  .snap-block--footer .snap-footer-cta .heading-1 {
-    font-size: clamp(2.85rem, 1.5rem + 3.6vw, 5rem);
-    line-height: 1.04;
-    max-width: 11.5em;
-  }
-
-  .snap-block--footer .snap-footer-inner > div:nth-of-type(1) {
-    padding-block: 2.25rem;
-  }
-
-  .snap-block--footer .snap-footer-inner > div:nth-of-type(2) {
-    padding-block: 1.25rem;
-  }
-}
-
-/* Studio final screen: philosophy band + CTA + footer in one viewport */
-.snap-footer--compact .snap-footer-cta {
-  padding-block: clamp(1.25rem, 3.5vh, 2.75rem);
-}
-
-@media (max-height: 820px) {
-  .snap-footer--compact .snap-footer-cta {
-    padding-block: 1.25rem;
-  }
-
-  .snap-block--footer.snap-footer--compact .snap-footer-cta .heading-1 {
-    font-size: clamp(2.25rem, 1.2rem + 2.4vw, 3.5rem) !important;
-  }
-}
-
-@media (min-width: 1024px) {
-  .snap-block--footer.snap-footer--compact .snap-footer-cta .heading-1 {
-    font-size: clamp(2.6rem, 1.3rem + 3.2vw, 4.75rem);
-  }
-
-  .snap-block--footer.snap-footer--compact .snap-footer-inner > div:nth-of-type(1) {
-    padding-block: clamp(1rem, 2.6vh, 2rem);
-  }
-}
-
-@media (min-width: 1024px) {
-  .snap-portfolio-lead .heading-display {
-    font-size: clamp(2.75rem, 1.25rem + 3vw, 4.75rem);
-    line-height: 0.92;
-  }
-
-  .snap-portfolio-lead > .shell {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    width: 100%;
-    min-height: 0;
-  }
-
-  .snap-portfolio-lead header,
-  .snap-portfolio-lead .portfolio-filters {
-    margin-bottom: 1rem;
-  }
-
-  /* Cards keep the site-wide 5:4 ratio (never stretched taller). Only when the screen is
-     too short for title + filters + cards + «Остальные проекты» do all three images shrink
-     together, so the row stays uniform and everything stays on one screen. */
-  .snap-portfolio-lead .portfolio-grid {
-    flex: 0 1 auto;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .snap-portfolio-lead .portfolio-grid > div,
-  .snap-portfolio-lead .project-card {
-    height: 100%;
-    min-height: 0;
-  }
-
-  .snap-portfolio-lead .project-card {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .snap-portfolio-lead .project-card [class*='aspect-'] {
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-
-  /* slightly smaller, non-critical type on this one screen */
-  .snap-portfolio-lead .project-card h3 {
-    font-size: clamp(1.5rem, 1.05rem + 0.9vw, 2.125rem);
-  }
-
-  .snap-portfolio-lead .portfolio-more {
-    flex: 0 0 auto;
-    margin-top: 1rem;
-    padding-top: 1rem;
-  }
-}
-
-/* Home cards use the shared 5:4 ratio; only on short desktop screens the image height is
-   capped (equally for every card) so the whole row still fits the projects screen. */
-@media (min-width: 1280px) {
-  .snap-projects .project-card [class*='aspect-'] {
-    max-height: 40svh;
-  }
-}
-
-/* An open "rest of the projects" block is taller than the screen.
-   Mandatory snap would pin its top and hide the cards below. */
-html.snap-portfolio.snap-portfolio-open {
-  scroll-snap-type: none;
-}
-
-/* Home: after «Показать больше» the projects block outgrows the screen — same relief. */
-html.snap-home.snap-home-open {
-  scroll-snap-type: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html.snap-home,
-  html.snap-portfolio {
-    scroll-behavior: auto;
-  }
-}
-
-/* Shared soft brass glow for dark cards (contacts form, studio philosophy,
-   admin). A wide, low-opacity radial falloff from the top-right corner —
-   no blurred blob, so there is no visible hotspot. */
 :root {
   --card-glow:
-    radial-gradient(120% 90% at 100% 0%, rgba(198, 164, 122, 0.085) 0%, rgba(198, 164, 122, 0.045) 30%, rgba(198, 164, 122, 0.015) 58%, transparent 80%);
+    radial-gradient(120% 90% at 100% 0%, rgba(185, 28, 28, 0.08) 0%, rgba(185, 28, 28, 0.03) 36%, transparent 78%);
 }
 
 .card-glow {
@@ -638,8 +356,7 @@ html.snap-home.snap-home-open {
 }
 
 /* ============================================================
-   Admin panel — same language as the site (contacts «Заявка» card),
-   soft hover/focus transitions and a gentle staggered entrance.
+   Admin panel — same tokens as the public site
    ============================================================ */
 .admin-shell {
   margin-inline: auto;
@@ -652,8 +369,8 @@ html.snap-home.snap-home-open {
   isolation: isolate;
   overflow: hidden;
   border: 1px solid var(--border-color);
-  background-color: #1A1714;
-  transition: border-color 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: #211F1C;
+  transition: border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .admin-card::before {
@@ -663,12 +380,12 @@ html.snap-home.snap-home-open {
   inset: 0;
   background: var(--card-glow);
   pointer-events: none;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.4s ease;
   opacity: 0.85;
 }
 
 .admin-card--link:hover {
-  border-color: rgba(198, 164, 122, 0.45);
+  border-color: rgba(185, 28, 28, 0.45);
   transform: translateY(-3px);
   box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.7);
 }
@@ -685,105 +402,104 @@ html.snap-home.snap-home-open {
   padding: 0.6rem 0 0.75rem;
   font-family: var(--font-sans);
   font-size: 1rem;
-  color: #EDE6DB;
+  color: #F6F3EF;
   outline: none;
-  transition: border-color 0.4s ease, color 0.4s ease;
+  transition: border-color 0.3s ease, color 0.3s ease;
 }
 
-.admin-input::placeholder { color: #6F675D; }
-.admin-input:hover { border-color: rgba(198, 164, 122, 0.4); }
-.admin-input:focus { border-color: #C6A47A; box-shadow: none; }
+.admin-input::placeholder { color: #6F6962; }
+.admin-input:hover { border-color: rgba(185, 28, 28, 0.4); }
+.admin-input:focus { border-color: #B91C1C; box-shadow: none; }
 
 select.admin-input {
   appearance: none;
   cursor: pointer;
-  background-image: linear-gradient(45deg, transparent 50%, #C6A47A 50%), linear-gradient(135deg, #C6A47A 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, #B91C1C 50%), linear-gradient(135deg, #B91C1C 50%, transparent 50%);
   background-position: calc(100% - 10px) 55%, calc(100% - 5px) 55%;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
 }
 
-select.admin-input option { background: #1A1714; color: #EDE6DB; }
+select.admin-input option { background: #211F1C; color: #F6F3EF; }
 
 .admin-label {
   display: block;
   margin-bottom: 0.25rem;
   font-size: 0.7rem;
-  font-weight: 500;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.24em;
-  color: #A39A8E;
-  transition: color 0.4s ease;
+  letter-spacing: 0.16em;
+  color: #A9A29A;
+  transition: color 0.3s ease;
 }
 
-.admin-field:focus-within .admin-label { color: #C6A47A; }
+.admin-field:focus-within .admin-label { color: #B91C1C; }
 
 .admin-file {
   font-size: 0.8125rem;
-  color: #A39A8E;
+  color: #A9A29A;
 }
 
 .admin-file::file-selector-button {
   margin-right: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 9999px;
+  border-radius: 0.5rem;
   background: rgba(255, 255, 255, 0.05);
   padding: 0.55rem 1.1rem;
   font: inherit;
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  color: #EDE6DB;
+  color: #F6F3EF;
   cursor: pointer;
-  transition: border-color 0.4s ease, color 0.4s ease;
+  transition: border-color 0.3s ease, color 0.3s ease;
 }
 
-.admin-file:hover::file-selector-button { border-color: #C6A47A; color: #DCC3A1; }
+.admin-file:hover::file-selector-button { border-color: #B91C1C; color: #F6F3EF; }
 
 .admin-link-danger {
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: #C98A74;
-  transition: color 0.4s ease;
+  letter-spacing: 0.16em;
+  color: #F87171;
+  transition: color 0.3s ease;
 }
 
-.admin-link-danger:hover { color: #E7A790; }
+.admin-link-danger:hover { color: #FCA5A5; }
 
 .admin-btn-danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid rgba(180, 101, 74, 0.5);
-  border-radius: 9999px;
-  background: rgba(180, 101, 74, 0.08);
+  border: 1px solid rgba(185, 28, 28, 0.5);
+  border-radius: 0.5rem;
+  background: rgba(185, 28, 28, 0.12);
   padding: 0.7rem 1.4rem;
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: #D9A08B;
-  transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease;
+  letter-spacing: 0.16em;
+  color: #FECACA;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
-.admin-btn-danger:hover { border-color: #B4654A; background: rgba(180, 101, 74, 0.22); color: #F0C2B1; }
+.admin-btn-danger:hover { border-color: #B91C1C; background: rgba(185, 28, 28, 0.28); color: #fff; }
 .admin-btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-/* staggered entrance: set style="--i: n" on children of .admin-stagger */
 @media (prefers-reduced-motion: no-preference) {
   .admin-stagger > * {
-    animation: admin-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation: admin-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 
   .admin-list-enter-active,
   .admin-list-leave-active {
-    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .admin-list-enter-from,
