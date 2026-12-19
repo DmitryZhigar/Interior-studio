@@ -65,7 +65,7 @@ const advantages = computed(() => [1, 2, 3].map(n => ({
         <article
           v-for="item in principles"
           :key="item.title"
-          class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6"
+          class="rounded-[8px] border border-white/[0.18] bg-white/[0.04] p-6"
         >
           <h2 class="text-lg font-semibold text-ivory">{{ item.title }}</h2>
           <p class="mt-3 text-body text-ivory-muted">{{ item.text }}</p>

@@ -86,7 +86,7 @@ const sendRequest = async () => {
         <SocialLinks class="mt-6" />
       </div>
 
-      <div class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 sm:p-8">
+      <div class="rounded-[8px] border border-white/[0.18] bg-white/[0.05] p-6 sm:p-8">
         <p class="eyebrow mb-4">{{ t('ui.formEyebrow') }}</p>
         <h2 class="heading-3 mb-8 text-ivory">{{ t('ui.formTitle') }}</h2>
 
@@ -97,19 +97,18 @@ const sendRequest = async () => {
         >
           <div>
             <label class="field" :class="{ 'field--error': fieldErrors.name }">
+              <span class="field__label">{{ t('contact.namePlaceholder') }}</span>
               <input
                 id="contact-name"
                 v-model="form.name"
                 type="text"
                 autocomplete="name"
-                placeholder=" "
+                :placeholder="t('contact.namePlaceholder')"
                 class="field__input"
                 :aria-invalid="fieldErrors.name ? 'true' : undefined"
                 :aria-describedby="fieldErrors.name ? 'contact-name-error' : undefined"
                 @input="clearField('name')"
               >
-              <span class="field__label">{{ t('contact.namePlaceholder') }}</span>
-              <span class="field__bar" />
             </label>
             <p v-if="fieldErrors.name" id="contact-name-error" class="field__error mt-2.5" role="alert">
               {{ fieldErrors.name }}
@@ -118,19 +117,18 @@ const sendRequest = async () => {
 
           <div>
             <label class="field" :class="{ 'field--error': fieldErrors.email }">
+              <span class="field__label">{{ t('contact.emailPlaceholder') }}</span>
               <input
                 id="contact-email"
                 v-model="form.email"
                 type="email"
                 autocomplete="email"
-                placeholder=" "
+                :placeholder="t('contact.emailPlaceholder')"
                 class="field__input"
                 :aria-invalid="fieldErrors.email ? 'true' : undefined"
                 :aria-describedby="fieldErrors.email ? 'contact-email-error' : undefined"
                 @input="clearField('email')"
               >
-              <span class="field__label">{{ t('contact.emailPlaceholder') }}</span>
-              <span class="field__bar" />
             </label>
             <p v-if="fieldErrors.email" id="contact-email-error" class="field__error mt-2.5" role="alert">
               {{ fieldErrors.email }}
@@ -139,18 +137,17 @@ const sendRequest = async () => {
 
           <div>
             <label class="field" :class="{ 'field--error': fieldErrors.message }">
+              <span class="field__label">{{ t('contact.messagePlaceholder') }}</span>
               <textarea
                 id="contact-message"
                 v-model="form.message"
                 rows="3"
-                placeholder=" "
+                :placeholder="t('contact.messagePlaceholder')"
                 class="field__input resize-none"
                 :aria-invalid="fieldErrors.message ? 'true' : undefined"
                 :aria-describedby="fieldErrors.message ? 'contact-message-error' : undefined"
                 @input="clearField('message')"
               />
-              <span class="field__label">{{ t('contact.messagePlaceholder') }}</span>
-              <span class="field__bar" />
             </label>
             <p v-if="fieldErrors.message" id="contact-message-error" class="field__error mt-2.5" role="alert">
               {{ fieldErrors.message }}

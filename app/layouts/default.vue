@@ -5,7 +5,8 @@ const route = useRoute()
 useHead(() => ({
   htmlAttrs: {
     lang: currentLocale.value.htmlLang,
-    dir: currentLocale.value.dir
+    dir: currentLocale.value.dir,
+    class: route.path === '/' ? 'snap-home' : undefined
   }
 }))
 
@@ -32,7 +33,7 @@ const mainClass = computed(() => {
 
     <Navbar />
 
-    <div class="relative z-10 overflow-x-clip">
+    <div class="relative z-10">
       <main
         id="main"
         :class="mainClass"

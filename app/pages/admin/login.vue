@@ -63,27 +63,23 @@ const signIn = async () => {
           @submit.prevent="signIn"
         >
           <label class="field">
+            <span class="field__label">{{ t('admin.login.login') }}</span>
             <input
               v-model="form.login"
               type="text"
               autocomplete="username"
-              placeholder=" "
               class="field__input"
             >
-            <span class="field__label">{{ t('admin.login.login') }}</span>
-            <span class="field__bar" />
           </label>
 
           <label class="field">
+            <span class="field__label">{{ t('admin.login.password') }}</span>
             <input
               v-model="form.password"
               type="password"
               autocomplete="current-password"
-              placeholder=" "
               class="field__input"
             >
-            <span class="field__label">{{ t('admin.login.password') }}</span>
-            <span class="field__bar" />
           </label>
 
           <p

@@ -8,7 +8,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="mb-10 grid gap-6 lg:mb-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end">
+  <div class="mb-10 grid gap-6 lg:mb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
     <div>
       <p class="eyebrow mb-4">{{ kicker }}</p>
       <h2
@@ -20,7 +20,7 @@ defineProps<{
     </div>
     <p
       v-if="text"
-      class="max-w-md text-body text-ivory-muted lg:justify-self-end"
+      class="max-w-[28rem] text-body text-ivory-muted lg:justify-self-end lg:text-end"
     >
       {{ text }}
     </p>

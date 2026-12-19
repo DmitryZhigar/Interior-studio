@@ -27,8 +27,6 @@ const props = withDefaults(defineProps<{
   interval: 6500
 })
 
-const { openEstimate } = useEstimateModal()
-
 const { t, categoryName, localized } = useLocale()
 
 const FALLBACK_IMAGE = '/images/home-interior-hero.jpg'
@@ -237,7 +235,7 @@ onBeforeUnmount(() => {
 <template>
   <section
     ref="rootRef"
-    class="hero relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden bg-[var(--bg-main)]"
+    class="hero snap-block snap-block--hero relative isolate flex min-h-[900px] w-full flex-col overflow-hidden bg-[var(--bg-main)] lg:h-screen lg:min-h-[900px]"
     aria-roledescription="carousel"
     :aria-label="t('ui.slider.label')"
     @focusin="hasFocus = true"
@@ -303,10 +301,8 @@ onBeforeUnmount(() => {
         >
       </div>
 
-      <!-- scrims: legibility + warm grade (above the slides) -->
-      <div class="absolute inset-0 z-[2] bg-black/35" />
-      <div class="absolute inset-0 z-[2] bg-gradient-to-t from-[#141210] via-[#141210]/45 to-[#141210]/25" />
-      <div class="absolute inset-0 z-[2] bg-gradient-to-r rtl:bg-gradient-to-l from-[#141210]/80 via-[#141210]/25 to-transparent" />
+      <!-- exact Figma left-to-right veil: 94% → 58% → 15% -->
+      <div class="hero-veil-x absolute inset-0 z-[2]" />
       </div>
       <div
         class="hero-veil"
@@ -315,16 +311,17 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- CONTENT -->
-    <div class="shell relative flex flex-1 flex-col justify-end pb-8 pt-[calc(var(--header-h)+2.5rem)] sm:pb-10">
-      <div class="max-w-3xl">
+    <div class="shell-wide relative flex flex-1 flex-col pb-8 pt-[8.75rem] sm:pb-10">
+      <div class="max-w-[920px]">
         <p
-          class="mb-5 text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-ivory/80"
+          class="mb-6 inline-flex items-center gap-2.5 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-ivory"
           data-hero-in
         >
+          <span class="h-1.5 w-1.5 rounded-full bg-[#B91C1C]" aria-hidden="true" />
           {{ t('home.eyebrow') }}
         </p>
 
-        <h1 class="heading-1 max-w-[16ch] text-ivory">
+        <h1 class="heading-1 max-w-[920px] text-ivory">
           <span class="block overflow-hidden pb-[0.08em]"><span
             class="block"
             data-hero-line
@@ -339,68 +336,72 @@ onBeforeUnmount(() => {
         </h1>
 
         <div
-          class="mt-8"
+          class="mt-10 lg:mt-16"
           data-hero-in
         >
-          <button
-            type="button"
-            class="btn-glass"
-            @click="openEstimate()"
+          <NuxtLink
+            to="/projects"
+            class="btn-glass w-[378px] max-w-full"
           >
-            {{ t('home.estimateCta') }}
-          </button>
+            {{ t('home.cta') }}
+          </NuxtLink>
         </div>
       </div>
 
       <div
-        class="mt-12 flex flex-col gap-8 lg:mt-16 lg:flex-row lg:items-end lg:justify-between"
+        class="mt-auto flex flex-col gap-8 pt-12 lg:flex-row lg:items-end lg:justify-between"
         data-hero-in
       >
-        <dl class="grid grid-cols-3 gap-4 sm:gap-8">
+        <dl class="grid grid-cols-3 gap-4 sm:gap-10">
           <div>
-            <dt class="text-2xl font-semibold text-ivory sm:text-3xl">{{ t('home.metric1Value') }}</dt>
-            <dd class="mt-1 max-w-[9rem] text-caption text-ivory-muted">{{ t('home.metric1Label') }}</dd>
+            <dt class="text-[1.75rem] font-semibold leading-none text-ivory sm:text-[2rem]">{{ t('home.metric1Value') }}</dt>
+            <dd class="mt-2 max-w-[9.5rem] text-caption text-ivory/80">{{ t('home.metric1Label') }}</dd>
           </div>
           <div>
-            <dt class="text-2xl font-semibold text-ivory sm:text-3xl">{{ t('home.metric2Value') }}</dt>
-            <dd class="mt-1 max-w-[9rem] text-caption text-ivory-muted">{{ t('home.metric2Label') }}</dd>
+            <dt class="text-[1.75rem] font-semibold leading-none text-ivory sm:text-[2rem]">{{ t('home.metric2Value') }}</dt>
+            <dd class="mt-2 max-w-[9.5rem] text-caption text-ivory/80">{{ t('home.metric2Label') }}</dd>
           </div>
           <div>
-            <dt class="text-2xl font-semibold text-ivory sm:text-3xl">{{ t('home.metric3Value') }}</dt>
-            <dd class="mt-1 max-w-[9rem] text-caption text-ivory-muted">{{ t('home.metric3Label') }}</dd>
+            <dt class="text-[1.75rem] font-semibold leading-none text-ivory sm:text-[2rem]">{{ t('home.metric3Value') }}</dt>
+            <dd class="mt-2 max-w-[9.5rem] text-caption text-ivory/80">{{ t('home.metric3Label') }}</dd>
           </div>
         </dl>
 
         <div
-          class="flex w-full max-w-md items-center gap-3 rounded-xl border border-white/15 bg-black/35 px-3 py-2.5 backdrop-blur-md lg:w-auto"
+          class="flex h-[77px] w-full max-w-[370px] flex-col justify-center rounded-[8px] border border-white/[0.22] bg-white/[0.09] px-5 backdrop-blur-md"
           @mouseenter="isHovered = true"
           @mouseleave="isHovered = false"
         >
-          <div class="min-w-0 flex-1">
-            <p class="truncate text-caption font-semibold text-ivory">{{ active.title }}</p>
-            <div class="mt-2 h-0.5 overflow-hidden rounded-full bg-white/15">
-              <div
-                class="h-full bg-accent transition-[width] duration-150"
-                :style="{ width: `${Math.min(100, progress * 100)}%` }"
-              />
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-sm font-semibold tracking-[0.08em] text-ivory">
+              {{ String(current + 1).padStart(2, '0') }} / {{ String(total).padStart(2, '0') }}
+              <span aria-hidden="true"> •</span>
+            </p>
+            <div class="flex items-center gap-3 text-xl leading-none text-ivory">
+              <button
+                type="button"
+                class="transition hover:text-accent"
+                :aria-label="t('ui.slider.prev')"
+                @click="prev"
+              >
+                <span class="rtl-mirror inline-block">‹</span>
+              </button>
+              <button
+                type="button"
+                class="transition hover:text-accent"
+                :aria-label="t('ui.slider.next')"
+                @click="next"
+              >
+                <span class="rtl-mirror inline-block">›</span>
+              </button>
             </div>
           </div>
-          <button
-            type="button"
-            class="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-ivory transition hover:border-accent"
-            :aria-label="t('ui.slider.prev')"
-            @click="prev"
-          >
-            <span class="rtl-mirror inline-block">‹</span>
-          </button>
-          <button
-            type="button"
-            class="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-ivory transition hover:border-accent"
-            :aria-label="t('ui.slider.next')"
-            @click="next"
-          >
-            <span class="rtl-mirror inline-block">›</span>
-          </button>
+          <div class="mt-3 h-[2px] w-full bg-white/[0.45]">
+            <div
+              class="h-full bg-ivory transition-[width] duration-150"
+              :style="{ width: `${Math.min(100, ((current + progress) / Math.max(total, 1)) * 100)}%` }"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -408,6 +409,14 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.hero-veil-x {
+  background: linear-gradient(90deg, rgba(13, 11, 10, 0.94) 0%, rgba(13, 11, 10, 0.58) 52%, rgba(13, 11, 10, 0.15) 100%);
+}
+
+[dir='rtl'] .hero-veil-x {
+  background: linear-gradient(270deg, rgba(13, 11, 10, 0.94) 0%, rgba(13, 11, 10, 0.58) 52%, rgba(13, 11, 10, 0.15) 100%);
+}
+
 .hero-slide {
   opacity: 0;
   visibility: hidden;
