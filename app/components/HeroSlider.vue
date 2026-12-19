@@ -311,19 +311,19 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- CONTENT -->
-    <div class="shell-wide relative flex min-h-0 flex-1 flex-col pt-[116px] pb-[32px] xl:pt-[124px] xl:pb-[44px]">
+    <div class="shell-wide relative flex min-h-0 flex-1 flex-col pt-[116px] pb-[28px] xl:pt-[132px] xl:pb-[40px]">
       <p
-        class="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ivory"
+        class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-normal text-[#F6F3EF]"
         data-hero-in
       >
-        <span class="h-1.5 w-1.5 rounded-full bg-[#B91C1C]" aria-hidden="true" />
+        <span class="text-[8px] leading-none text-[#B91C1C]" aria-hidden="true">●</span>
         {{ t('home.eyebrow') }}
       </p>
 
-      <div class="my-auto max-w-[920px] pt-6 xl:pt-10">
-        <h1 class="max-w-[920px] font-sans text-[clamp(34px,3.85vw,56px)] font-light leading-[1.16] tracking-[-0.02em]">
+      <div class="my-auto max-w-[1220px] pt-6 xl:pt-8">
+        <h1 class="hero-title max-w-[1220px] font-jost text-[clamp(34px,3.9vw,56px)] font-normal leading-[1.14] tracking-normal xl:leading-[64px]">
           <span class="block overflow-hidden pb-[0.06em]"><span
-            class="block text-[#BA8E7A]"
+            class="block text-[#A1796B]"
             data-hero-line
           >{{ t('home.titleLine1') }}</span></span>
           <span
@@ -336,12 +336,12 @@ onBeforeUnmount(() => {
         </h1>
 
         <div
-          class="mt-6"
+          class="mt-[30px]"
           data-hero-in
         >
           <NuxtLink
             to="/projects"
-            class="inline-flex h-[48px] w-[340px] max-w-full items-center justify-center rounded-[6px] border border-white/25 bg-white/[0.07] text-[11px] font-bold uppercase tracking-[0.14em] text-ivory backdrop-blur-md transition hover:border-white/40 hover:bg-white/10 sm:w-[378px]"
+            class="btn-glass w-full max-w-[378px]"
           >
             {{ t('home.cta') }}
           </NuxtLink>
@@ -349,60 +349,54 @@ onBeforeUnmount(() => {
       </div>
 
       <div
-        class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"
+        class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-6"
         data-hero-in
       >
-        <dl class="grid grid-cols-3 gap-6 xl:gap-14">
-          <div>
-            <dt class="text-[22px] font-light leading-none text-ivory xl:text-[26px]">{{ t('home.metric1Value') }}</dt>
-            <dd class="mt-1.5 max-w-[9.5rem] text-[11px] text-white/55">{{ t('home.metric1Label') }}</dd>
+        <dl class="flex flex-wrap gap-[22px] text-[#F6F3EF]">
+          <div class="flex flex-col gap-[5px]">
+            <dt class="text-[20px] font-semibold leading-normal">{{ t('home.metric1Value') }}</dt>
+            <dd class="text-[11px] font-normal leading-normal">{{ t('home.metric1Label') }}</dd>
           </div>
-          <div>
-            <dt class="text-[22px] font-light leading-none text-ivory xl:text-[26px]">{{ t('home.metric2Value') }}</dt>
-            <dd class="mt-1.5 max-w-[9.5rem] text-[11px] text-white/55">{{ t('home.metric2Label') }}</dd>
+          <div class="flex flex-col gap-[5px]">
+            <dt class="text-[20px] font-semibold leading-normal">{{ t('home.metric2Value') }}</dt>
+            <dd class="text-[11px] font-normal leading-normal">{{ t('home.metric2Label') }}</dd>
           </div>
-          <div>
-            <dt class="text-[22px] font-light leading-none text-ivory xl:text-[26px]">{{ t('home.metric3Value') }}</dt>
-            <dd class="mt-1.5 max-w-[9.5rem] text-[11px] text-white/55">{{ t('home.metric3Label') }}</dd>
+          <div class="flex flex-col gap-[5px]">
+            <dt class="text-[20px] font-semibold leading-normal">{{ t('home.metric3Value') }}</dt>
+            <dd class="text-[11px] font-normal leading-normal">{{ t('home.metric3Label') }}</dd>
           </div>
         </dl>
 
         <div
-          class="flex h-[68px] w-full max-w-[330px] flex-col justify-center rounded-[8px] border border-white/[0.22] bg-white/[0.09] px-4 backdrop-blur-md xl:h-[76px] xl:max-w-[370px] xl:px-5"
+          class="flex w-full max-w-[370px] flex-col gap-3 rounded-[8px] border border-[#ffffff38] bg-[#ffffff17] px-5 py-[17px] backdrop-blur-md"
           @mouseenter="isHovered = true"
           @mouseleave="isHovered = false"
         >
-          <div class="flex items-center justify-between gap-3">
-            <p class="text-[13px] font-medium tracking-[0.08em] text-ivory">
+          <div class="flex items-center gap-5 text-[#F6F3EF]">
+            <p class="min-w-0 flex-1 text-[12px] font-medium leading-normal">
               {{ String(current + 1).padStart(2, '0') }} / {{ String(total).padStart(2, '0') }}
               <span aria-hidden="true"> •</span>
             </p>
-            <div class="flex items-center gap-3 text-ivory">
-              <button
-                type="button"
-                class="transition hover:text-accent"
-                :aria-label="t('ui.slider.prev')"
-                @click="prev"
-              >
-                <svg class="rtl-mirror h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                class="transition hover:text-accent"
-                :aria-label="t('ui.slider.next')"
-                @click="next"
-              >
-                <svg class="rtl-mirror h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
+            <button
+              type="button"
+              class="text-[20px] font-normal leading-none transition hover:text-accent"
+              :aria-label="t('ui.slider.prev')"
+              @click="prev"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              class="text-[20px] font-normal leading-none transition hover:text-accent"
+              :aria-label="t('ui.slider.next')"
+              @click="next"
+            >
+              ›
+            </button>
           </div>
-          <div class="mt-2.5 h-px w-full bg-white/[0.45]">
+          <div class="h-[2px] w-full bg-[#ffffff73]">
             <div
-              class="h-full bg-ivory transition-[width] duration-150"
+              class="h-full bg-[#F6F3EF] transition-[width] duration-150"
               :style="{ width: `${Math.min(100, ((current + progress) / Math.max(total, 1)) * 100)}%` }"
             />
           </div>

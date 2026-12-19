@@ -13,7 +13,8 @@ const src = computed(() => {
 
 <template>
   <span
-    class="flex h-[72px] w-[72px] items-center justify-center overflow-hidden"
+    class="pricing-icon flex shrink-0 items-center justify-center overflow-hidden"
+    :class="name === 'full' || name === 'max' ? 'pricing-icon--lg h-[88px] w-[88px] xl:h-[108px] xl:w-[108px]' : 'h-[64px] w-[74px] xl:h-[76px] xl:w-[86px]'"
     aria-hidden="true"
   >
     <img

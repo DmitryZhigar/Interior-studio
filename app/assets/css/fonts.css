@@ -24,9 +24,20 @@
 @import '@fontsource/manrope/cyrillic-700.css';
 @import '@fontsource/manrope/cyrillic-ext-700.css';
 
+@import '@fontsource/jost/latin-300.css';
+@import '@fontsource/jost/latin-ext-300.css';
+@import '@fontsource/jost/cyrillic-300.css';
+@import '@fontsource/jost/latin-400.css';
+@import '@fontsource/jost/latin-ext-400.css';
+@import '@fontsource/jost/cyrillic-400.css';
+@import '@fontsource/jost/latin-500.css';
+@import '@fontsource/jost/latin-ext-500.css';
+@import '@fontsource/jost/cyrillic-500.css';
+
 :root {
   --font-display: "Noto Sans Hebrew", "Noto Sans Georgian", Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-sans: "Noto Sans Hebrew", "Noto Sans Georgian", Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-jost: "Noto Sans Hebrew", "Noto Sans Georgian", Jost, Manrope, system-ui, sans-serif;
 }
 
 @font-face {
