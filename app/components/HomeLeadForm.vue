@@ -55,12 +55,12 @@ const submit = async () => {
 </script>
 
 <template>
-  <div class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 sm:p-8">
+  <div class="min-h-[485px] rounded-[8px] border border-white/[0.18] bg-white/[0.05] p-[33px]">
     <h3 class="heading-3 text-ivory">{{ t('home.formTitle') }}</h3>
     <p class="mt-3 text-body text-ivory-muted">{{ t('home.formText') }}</p>
 
     <form
-      class="mt-8 space-y-6"
+      class="mt-8 space-y-5"
       novalidate
       @submit.prevent="submit"
     >
@@ -69,19 +69,18 @@ const submit = async () => {
           class="field"
           :class="{ 'field--error': fieldErrors.name }"
         >
+          <span class="field__label">{{ t('home.formName') }}</span>
           <input
             id="home-name"
             v-model="form.name"
             type="text"
             autocomplete="name"
-            placeholder=" "
+            :placeholder="t('home.formNamePlaceholder')"
             class="field__input"
             :aria-invalid="fieldErrors.name ? 'true' : undefined"
             :aria-describedby="fieldErrors.name ? 'home-name-error' : undefined"
             @input="clearField('name')"
           >
-          <span class="field__label">{{ t('home.formName') }}</span>
-          <span class="field__bar" />
         </label>
         <p
           v-if="fieldErrors.name"
@@ -98,20 +97,19 @@ const submit = async () => {
           class="field"
           :class="{ 'field--error': fieldErrors.phone }"
         >
+          <span class="field__label">{{ t('home.formPhone') }}</span>
           <input
             id="home-phone"
             v-model="form.phone"
             type="tel"
             inputmode="tel"
             autocomplete="tel"
-            placeholder=" "
+            :placeholder="t('home.formPhonePlaceholder')"
             class="field__input"
             :aria-invalid="fieldErrors.phone ? 'true' : undefined"
             :aria-describedby="fieldErrors.phone ? 'home-phone-error' : undefined"
             @input="clearField('phone')"
           >
-          <span class="field__label">{{ t('home.formPhone') }}</span>
-          <span class="field__bar" />
         </label>
         <p
           v-if="fieldErrors.phone"
@@ -128,19 +126,18 @@ const submit = async () => {
           class="field"
           :class="{ 'field--error': fieldErrors.area }"
         >
+          <span class="field__label">{{ t('home.formArea') }}</span>
           <input
             id="home-area"
             v-model="form.area"
             type="text"
             inputmode="decimal"
-            placeholder=" "
+            :placeholder="t('home.formAreaPlaceholder')"
             class="field__input"
             :aria-invalid="fieldErrors.area ? 'true' : undefined"
             :aria-describedby="fieldErrors.area ? 'home-area-error' : undefined"
             @input="clearField('area')"
           >
-          <span class="field__label">{{ t('home.formArea') }}</span>
-          <span class="field__bar" />
         </label>
         <p
           v-if="fieldErrors.area"
@@ -172,7 +169,7 @@ const submit = async () => {
       <button
         type="submit"
         :disabled="loading"
-        class="btn-primary w-full"
+        class="btn-primary h-12 w-full"
       >
         {{ loading ? t('contact.sending') : t('home.formSubmit') }}
       </button>

@@ -24,8 +24,8 @@ const items = [
       :href="item.href"
       target="_blank"
       rel="noopener noreferrer"
-      class="grid place-items-center rounded-full border border-white/20 text-ivory transition hover:border-accent hover:text-accent"
-      :class="size === 'sm' ? 'h-9 w-9' : 'h-10 w-10'"
+      class="grid place-items-center rounded-full border border-white/25 text-ivory transition hover:border-accent hover:text-accent"
+      :class="size === 'sm' ? 'h-8 w-8' : 'h-10 w-10'"
       :aria-label="t(item.labelKey)"
     >
       <svg

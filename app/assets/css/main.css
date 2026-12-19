@@ -7,23 +7,25 @@
    ============================================================ */
 :root {
   --bg-main: #141210;
-  --bg-secondary: #1A1816;
-  --bg-card: #211F1C;
-  --border-color: rgba(255, 255, 255, 0.12);
+  --bg-band: #1B1917;
+  --bg-secondary: #1B1917;
+  --bg-card: rgba(255, 255, 255, 0.04);
+  --border-color: rgba(255, 255, 255, 0.18);
   --border-strong: rgba(255, 255, 255, 0.22);
-  --border-muted: #6F6962;
+  --border-muted: rgba(255, 255, 255, 0.35);
 
   --text-primary: #F6F3EF;
   --text-secondary: #A9A29A;
-  --text-subtle: #6F6962;
+  --text-subtle: #787878;
 
   --accent: #B91C1C;
   --accent-hover: #DC2626;
-  --accent-light: #F87171;
+  --accent-light: #E78277;
   --accent-deep: #991B1B;
-  --accent-clay: #B91C1C;
+  --accent-clay: #E78277;
+  --brand: #A30003;
 
-  --header-h: 5.75rem;
+  --header-h: 6.5rem;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -82,7 +84,11 @@
 
 @layer components {
   .shell {
-    @apply mx-auto w-full max-w-shell px-gutter;
+    @apply mx-auto w-full max-w-shell px-[clamp(1.25rem,5vw,4.5rem)];
+  }
+
+  .shell-wide {
+    @apply mx-auto w-full max-w-wide px-[clamp(1.25rem,3.9vw,3.5rem)];
   }
 
   .eyebrow {
@@ -108,7 +114,7 @@
 
   .heading-display,
   .heading-1 {
-    @apply font-sans text-[clamp(2rem,1.2rem+2.6vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.02em];
+    @apply font-sans text-[clamp(2.25rem,1.1rem+3.4vw,4.75rem)] font-medium leading-[1.06] tracking-[-0.03em];
   }
 
   .heading-2 {
@@ -124,20 +130,32 @@
   }
 
   .btn {
-    @apply relative inline-flex h-12 items-center justify-center gap-3 overflow-hidden rounded-btn px-6 font-sans text-[0.6875rem] font-bold uppercase tracking-[0.16em] transition-all duration-300 ease-out-expo disabled:cursor-not-allowed disabled:opacity-50;
+    @apply relative inline-flex h-[50px] items-center justify-center gap-3 overflow-hidden rounded-[6px] px-6 font-sans text-[0.6875rem] font-bold uppercase tracking-[0.16em] transition-all duration-300 ease-out-expo disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
     @apply btn bg-accent text-ivory hover:bg-accent-hover;
   }
 
+  .btn-brand {
+    @apply btn h-10 bg-[#A30003] px-5 text-ivory hover:bg-[#8A0003];
+  }
+
   .btn-glass {
-    @apply btn border border-white/25 bg-black/35 text-ivory backdrop-blur-md hover:border-white/40 hover:bg-white/10;
+    @apply btn border border-white/[0.24] bg-white/[0.07] text-ivory backdrop-blur-md hover:border-white/40 hover:bg-white/10;
   }
 
   .btn-outline,
   .btn-ghost {
-    @apply btn border border-[var(--border-muted)] bg-transparent text-ivory hover:border-ivory/50 hover:bg-white/[0.04];
+    @apply btn border border-white/[0.35] bg-[#141210] text-ivory hover:border-ivory/50 hover:bg-white/[0.04];
+  }
+
+  .glass-card {
+    @apply rounded-[8px] border border-white/[0.18] bg-white/[0.04];
+  }
+
+  .band {
+    background-color: var(--bg-band);
   }
 
   .btn .btn-arrow {
@@ -167,35 +185,24 @@
   }
 
   .field__input {
-    @apply block w-full rounded-none border-0 border-b border-[var(--border-strong)] bg-transparent px-0 pb-3 pt-7 font-sans text-body text-ivory outline-none transition-colors duration-300 placeholder:text-transparent focus:border-accent focus:ring-0;
+    @apply block h-[53px] w-full rounded-[6px] border border-white/20 bg-[#141210] px-4 font-sans text-body text-ivory outline-none transition-colors duration-300 placeholder:text-ivory-subtle focus:border-accent focus:ring-0;
+  }
+
+  textarea.field__input {
+    @apply h-auto min-h-[7.5rem] py-3;
   }
 
   .field__label {
-    @apply pointer-events-none absolute left-0 top-7 origin-left font-sans text-body text-ivory-muted transition-all duration-300 ease-out-expo;
-  }
-
-  .field__input:focus ~ .field__label,
-  .field__input:not(:placeholder-shown) ~ .field__label {
-    @apply top-0 text-eyebrow uppercase text-accent;
+    @apply mb-2 block font-sans text-caption text-ivory-muted;
   }
 
   .field__bar {
-    @apply pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-300 ease-out-expo;
-  }
-
-  .field__input:focus ~ .field__bar {
-    @apply scale-x-100;
+    display: none;
   }
 
   .field--error .field__input,
   .field--error .field__input:focus {
-    border-bottom-color: #F87171;
-  }
-
-  .field--error .field__bar,
-  .field--error .field__input:focus ~ .field__bar {
-    background-color: #F87171;
-    transform: scaleX(1);
+    border-color: #F87171;
   }
 
   .field__error {
@@ -213,7 +220,43 @@
   }
 
   .surface-card {
-    @apply border border-[var(--border-color)] bg-[var(--bg-card)];
+    @apply rounded-[8px] border border-white/[0.18] bg-white/[0.04];
+  }
+}
+
+/* ============================================================
+   Homepage scroll snapping
+   Desktop: mandatory snap so each homepage section lands cleanly.
+   Small / short screens: proximity only, so nothing is trapped.
+   Taller sections still scroll through because snap-stop is normal
+   and overflow is never clipped.
+   ============================================================ */
+html.snap-home {
+  scroll-behavior: smooth;
+  scroll-padding-top: 0;
+  scroll-snap-type: y proximity;
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  html.snap-home {
+    scroll-snap-type: y mandatory;
+  }
+}
+
+.snap-block {
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+  position: relative;
+}
+
+.snap-block--hero {
+  min-height: 100svh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.snap-home {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
   }
 }
 

@@ -7,14 +7,21 @@ const { isAuthenticated, refresh: refreshSession } = useAdminSession()
 const { openEstimate } = useEstimateModal()
 
 const isOpen = ref(false)
+const servicesOpen = ref(false)
 let lockedScrollY = 0
 
 const links = computed(() => [
-  { to: '/#services', label: t('nav.services'), active: route.path === '/' && route.hash === '#services' },
   { to: '/projects', label: t('nav.projects'), active: route.path.startsWith('/projects') },
   { to: '/#renovation', label: t('nav.renovation'), active: route.path === '/' && route.hash === '#renovation' },
   { to: '/studio', label: t('nav.studio'), active: route.path === '/studio' },
   { to: '/contact', label: t('nav.contact'), active: route.path === '/contact' }
+])
+
+const serviceItems = computed(() => [
+  { to: '/#services', label: t('pricing.basicName') },
+  { to: '/#services', label: t('pricing.axonName') },
+  { to: '/#services', label: t('pricing.fullName') },
+  { to: '/#services', label: t('pricing.maxName') }
 ])
 
 const closeMenu = () => {
@@ -61,6 +68,7 @@ const lockScroll = (open: boolean) => {
 
 watch(() => route.fullPath, () => {
   isOpen.value = false
+  servicesOpen.value = false
 })
 
 watch(isOpen, (open) => {
@@ -68,47 +76,98 @@ watch(isOpen, (open) => {
 })
 
 const onKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape') isOpen.value = false
+  if (event.key === 'Escape') {
+    isOpen.value = false
+    servicesOpen.value = false
+  }
 }
 
 const onViewportChange = () => {
   if (window.matchMedia('(min-width: 1024px)').matches) isOpen.value = false
 }
 
+const closeServices = (event: MouseEvent) => {
+  const target = event.target as HTMLElement | null
+  if (!target?.closest('[data-services-menu]')) servicesOpen.value = false
+}
+
 onMounted(() => {
   window.addEventListener('resize', onViewportChange)
   document.addEventListener('keydown', onKeydown)
+  document.addEventListener('click', closeServices)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onViewportChange)
   document.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('click', closeServices)
   if (isOpen.value) lockScroll(false)
 })
 </script>
 
 <template>
-  <header class="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
-    <div class="pointer-events-auto mx-auto flex h-[4.25rem] w-full max-w-shell items-center gap-3 rounded-xl border border-white/10 bg-[#141210]/92 px-3 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:px-5">
+  <header class="pointer-events-none fixed inset-x-0 top-0 z-50 px-[clamp(0.75rem,3.9vw,3.5rem)] pt-3 lg:pt-7">
+    <div class="pointer-events-auto mx-auto flex h-[64px] w-full max-w-[1328px] items-center gap-3 rounded-[8px] border border-white/[0.22] bg-white/[0.09] px-3 backdrop-blur-md sm:px-5 lg:h-[76px]">
       <BrandLogo />
 
       <nav
-        class="ms-4 hidden items-center gap-5 xl:flex"
+        class="mx-auto hidden items-center gap-6 xl:flex"
         :aria-label="t('nav.mainNav')"
       >
+        <div
+          class="relative"
+          data-services-menu
+        >
+          <NuxtLink
+            to="/#services"
+            class="inline-flex items-center gap-1.5 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-ivory transition hover:text-white"
+            :aria-current="route.path === '/' && route.hash === '#services' ? 'page' : undefined"
+          >
+            <span
+              class="inline-block h-[5px] w-[5px] rotate-45 bg-[#A30003]"
+              aria-hidden="true"
+            />
+            {{ t('nav.services') }}
+            <button
+              type="button"
+              class="ms-0.5 text-[0.7rem] leading-none text-ivory"
+              :aria-expanded="servicesOpen"
+              :aria-label="t('nav.services')"
+              @click.prevent.stop="servicesOpen = !servicesOpen"
+            >
+              ▾
+            </button>
+          </NuxtLink>
+
+          <div
+            v-if="servicesOpen"
+            class="absolute start-0 top-full z-20 mt-3 min-w-[14rem] rounded-[8px] border border-white/[0.18] bg-[#141210]/95 py-2 shadow-2xl backdrop-blur-md"
+          >
+            <NuxtLink
+              v-for="item in serviceItems"
+              :key="item.label"
+              :to="item.to"
+              class="block px-4 py-2 text-caption text-ivory-muted transition hover:bg-white/[0.06] hover:text-ivory"
+              @click="servicesOpen = false"
+            >
+              {{ item.label }}
+            </NuxtLink>
+          </div>
+        </div>
+
         <NuxtLink
           v-for="link in links"
           :key="link.to"
           :to="link.to"
           :aria-current="link.active ? 'page' : undefined"
-          class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ivory-muted transition hover:text-ivory"
-          :class="link.active ? 'text-ivory' : ''"
+          class="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-ivory/90 transition hover:text-white"
+          :class="link.active ? 'text-white' : ''"
         >
           {{ link.label }}
         </NuxtLink>
       </nav>
 
-      <div class="ms-auto flex min-w-0 items-center gap-2 sm:gap-3">
+      <div class="ms-auto flex min-w-0 items-center gap-2 sm:gap-3 xl:ms-0">
         <div class="hidden flex-col items-end leading-tight xl:flex">
           <a
             :href="phoneHref"
@@ -127,10 +186,10 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="btn-primary hidden h-11 px-4 lg:inline-flex"
+          class="btn-brand hidden lg:inline-flex"
           @click="openEstimate()"
         >
-          {{ t('nav.orderProject') }}
+          {{ t('nav.discussProject') }}
         </button>
 
         <div
@@ -154,7 +213,7 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-ivory transition hover:border-accent lg:hidden"
+          class="relative flex h-11 w-11 items-center justify-center rounded-[6px] border border-white/20 text-ivory transition hover:border-accent lg:hidden"
           :aria-label="t('nav.menu')"
           :aria-expanded="isOpen"
           aria-controls="mobile-menu"
@@ -185,6 +244,13 @@ onBeforeUnmount(() => {
           :aria-label="t('nav.mobileNav')"
         >
           <NuxtLink
+            to="/#services"
+            class="border-b border-[var(--border-color)] py-4 text-lg font-semibold text-ivory"
+            @click="closeMenu"
+          >
+            {{ t('nav.services') }}
+          </NuxtLink>
+          <NuxtLink
             v-for="link in links"
             :key="link.to"
             :to="link.to"
@@ -201,7 +267,7 @@ onBeforeUnmount(() => {
                 v-for="item in locales"
                 :key="item.code"
                 type="button"
-                class="flex items-center justify-between gap-3 border px-4 py-3 text-start text-caption"
+                class="flex items-center justify-between gap-3 rounded-[6px] border px-4 py-3 text-start text-caption"
                 :class="item.code === currentLocale.code
                   ? 'border-accent text-accent'
                   : 'border-[var(--border-color)] text-ivory-muted'"
@@ -222,10 +288,10 @@ onBeforeUnmount(() => {
 
           <button
             type="button"
-            class="btn-primary mt-6 w-full"
+            class="btn-brand mt-6 w-full"
             @click="closeMenu(); openEstimate()"
           >
-            {{ t('nav.orderProject') }}
+            {{ t('nav.discussProject') }}
           </button>
 
           <div

@@ -11,20 +11,21 @@ export default <Partial<Config>>{
       colors: {
         ink: {
           DEFAULT: '#141210',
-          900: '#0E0C0B',
-          800: '#1A1816',
+          900: '#0D0B0A',
+          800: '#1B1917',
           700: '#211F1C',
           600: '#2A2724'
         },
         ivory: {
           DEFAULT: '#F6F3EF',
           muted: '#A9A29A',
-          subtle: '#6F6962'
+          subtle: '#787878'
         },
         accent: {
           DEFAULT: '#B91C1C',
           hover: '#DC2626',
-          light: '#F87171'
+          light: '#E78277',
+          brand: '#A30003'
         },
         brass: {
           DEFAULT: '#B91C1C',
@@ -32,7 +33,7 @@ export default <Partial<Config>>{
           deep: '#991B1B'
         },
         clay: {
-          DEFAULT: '#B91C1C'
+          DEFAULT: '#E78277'
         }
       },
       fontFamily: {
@@ -48,17 +49,19 @@ export default <Partial<Config>>{
         h3: ['1.625rem', { lineHeight: '2.125rem' }],
         h2: ['2.25rem', { lineHeight: '2.6875rem' }],
         h1: ['3.5rem', { lineHeight: '3.75rem' }],
-        display: ['3.5rem', { lineHeight: '3.75rem' }]
+        display: ['4.5rem', { lineHeight: '1.08' }]
       },
       spacing: {
-        section: 'clamp(4.5rem, 3rem + 6vw, 7.5rem)',
-        gutter: 'clamp(1.25rem, 0.6rem + 2.4vw, 3.5rem)'
+        section: 'clamp(4.5rem, 3rem + 6vw, 6.75rem)',
+        gutter: 'clamp(1.25rem, 0.6rem + 2.4vw, 4.5rem)'
       },
       maxWidth: {
-        shell: '83rem'
+        shell: '81rem',
+        wide: '83rem'
       },
       borderRadius: {
-        btn: '0.5rem'
+        btn: '6px',
+        card: '8px'
       },
       transitionTimingFunction: {
         'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',

@@ -40,7 +40,7 @@ onBeforeUnmount(() => {
       @click.stop="isOpen = !isOpen"
     >
       <span>{{ currentLocale.label }}</span>
-      <span aria-hidden="true">⌄</span>
+      <span aria-hidden="true">▾</span>
     </button>
 
     <Transition

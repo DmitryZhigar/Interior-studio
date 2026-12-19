@@ -95,7 +95,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
           <div
             v-if="!success"
             key="form"
-            class="estimate-panel relative w-full max-w-xl overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 shadow-2xl sm:p-10"
+            class="estimate-panel relative w-full max-w-xl overflow-hidden rounded-[8px] border border-white/[0.18] bg-[#1B1917] p-6 shadow-2xl sm:p-10"
             role="dialog"
             aria-modal="true"
             aria-labelledby="estimate-title"
@@ -140,19 +140,18 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
                   class="field"
                   :class="{ 'field--error': fieldErrors.name }"
                 >
+                  <span class="field__label">{{ t('estimate.nameLabel') }}</span>
                   <input
                     id="estimate-name"
                     v-model="form.name"
                     type="text"
                     autocomplete="name"
-                    placeholder=" "
+                    :placeholder="t('estimate.namePlaceholder')"
                     class="field__input"
                     :aria-invalid="fieldErrors.name ? 'true' : undefined"
                     :aria-describedby="fieldErrors.name ? 'estimate-name-error' : undefined"
                     @input="clearField('name')"
                   >
-                  <span class="field__label">{{ t('estimate.nameLabel') }}</span>
-                  <span class="field__bar" />
                 </label>
                 <p
                   v-if="fieldErrors.name"
@@ -169,20 +168,19 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
                   class="field"
                   :class="{ 'field--error': fieldErrors.phone }"
                 >
+                  <span class="field__label">{{ t('estimate.phoneLabel') }}</span>
                   <input
                     id="estimate-phone"
                     v-model="form.phone"
                     type="tel"
                     inputmode="tel"
                     autocomplete="tel"
-                    placeholder=" "
+                    :placeholder="t('estimate.phonePlaceholder')"
                     class="field__input"
                     :aria-invalid="fieldErrors.phone ? 'true' : undefined"
                     :aria-describedby="fieldErrors.phone ? 'estimate-phone-error' : undefined"
                     @input="clearField('phone')"
                   >
-                  <span class="field__label">{{ t('estimate.phoneLabel') }}</span>
-                  <span class="field__bar" />
                 </label>
                 <p
                   v-if="fieldErrors.phone"

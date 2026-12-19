@@ -11,13 +11,13 @@ const links = computed(() => [
 </script>
 
 <template>
-  <footer class="border-t border-[var(--border-color)] bg-[var(--bg-main)]">
-    <div class="shell py-8">
+  <footer class="snap-block bg-[var(--bg-main)]">
+    <div class="shell py-10">
       <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <BrandLogo compact />
 
         <nav
-          class="flex flex-wrap gap-x-5 gap-y-2"
+          class="flex flex-wrap gap-x-6 gap-y-2"
           :aria-label="t('footer.navigation')"
         >
           <NuxtLink
@@ -37,16 +37,17 @@ const links = computed(() => [
         >{{ phoneNumber }}</a>
       </div>
 
-      <div class="mt-6 flex flex-col gap-3 border-t border-[var(--border-color)] pt-5 text-caption text-ivory-muted sm:flex-row sm:items-center sm:justify-between">
+      <div class="mt-7 h-px w-full bg-white/[0.16]" />
+
+      <div class="mt-5 flex flex-col gap-3 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ivory-muted sm:flex-row sm:items-center sm:justify-between">
         <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{{ t('footer.rights') }}</span>
-          <span aria-hidden="true">·</span>
           <NuxtLink
             to="/privacy"
-            class="transition hover:text-ivory"
+            class="normal-case tracking-normal transition hover:text-ivory"
           >{{ t('privacy.link') }}</NuxtLink>
         </p>
-        <p>{{ t('contact.locationValue') }}</p>
+        <p>{{ t('footer.location') }}</p>
       </div>
     </div>
   </footer>
