@@ -25,7 +25,6 @@ const packages = computed(() => [
     name: t('pricing.basicName'),
     subtitle: t('pricing.basicSubtitle'),
     price: t('pricing.basicPrice'),
-    featured: false,
     items: collectItems('basic')
   },
   {
@@ -34,7 +33,6 @@ const packages = computed(() => [
     name: t('pricing.axonName'),
     subtitle: t('pricing.axonSubtitle'),
     price: t('pricing.axonPrice'),
-    featured: false,
     items: collectItems('axon')
   },
   {
@@ -43,7 +41,6 @@ const packages = computed(() => [
     name: t('pricing.fullName'),
     subtitle: t('pricing.fullSubtitle'),
     price: t('pricing.fullPrice'),
-    featured: true,
     items: collectItems('full')
   },
   {
@@ -52,7 +49,6 @@ const packages = computed(() => [
     name: t('pricing.maxName'),
     subtitle: t('pricing.maxSubtitle'),
     price: t('pricing.maxPrice'),
-    featured: false,
     items: collectItems('max')
   }
 ])
@@ -100,12 +96,11 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
           </p>
         </div>
 
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-[27px]">
+        <div class="grid gap-4 overflow-visible md:grid-cols-2 xl:grid-cols-4 xl:gap-[27px]">
           <article
             v-for="item in packages"
             :key="item.id"
-            class="flex min-h-0 flex-col overflow-hidden rounded-[8px] border bg-white/[0.04] p-5"
-            :class="item.featured ? 'border-[#B91C1C]' : 'border-white/[0.18]'"
+            class="group relative flex min-h-0 origin-center flex-col overflow-hidden rounded-[8px] border border-white/[0.18] bg-white/[0.04] p-5 transition-all duration-300 ease-out will-change-transform hover:z-10 hover:scale-[1.025] hover:border-[#B91C1C] hover:shadow-[0_18px_42px_rgba(0,0,0,0.45)] focus-within:z-10 focus-within:scale-[1.025] focus-within:border-[#B91C1C] focus-within:shadow-[0_18px_42px_rgba(0,0,0,0.45)] motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:focus-within:scale-100"
           >
             <div class="relative min-h-[72px]">
               <div class="min-w-0 pr-[80px]">
@@ -140,8 +135,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
             <button
               type="button"
-              class="mt-4 h-[44px] w-full xl:h-[50px]"
-              :class="item.featured ? 'btn-primary' : 'btn-outline'"
+              class="btn-outline mt-4 h-[44px] w-full xl:h-[50px] group-hover:border-[#B91C1C] group-hover:bg-[#B91C1C] group-hover:text-white group-focus-within:border-[#B91C1C] group-focus-within:bg-[#B91C1C] group-focus-within:text-white hover:border-[#C81E1E] hover:bg-[#C81E1E] hover:text-white"
               @click="openEstimate({ packageName: item.name })"
             >
               {{ t('pricing.cta') }}
