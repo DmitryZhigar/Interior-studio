@@ -65,7 +65,7 @@ const openLightbox = (index: number) => {
     >
       <NuxtLink
         to="/projects"
-        class="hero-in group mb-6 inline-flex w-fit items-center gap-3 text-caption font-medium uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-brass-light"
+        class="hero-in group mb-6 inline-flex w-fit items-center gap-3 text-caption font-medium uppercase tracking-[0.18em] text-ivory-muted transition-colors hover:text-accent"
         style="--d: 0.02s"
       >
         <span
@@ -86,7 +86,7 @@ const openLightbox = (index: number) => {
           </p>
 
           <h1
-            class="hero-in project-title font-display text-ivory"
+            class="hero-in project-title font-sans font-semibold text-ivory"
             style="--d: 0.14s"
           >
             {{ title }}
@@ -102,7 +102,7 @@ const openLightbox = (index: number) => {
         </p>
       </div>
 
-      <div class="project-cover group relative overflow-hidden bg-ink-800">
+      <div class="project-cover group relative overflow-hidden rounded-xl bg-[var(--bg-card)]">
         <div
           ref="parallaxRef"
           class="hero-parallax"
@@ -174,7 +174,7 @@ const openLightbox = (index: number) => {
           :key="`${image}-${index}`"
           type="button"
           data-reveal
-          class="group relative mb-6 block w-full break-inside-avoid overflow-hidden bg-ink-800 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass"
+          class="group relative mb-6 block w-full break-inside-avoid overflow-hidden rounded-lg bg-[var(--bg-card)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent"
           :aria-label="`${t('ui.openImage')} ${index + 1}`"
           @click="openLightbox(index)"
         >
@@ -202,7 +202,7 @@ const openLightbox = (index: number) => {
   font-size: clamp(2rem, 1.1rem + 2.1vw, 3.5rem);
   line-height: 1.04;
   letter-spacing: -0.01em;
-  font-weight: 400;
+  font-weight: 600;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }

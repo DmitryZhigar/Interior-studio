@@ -47,13 +47,9 @@ const signIn = async () => {
       />
 
       <div class="relative">
-        <p dir="ltr" class="mb-10 flex items-baseline gap-2 rtl:justify-end font-display text-h4 font-medium tracking-[0.12em] text-ivory">
-          INTERIOR
-          <span
-            class="h-1.5 w-1.5 rounded-full bg-brass"
-            aria-hidden="true"
-          />
-        </p>
+        <div class="mb-10">
+          <BrandLogo compact />
+        </div>
 
         <p class="eyebrow eyebrow--line mb-4">
           {{ t('admin.login.eyebrow') }}

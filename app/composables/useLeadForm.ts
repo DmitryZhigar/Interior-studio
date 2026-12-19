@@ -7,10 +7,11 @@ import {
   type LeadKind
 } from '~~/shared/utils/leadValidation'
 
-const fieldsFor = (kind: LeadKind): LeadField[] =>
-  kind === 'estimate'
-    ? ['name', 'phone', 'consent']
-    : ['name', 'email', 'message', 'consent']
+const fieldsFor = (kind: LeadKind): LeadField[] => {
+  if (kind === 'estimate') return ['name', 'phone', 'consent']
+  if (kind === 'home') return ['name', 'phone', 'area', 'consent']
+  return ['name', 'email', 'message', 'consent']
+}
 
 export const useLeadForm = (kind: LeadKind) => {
   const { t } = useLocale()
@@ -20,6 +21,7 @@ export const useLeadForm = (kind: LeadKind) => {
     phone: '',
     email: '',
     message: '',
+    area: '',
     consent: ''
   })
 

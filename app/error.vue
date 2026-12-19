@@ -40,7 +40,7 @@ const goHome = () => clearError({ redirect: '/' })
   <NuxtLayout>
     <section class="shell flex min-h-[70svh] flex-col items-start justify-center py-20">
       <p class="eyebrow eyebrow--line mb-8 text-ivory/80">{{ error?.statusCode || 500 }}</p>
-      <h1 class="heading-display text-ivory">{{ title }}</h1>
+      <h1 class="heading-1 text-ivory">{{ title }}</h1>
       <p class="mt-8 max-w-xl text-lead text-ivory/80">{{ text }}</p>
       <button type="button" class="btn-primary mt-12" @click="goHome">
         {{ t('error.back') }}

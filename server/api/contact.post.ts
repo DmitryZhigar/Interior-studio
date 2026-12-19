@@ -1,9 +1,12 @@
 import { Resend } from 'resend'
 import prisma from '../utils/prisma'
 import {
+  composeLeadMessage,
   leadErrorStatusMessage,
   leadFieldErrors,
-  leadKindFromBody
+  leadKindFromBody,
+  parseArea,
+  readPackageName
 } from '../../shared/utils/leadValidation'
 
 const defaultContactToEmail = 'sgrigorev353@gmail.com'
@@ -46,7 +49,14 @@ export default defineEventHandler(async (event) => {
   const name = readOptionalText(payload.name)
   const email = readOptionalText(payload.email)
   const phone = readOptionalText(payload.phone)
-  const message = readOptionalText(payload.message)
+  const rawMessage = readOptionalText(payload.message)
+  const area = parseArea(payload.area)
+  const packageName = readPackageName(payload.package)
+  const message = composeLeadMessage({
+    message: rawMessage,
+    area: area.ok ? area.value : '',
+    packageName
+  })
 
   const lead = await prisma.lead.create({
     data: {
@@ -88,6 +98,8 @@ export default defineEventHandler(async (event) => {
           <p><b>Name:</b> ${escapeHtml(name)}</p>
           ${email ? `<p><b>Email:</b> ${escapeHtml(email)}</p>` : ''}
           ${phone ? `<p><b>Phone:</b> ${escapeHtml(phone)}</p>` : ''}
+          ${packageName ? `<p><b>Package:</b> ${escapeHtml(packageName)}</p>` : ''}
+          ${area.ok && area.value ? `<p><b>Area:</b> ${escapeHtml(area.value)} m²</p>` : ''}
           ${message ? `<p><b>Message:</b> ${escapeHtml(message)}</p>` : ''}
         `
       })

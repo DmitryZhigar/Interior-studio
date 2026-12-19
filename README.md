@@ -1,4 +1,4 @@
-# INTERIOR Studio — сайт студии дизайна интерьера
+# FIRANKA Studio — сайт студии дизайна интерьера и ремонта
 
 Nuxt 4 + Tailwind CSS + Prisma + PostgreSQL. Это ветка `dev` — обновлённый дизайн сайта.
 
