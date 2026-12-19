@@ -1,5 +1,17 @@
 <script setup lang="ts">
 const { t, phoneNumber, phoneHref } = useLocale()
+const { isAuthenticated, refresh: refreshSession } = useAdminSession()
+
+const logout = async () => {
+  try {
+    await $fetch('/api/logout', { method: 'POST' })
+  } catch {
+    // cookie clear is best-effort
+  }
+
+  await refreshSession()
+  await navigateTo('/admin/login')
+}
 
 const links = computed(() => [
   { to: '/#services', label: t('nav.services') },
@@ -47,7 +59,20 @@ const links = computed(() => [
             class="normal-case tracking-normal transition hover:text-ivory"
           >{{ t('privacy.link') }}</NuxtLink>
         </p>
-        <p>{{ t('footer.location') }}</p>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <template v-if="isAuthenticated">
+            <NuxtLink
+              to="/admin/"
+              class="normal-case tracking-normal transition hover:text-ivory"
+            >{{ t('nav.manage') }}</NuxtLink>
+            <button
+              type="button"
+              class="normal-case tracking-normal transition hover:text-ivory"
+              @click="logout"
+            >{{ t('nav.logout') }}</button>
+          </template>
+          <p>{{ t('footer.location') }}</p>
+        </div>
       </div>
     </div>
   </footer>

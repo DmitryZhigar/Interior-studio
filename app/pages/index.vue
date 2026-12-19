@@ -81,44 +81,54 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
     <section
       id="services"
-      class="snap-block bg-[var(--bg-main)] py-section"
+      class="snap-block bg-[var(--bg-main)] pb-8 pt-[112px] xl:pb-10"
       aria-labelledby="pricing-title"
     >
       <div class="shell-wide">
-        <SectionHead
-          :kicker="t('pricing.kicker')"
-          :title="t('pricing.title')"
-          :text="t('pricing.text')"
-          title-id="pricing-title"
-        />
+        <div class="mb-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+          <div>
+            <p class="eyebrow mb-3">{{ t('pricing.kicker') }}</p>
+            <h2
+              id="pricing-title"
+              class="heading-2 text-ivory"
+            >
+              {{ t('pricing.title') }}
+            </h2>
+          </div>
+          <p class="max-w-[28rem] text-body text-ivory-muted lg:justify-self-end lg:text-end">
+            {{ t('pricing.text') }}
+          </p>
+        </div>
 
-        <div class="grid gap-[27px] md:grid-cols-2 xl:grid-cols-4">
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-[27px]">
           <article
             v-for="item in packages"
             :key="item.id"
-            class="flex min-h-[560px] flex-col rounded-[8px] border bg-white/[0.04] p-[23px]"
+            class="flex min-h-0 flex-col overflow-hidden rounded-[8px] border bg-white/[0.04] p-5"
             :class="item.featured ? 'border-[#B91C1C]' : 'border-white/[0.18]'"
           >
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <h3 class="text-[1.375rem] font-semibold text-ivory">{{ item.name }}</h3>
-                <p class="mt-1 text-caption text-ivory-muted">{{ item.subtitle }}</p>
+            <div class="relative min-h-[72px]">
+              <div class="min-w-0 pr-[80px]">
+                <h3 class="text-[1.25rem] font-semibold leading-tight text-ivory xl:text-[1.375rem]">{{ item.name }}</h3>
+                <p class="mt-1 text-[12.5px] leading-[1.45] text-ivory-muted">{{ item.subtitle }}</p>
               </div>
-              <PricingIcon :name="item.icon" />
+              <div class="absolute right-0 top-0 flex h-[72px] w-[72px] items-center justify-center">
+                <PricingIcon :name="item.icon" />
+              </div>
             </div>
 
-            <p class="mt-6 text-[2rem] font-semibold leading-none text-ivory">
+            <p class="mt-4 text-[28px] font-semibold leading-none text-ivory xl:text-[32px]">
               {{ item.price }}
               <span class="text-base font-medium text-ivory-muted">{{ t('pricing.perMeter') }}</span>
             </p>
 
-            <div class="mt-5 h-px w-full bg-white/[0.18]" />
+            <div class="my-3 h-px w-full bg-white/[0.18]" />
 
-            <p class="mt-5 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-ivory-muted">
+            <p class="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-ivory-muted">
               {{ t('pricing.composition') }}
             </p>
 
-            <ul class="mt-4 flex-1 space-y-2 text-caption text-ivory-muted">
+            <ul class="mt-2 flex-1 space-y-1.5 text-[12.5px] leading-[1.45] text-ivory-muted">
               <li
                 v-for="line in item.items"
                 :key="line"
@@ -130,7 +140,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
             <button
               type="button"
-              class="mt-6 w-full"
+              class="mt-4 h-[44px] w-full xl:h-[50px]"
               :class="item.featured ? 'btn-primary' : 'btn-outline'"
               @click="openEstimate({ packageName: item.name })"
             >
@@ -139,7 +149,7 @@ const isAccentLine = (line: string) => line.trim().startsWith('+')
 
             <NuxtLink
               to="/projects"
-              class="mt-4 text-center text-caption text-[#787878] underline underline-offset-4 transition hover:text-ivory"
+              class="mt-3 text-center text-[12.5px] text-[#787878] underline underline-offset-4 transition hover:text-ivory"
             >
               {{ t('pricing.example') }}
             </NuxtLink>

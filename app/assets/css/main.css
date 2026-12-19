@@ -237,7 +237,7 @@ html.snap-home {
   scroll-snap-type: y proximity;
 }
 
-@media (min-width: 1024px) and (min-height: 640px) {
+@media (min-width: 1024px) and (min-height: 800px) {
   html.snap-home {
     scroll-snap-type: y mandatory;
   }
@@ -250,7 +250,7 @@ html.snap-home {
 }
 
 .snap-block--hero {
-  min-height: 100svh;
+  min-height: 620px;
 }
 
 @media (prefers-reduced-motion: reduce) {
