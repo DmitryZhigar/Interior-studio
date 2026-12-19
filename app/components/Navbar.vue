@@ -107,11 +107,11 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="pointer-events-none fixed inset-x-0 top-0 z-50 px-[clamp(0.75rem,3.9vw,3.5rem)] pt-3 lg:pt-7">
-    <div class="pointer-events-auto mx-auto flex h-[64px] w-full max-w-[1328px] items-center gap-3 rounded-[8px] border border-white/[0.22] bg-white/[0.09] px-3 backdrop-blur-md sm:px-5 lg:h-[76px]">
+    <div class="pointer-events-auto mx-auto flex h-[64px] w-full max-w-[1328px] items-center gap-3 rounded-[8px] border border-[#ffffff38] bg-[#ffffff17] px-3 backdrop-blur-md sm:px-5 lg:h-[76px] lg:gap-7 lg:px-5 lg:py-2">
       <BrandLogo />
 
       <nav
-        class="mx-auto hidden items-center gap-6 xl:flex"
+        class="mx-auto hidden items-center gap-7 xl:flex"
         :aria-label="t('nav.mainNav')"
       >
         <div
@@ -120,7 +120,7 @@ onBeforeUnmount(() => {
         >
           <NuxtLink
             to="/#services"
-            class="inline-flex items-center gap-1.5 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-ivory transition hover:text-white"
+            class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-normal text-[#F6F3EF] transition hover:text-white"
             :aria-current="route.path === '/' && route.hash === '#services' ? 'page' : undefined"
           >
             {{ t('nav.services') }}
@@ -158,7 +158,7 @@ onBeforeUnmount(() => {
           :key="link.to"
           :to="link.to"
           :aria-current="link.active ? 'page' : undefined"
-          class="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-ivory/90 transition hover:text-white"
+          class="text-[11px] font-bold uppercase tracking-normal text-[#F6F3EF] transition hover:text-white"
           :class="link.active ? 'text-white' : ''"
         >
           {{ link.label }}
@@ -166,15 +166,15 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="ms-auto flex min-w-0 items-center gap-2 sm:gap-3 xl:ms-0">
-        <div class="hidden flex-col items-end leading-tight xl:flex">
+        <div class="hidden w-[142px] flex-col items-start gap-1 leading-normal xl:flex">
           <a
             :href="phoneHref"
-            class="text-[0.75rem] font-semibold text-ivory transition hover:text-accent"
+            class="text-[12px] font-medium text-[#F6F3EF] transition hover:text-accent"
             dir="ltr"
           >{{ phoneNumber }}</a>
           <a
             :href="`mailto:${siteContacts.email}`"
-            class="text-[0.6875rem] text-ivory-muted transition hover:text-ivory"
+            class="text-[12px] font-medium text-[#F6F3EF] transition hover:text-accent"
             dir="ltr"
           >{{ siteContacts.email }}</a>
         </div>

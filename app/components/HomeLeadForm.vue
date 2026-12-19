@@ -55,12 +55,12 @@ const submit = async () => {
 </script>
 
 <template>
-  <div class="min-h-[485px] rounded-[8px] border border-white/[0.18] bg-white/[0.05] p-[33px]">
-    <h3 class="heading-3 text-ivory">{{ t('home.formTitle') }}</h3>
-    <p class="mt-3 text-body text-ivory-muted">{{ t('home.formText') }}</p>
+  <div class="rounded-[8px] border border-[#ffffff2e] bg-[#ffffff0d] p-8">
+    <h3 class="text-[23px] font-semibold text-[#F6F3EF]">{{ t('home.formTitle') }}</h3>
+    <p class="mt-[18px] text-[14px] font-normal text-[#BDB7AF]">{{ t('home.formText') }}</p>
 
     <form
-      class="mt-8 space-y-5"
+      class="mt-[18px] flex flex-col gap-[18px]"
       novalidate
       @submit.prevent="submit"
     >
@@ -169,7 +169,7 @@ const submit = async () => {
       <button
         type="submit"
         :disabled="loading"
-        class="btn-primary h-12 w-full"
+        class="btn-primary w-full"
       >
         {{ loading ? t('contact.sending') : t('home.formSubmit') }}
       </button>

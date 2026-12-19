@@ -34,7 +34,7 @@ onBeforeUnmount(() => {
   >
     <button
       type="button"
-      class="inline-flex h-10 items-center gap-1 px-1 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-ivory transition hover:text-accent"
+      class="inline-flex h-6 items-center gap-0.5 px-0 text-[12px] font-medium uppercase tracking-normal text-[#F6F3EF] transition hover:text-accent"
       :aria-label="t('nav.language')"
       :aria-expanded="isOpen"
       @click.stop="isOpen = !isOpen"

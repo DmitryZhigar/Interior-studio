@@ -19,7 +19,10 @@ const items = [
 </script>
 
 <template>
-  <div class="flex items-center gap-2">
+  <div
+    class="flex items-center"
+    :class="variant === 'plain' ? 'gap-[14px]' : 'gap-2'"
+  >
     <a
       v-for="item in items"
       :key="item.key"
@@ -28,13 +31,13 @@ const items = [
       rel="noopener noreferrer"
       class="grid place-items-center text-ivory transition hover:text-accent"
       :class="variant === 'plain'
-        ? 'h-5 w-5'
+        ? 'h-6 w-6'
         : ['rounded-full border border-white/25 hover:border-accent', size === 'sm' ? 'h-8 w-8' : 'h-10 w-10']"
       :aria-label="t(item.labelKey)"
     >
       <svg
         v-if="item.key === 'whatsapp'"
-        :class="variant === 'plain' ? 'h-5 w-5' : 'h-4 w-4'"
+        :class="variant === 'plain' ? 'h-6 w-6' : 'h-4 w-4'"
         viewBox="0 0 24 24"
         fill="currentColor"
         aria-hidden="true"
@@ -43,7 +46,7 @@ const items = [
       </svg>
       <svg
         v-else-if="item.key === 'telegram'"
-        :class="variant === 'plain' ? 'h-5 w-5' : 'h-4 w-4'"
+        :class="variant === 'plain' ? 'h-6 w-6' : 'h-4 w-4'"
         viewBox="0 0 24 24"
         fill="currentColor"
         aria-hidden="true"
@@ -52,7 +55,7 @@ const items = [
       </svg>
       <svg
         v-else
-        :class="variant === 'plain' ? 'h-5 w-5' : 'h-4 w-4'"
+        :class="variant === 'plain' ? 'h-6 w-6' : 'h-4 w-4'"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
